@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure domain model: no I/O, no framework or package references. -->
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopePortableTfm)</TargetFramework>
+    <RootNamespace>Kinorascope.Domain</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinorascope.Domain.Tests" />
+  </ItemGroup>
+</Project>

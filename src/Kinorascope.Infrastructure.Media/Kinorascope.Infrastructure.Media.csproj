@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- FFprobe / FFmpeg adapters: technical probing, frame capture, metrics, tonemapping. -->
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
+    <RootNamespace>Kinorascope.Infrastructure.Media</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kinorascope.Infrastructure\Kinorascope.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinorascope.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,192 @@
+<ui:FluentWindow x:Class="Kinorascope.Desktop.Views.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+                 xmlns:svc="clr-namespace:Kinorascope.Desktop.Services"
+                 xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance vm:ShellViewModel}"
+                 Title="{x:Static res:Strings.App_Title}"
+                 Icon="pack://application:,,,/Assets/app.ico"
+                 Width="1400" Height="880"
+                 MinWidth="1040" MinHeight="640"
+                 WindowStartupLocation="CenterScreen"
+                 WindowBackdropType="Mica"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowCornerPreference="Round">
+
+    <ui:FluentWindow.Resources>
+        <DataTemplate x:Key="NavigationItemTemplate" DataType="{x:Type vm:NavigationItem}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" />
+                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13.5" VerticalAlignment="Center" />
+                <Border Grid.Column="2" Style="{StaticResource Badge}" Background="{DynamicResource AccentFillColorDefaultBrush}"
+                        Visibility="{Binding Badge, Converter={StaticResource Visibility}}">
+                    <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Badge}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <!-- The notification-area icon's menu (the icon itself is made in code — NotifyAreaIcon). -->
+        <ContextMenu x:Key="TrayMenu">
+            <MenuItem Header="{x:Static res:Strings.Tray_Open}" Click="OnTrayOpen" />
+            <Separator />
+            <MenuItem Header="{x:Static res:Strings.Tray_Exit}" Click="OnTrayExit" />
+        </ContextMenu>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="{x:Static res:Strings.App_Title}" ShowMaximize="True" ShowMinimize="True" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="212" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation rail -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ListBox Grid.Row="0" Margin="6,4,6,0" Background="Transparent" BorderThickness="0"
+                         ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                         ItemContainerStyle="{StaticResource NavigationItemStyle}"
+                         ItemTemplate="{StaticResource NavigationItemTemplate}" />
+
+                <ListBox Grid.Row="1" Margin="6,0,6,4" Background="Transparent" BorderThickness="0"
+                         ItemsSource="{Binding FooterItems}" SelectedItem="{Binding SelectedFooterItem}"
+                         ItemContainerStyle="{StaticResource NavigationItemStyle}"
+                         ItemTemplate="{StaticResource NavigationItemTemplate}" />
+
+                <!-- The theme switch: one click between light and dark; Settings → General can also follow Windows. -->
+                <ui:Button Grid.Row="2" Margin="6,0,6,4" Padding="10,7" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                           Appearance="Transparent" BorderThickness="0" Command="{Binding Theme.SwitchCommand}"
+                           ToolTip="{x:Static res:Strings.Theme_SwitchToolTip}" AutomationProperties.Name="{Binding Theme.SwitchText}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Glyph}" Text="{Binding Theme.SwitchGlyph}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Theme.SwitchText}" FontSize="13.5" VerticalAlignment="Center" />
+                    </Grid>
+                </ui:Button>
+
+                <!-- Quota widget (bottom of the rail). -->
+                <Border Grid.Row="3" Margin="12,4,12,14" Padding="10,8" CornerRadius="6"
+                        Visibility="{Binding DataContext.Ai.IsAvailable, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visibility}}"
+                        Background="{DynamicResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1"
+                        ToolTip="{Binding Details}" DataContext="{Binding Quota}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static res:Strings.Quota_Header}" Style="{StaticResource CardCaption}" Margin="0,0,0,4" />
+                        <TextBlock Text="{x:Static res:Strings.Quota_Unknown}" Style="{StaticResource Footnote}"
+                                   Visibility="{Binding IsKnown, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                        <StackPanel Visibility="{Binding IsKnown, Converter={StaticResource Visibility}}">
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Static res:Strings.Quota_FiveHour}" FontSize="12" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="1" Height="6" Minimum="0" Maximum="100" Value="{Binding FiveHourPercent, Mode=OneWay}"
+                                             Foreground="{Binding FiveHourBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding FiveHourText}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Text="{Binding FiveHourReset}" Style="{StaticResource Footnote}" Margin="34,0,0,4" />
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Static res:Strings.Quota_Weekly}" FontSize="12" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="1" Height="6" Minimum="0" Maximum="100" Value="{Binding WeeklyPercent, Mode=OneWay}"
+                                             Foreground="{Binding WeeklyBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding WeeklyText}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Text="{Binding WeeklyReset}" Style="{StaticResource Footnote}" Margin="34,0,0,0" />
+                            <TextBlock Text="{Binding PauseText}" Foreground="{DynamicResource AppErrorTextBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding PauseText, Converter={StaticResource Visibility}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Page host: raised content layer -->
+            <Border Grid.Column="1" Background="{DynamicResource ApplicationBackgroundBrush}" CornerRadius="8,0,0,0"
+                    BorderThickness="1,1,0,0" BorderBrush="{DynamicResource ControlElevationBorderBrush}">
+                <Grid>
+                    <ContentControl Content="{Binding CurrentPage}" Focusable="False" />
+
+                    <!-- Toasts (bottom-right) -->
+                    <ItemsControl ItemsSource="{Binding Toasts.Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                  Margin="0,0,20,20" Width="380">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type svc:Toast}">
+                                <Border Margin="0,8,0,0" CornerRadius="8" Background="{DynamicResource AppToastBackgroundBrush}" BorderBrush="{DynamicResource AppToastBorderBrush}" BorderThickness="1"
+                                        Cursor="Hand">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.22" />
+                                    </Border.Effect>
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick"
+                                                      Command="{Binding DataContext.DismissToastCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                      CommandParameter="{Binding}" />
+                                    </Border.InputBindings>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="4" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="Stripe" CornerRadius="8,0,0,8" Background="{DynamicResource AppStatusInfoBrush}" />
+                                        <TextBlock x:Name="Icon" Grid.Column="1" Style="{StaticResource Glyph}" FontSize="20" Margin="14,0,10,0"
+                                                   Text="{Binding Glyph}" Foreground="{DynamicResource AppStatusInfoBrush}" />
+                                        <StackPanel Grid.Column="2" Margin="0,12,14,12">
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AppToastTitleBrush}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Message}" FontSize="12.5" Foreground="{DynamicResource AppToastMessageBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Success">
+                                        <Setter TargetName="Stripe" Property="Background" Value="{DynamicResource AppStatusSuccessBrush}" />
+                                        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource AppStatusSuccessBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Warning">
+                                        <Setter TargetName="Stripe" Property="Background" Value="{DynamicResource AppStatusWarningBrush}" />
+                                        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource AppStatusWarningBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Error">
+                                        <Setter TargetName="Stripe" Property="Background" Value="{DynamicResource AppStatusErrorBrush}" />
+                                        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource AppStatusErrorBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

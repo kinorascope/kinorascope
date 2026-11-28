@@ -1,0 +1,218 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.ReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:cat="clr-namespace:Kinorascope.Application.Catalog;assembly=Kinorascope.Application"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ReviewViewModel}"
+             Focusable="True" FocusVisualStyle="{x:Null}" Loaded="OnLoaded" PreviewKeyDown="OnPreviewKeyDown">
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Review_Title}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Review_Description}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ComboBox MinWidth="260" ItemsSource="{Binding QueueOptions}" SelectedItem="{Binding SelectedQueue}" DisplayMemberPath="Text"
+                          AutomationProperties.AutomationId="ReviewQueue" DropDownClosed="OnQueueClosed" />
+                <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" Content="{x:Static res:Strings.Review_ExportLabels}"
+                           Command="{Binding ExportLabelsCommand}" ToolTip="{x:Static res:Strings.Review_ExportLabelsHint}" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}"
+                           ToolTip="{x:Static res:Strings.Common_Refresh}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Position and key legend -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,12" Padding="14,8">
+            <Grid>
+                <TextBlock Text="{Binding PositionText}" FontWeight="SemiBold" VerticalAlignment="Center" AutomationProperties.AutomationId="ReviewPosition" />
+                <TextBlock HorizontalAlignment="Right" Style="{StaticResource CardCaption}" VerticalAlignment="Center" Text="{x:Static res:Strings.Review_KeyLegend}" />
+            </Grid>
+        </Border>
+
+        <!-- Empty queue -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" VerticalAlignment="Top" Visibility="{Binding IsEmpty, Converter={StaticResource Visibility}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE73E;" Margin="0,0,10,0" />
+                <TextBlock Text="{x:Static res:Strings.Review_NothingToReview}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Current item -->
+        <Grid Grid.Row="2" Visibility="{Binding HasItem, Converter={StaticResource Visibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Frames: large selected frame + filmstrip -->
+            <Grid DataContext="{Binding Detail}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}" Padding="6" Background="{DynamicResource AppTintBackgroundBrush}">
+                    <Grid>
+                        <!-- Fit to the panel, or 1:1 with scrolling (Z). -->
+                        <ScrollViewer x:Name="FrameScroller">
+                            <ScrollViewer.Style>
+                                <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+                                    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                                    <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.IsActualSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+                                            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ScrollViewer.Style>
+                            <Image Source="{Binding SelectedFrame.ImagePath, Converter={StaticResource ImagePath}}" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Setter Property="Stretch" Value="Uniform" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.IsActualSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                                <Setter Property="Stretch" Value="None" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
+                        </ScrollViewer>
+                        <ui:ProgressRing IsIndeterminate="True" Width="40" Height="40"
+                                         Visibility="{Binding IsWorking, Converter={StaticResource Visibility}}" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Row="1" Margin="0,6,0,0">
+                    <TextBlock Text="{Binding FrameCaption}" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{Binding FrameMetrics}" TextWrapping="Wrap" />
+                </StackPanel>
+                <!-- Clicking a thumbnail selects it; the view takes the keyboard focus back so that the review keys keep working. -->
+                <ListBox Grid.Row="2" Margin="0,6,0,0" ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame}"
+                         PreviewMouseLeftButtonUp="OnFilmstripClicked"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" Background="Transparent">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type cat:FrameView}">
+                            <Border Width="150" Height="84" Margin="2" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource AppThumbnailBackgroundBrush}">
+                                <Image Source="{Binding ThumbnailPath, Converter={StaticResource ImagePath}, ConverterParameter=300}" Stretch="UniformToFill" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- Verdict panel -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}" DataContext="{Binding Detail}">
+                        <StackPanel>
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Style="{StaticResource CardFigure}" Text="{Binding FinalText}" Margin="0,0,10,0" />
+                                <Border Style="{StaticResource Badge}" Background="{Binding Tier, Converter={StaticResource TierToBrush}}"
+                                        Visibility="{Binding Tier, Converter={StaticResource Visibility}}">
+                                    <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Tier, Converter={StaticResource EnumDisplay}, ConverterParameter=Tier}" />
+                                </Border>
+                            </StackPanel>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Detail_Ai}" />
+                                <TextBlock Grid.Column="1" Text="{Binding AiText}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Detail_Technical}" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TechnicalText}" />
+                                <TextBlock Grid.Row="2" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Detail_Metrics}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding MetricsText}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Latest AI verdict reason and flags -->
+                    <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding Detail.Verdicts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type cat:VerdictView}">
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,10">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold">
+                                            <Run Text="{Binding Score, Mode=OneWay, Converter={StaticResource Score}}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding SourceType, Mode=OneWay, Converter={StaticResource EnumDisplay}, ConverterParameter=Source}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding Confidence, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding ModelId, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Margin="0,4,0,0" Text="{Binding Reason}" TextWrapping="Wrap" />
+                                        <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{Binding Flags}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Decision -->
+                    <Border Style="{StaticResource Card}" Margin="0,4,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Detail_VerdictHeader}" />
+                                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Detail.UserVerdictText}" />
+                            </StackPanel>
+                            <ui:TextBox Margin="0,8,0,0" PlaceholderText="{x:Static res:Strings.Detail_VerdictNote}" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"
+                                        AutomationProperties.AutomationId="ReviewNote" />
+                            <UniformGrid Columns="2" Margin="0,8,0,0">
+                                <ui:Button Margin="0,0,4,4" HorizontalAlignment="Stretch" Content="{x:Static res:Strings.Review_KeyBad}" Command="{Binding DecideCommand}"
+                                           CommandParameter="ConfirmedBad" />
+                                <ui:Button Margin="4,0,0,4" HorizontalAlignment="Stretch" Content="{x:Static res:Strings.Review_KeyOk}" Command="{Binding DecideCommand}"
+                                           CommandParameter="ConfirmedOk" />
+                                <ui:Button Margin="0,0,4,4" HorizontalAlignment="Stretch" Content="{x:Static res:Strings.Review_KeyReplace}" Command="{Binding DecideCommand}"
+                                           CommandParameter="ToReplace" />
+                                <ui:Button Margin="4,0,0,4" HorizontalAlignment="Stretch" Content="{x:Static res:Strings.Review_KeyIgnore}" Command="{Binding DecideCommand}"
+                                           CommandParameter="Ignore" />
+                                <ui:Button Margin="0,0,4,4" HorizontalAlignment="Stretch" Content="{x:Static res:Strings.Review_KeyReRoll}" Command="{Binding Detail.ReRollCommand}" />
+                                <ui:Button Margin="4,0,0,4" HorizontalAlignment="Stretch" Content="{x:Static res:Strings.Review_KeySecondOpinion}"
+                                           Command="{Binding Detail.SecondOpinionCommand}" IsEnabled="{Binding Detail.Ai.IsAvailable}" ToolTip="{x:Static res:Strings.Claude_NeededHint}" ToolTipService.ShowOnDisabled="True" />
+                                <ui:Button Margin="0,0,4,0" HorizontalAlignment="Stretch" Icon="{ui:SymbolIcon ArrowUp24}" Content="{x:Static res:Strings.Review_Previous}"
+                                           Command="{Binding PreviousCommand}" />
+                                <ui:Button Margin="4,0,0,0" HorizontalAlignment="Stretch" Icon="{ui:SymbolIcon ArrowDown24}" Content="{x:Static res:Strings.Review_Next}"
+                                           Command="{Binding NextCommand}" />
+                            </UniformGrid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <ui:Button Padding="10,6" Icon="{ui:SymbolIcon Play24}" ToolTip="{x:Static res:Strings.Common_Play}" Command="{Binding Detail.PlayCommand}" />
+                                <ui:Button Margin="6,0,0,0" Padding="10,6" Icon="{ui:SymbolIcon Folder24}" ToolTip="{x:Static res:Strings.Common_OpenFolder}"
+                                           Command="{Binding Detail.OpenFolderCommand}" />
+                                <ToggleButton Margin="6,0,0,0" Padding="10,6" Content="{x:Static res:Strings.Review_ActualSize}" IsChecked="{Binding IsActualSize}"
+                                              ToolTip="{x:Static res:Strings.Review_ActualSizeHint}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

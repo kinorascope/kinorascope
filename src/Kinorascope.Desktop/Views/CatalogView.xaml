@@ -1,0 +1,227 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.CatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:cat="clr-namespace:Kinorascope.Application.Catalog;assembly=Kinorascope.Application"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             xmlns:ctl="clr-namespace:Kinorascope.Desktop.Controls"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:CatalogViewModel}">
+    <UserControl.Resources>
+        <!-- Always based on the WPF-UI implicit style. -->
+        <Style x:Key="CatalogGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="SelectionMode" Value="Extended" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="RowHeight" Value="48" />
+            <Setter Property="EnableRowVirtualization" Value="True" />
+            <Setter Property="EnableColumnVirtualization" Value="True" />
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+            <Setter Property="CanUserReorderColumns" Value="True" />
+            <Setter Property="CanUserSortColumns" Value="True" />
+        </Style>
+        <Style x:Key="RightCell" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style x:Key="CenterCell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Catalog_Title}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{Binding Subtitle}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ui:Button Padding="14,8" Icon="{ui:SymbolIcon TaskListLtr24}" Content="{x:Static res:Strings.Catalog_AnalyseAsJob}" Command="{Binding AnalyseAsJobCommand}" CommandParameter="filter"
+                           ToolTip="{x:Static res:Strings.Catalog_AnalyseAsJobHint}" AutomationProperties.AutomationId="AnalyseAsJob" />
+                <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon Image24}" Content="{x:Static res:Strings.Catalog_CaptureFrames}" Command="{Binding CaptureFramesCommand}" />
+                <ui:Button Margin="8,0,0,0" Padding="14,8" Appearance="Primary" Icon="{ui:SymbolIcon Sparkle24}" Content="{x:Static res:Strings.Catalog_AssessAi}"
+                           Command="{Binding AssessCommand}" IsEnabled="{Binding Ai.IsAvailable}" ToolTip="{x:Static res:Strings.Claude_NeededHint}" ToolTipService.ShowOnDisabled="True" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" ToolTip="{x:Static res:Strings.Export_CsvHint}" Command="{Binding ExportCsvCommand}"
+                           AutomationProperties.AutomationId="ExportCsv" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{x:Static res:Strings.Common_Refresh}" Command="{Binding RefreshCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Filters -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,12" Padding="14,12">
+            <StackPanel>
+                <WrapPanel>
+                    <ui:TextBox Width="300" Margin="0,0,10,6" PlaceholderText="{x:Static res:Strings.Common_Search}" Icon="{ui:SymbolIcon Search24}"
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Library}" />
+                        <ComboBox Width="150" ItemsSource="{Binding LibraryOptions}" SelectedItem="{Binding SelectedLibrary}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Tier}" />
+                        <ComboBox Width="210" ItemsSource="{Binding TierOptions}" SelectedItem="{Binding SelectedTier}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Source}" />
+                        <ComboBox Width="170" ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding SelectedSource}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Resolution}" />
+                        <ComboBox Width="110" ItemsSource="{Binding ResolutionOptions}" SelectedItem="{Binding SelectedResolution}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Hdr}" />
+                        <ComboBox Width="120" ItemsSource="{Binding HdrOptions}" SelectedItem="{Binding SelectedHdr}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_State}" />
+                        <ComboBox Width="130" ItemsSource="{Binding StateOptions}" SelectedItem="{Binding SelectedState}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Verdict}" />
+                        <ComboBox Width="130" ItemsSource="{Binding VerdictOptions}" SelectedItem="{Binding SelectedVerdict}" />
+                    </StackPanel>
+                </WrapPanel>
+                <WrapPanel Margin="0,4,0,0">
+                    <CheckBox Content="{x:Static res:Strings.Catalog_CamSuspectsOnly}" IsChecked="{Binding CamSuspectsOnly}" Margin="0,0,16,0" />
+                    <CheckBox Content="{x:Static res:Strings.Catalog_IncludeMissing}" IsChecked="{Binding IncludeMissing}" Margin="0,0,24,0" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Catalog_Presets}" />
+                    <ui:Button Padding="10,4" Margin="0,0,6,0" Content="{x:Static res:Strings.Catalog_PresetUnanalysed}" Command="{Binding ApplyPresetCommand}" CommandParameter="Unanalysed" />
+                    <ui:Button Padding="10,4" Margin="0,0,6,0" Content="{x:Static res:Strings.Catalog_PresetToReplace}" Command="{Binding ApplyPresetCommand}" CommandParameter="ToReplace" />
+                    <ui:Button Padding="10,4" Margin="0,0,6,0" Content="{x:Static res:Strings.Catalog_PresetHdBelow1080}" Command="{Binding ApplyPresetCommand}" CommandParameter="HdBelow1080" />
+                    <ui:Button Padding="10,4" Margin="0,0,6,0" Content="{x:Static res:Strings.Catalog_Preset4kWithoutHdr}" Command="{Binding ApplyPresetCommand}" CommandParameter="UhdWithoutHdr" />
+                    <ui:Button Padding="10,4" Content="{x:Static res:Strings.Catalog_ClearFilters}" Command="{Binding ClearFiltersCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Grid -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+            <Grid>
+                <DataGrid x:Name="Grid" Style="{StaticResource CatalogGrid}" ItemsSource="{Binding Rows}" ctl:GridPlace.SortKey="Catalog"
+                          SelectionChanged="OnSelectionChanged" MouseDoubleClick="OnRowDoubleClick">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{x:Static res:Strings.Catalog_OpenDetail}" Command="{Binding OpenDetailCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Catalog_AnalyseSelectionAsJob}" Command="{Binding AnalyseAsJobCommand}" CommandParameter="selection" />
+                            <MenuItem Header="{x:Static res:Strings.Catalog_AddToEncodeQueue}" Command="{Binding AddToEncodeQueueCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Catalog_CaptureFrames}" Command="{Binding CaptureFramesCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Catalog_ReRollFrames}" Command="{Binding ReRollFramesCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Catalog_AssessAi}" Command="{Binding AssessCommand}" IsEnabled="{Binding Ai.IsAvailable}" ToolTip="{x:Static res:Strings.Claude_NeededHint}" ToolTipService.ShowOnDisabled="True" />
+                            <Separator />
+                            <MenuItem Header="{x:Static res:Strings.Common_OpenFolder}" Command="{Binding OpenFolderCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Common_CopyPath}" Command="{Binding CopyPathCommand}" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="76" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type cat:CatalogRow}">
+                                    <Border Width="68" Height="40" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource AppThumbnailBackgroundBrush}" Margin="4,0">
+                                        <Image Source="{Binding ThumbnailPath, Converter={StaticResource ImagePath}, ConverterParameter=136}" Stretch="UniformToFill" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.Catalog_ColTitle}" Width="*" MinWidth="240" SortMemberPath="DisplayTitle">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type cat:CatalogRow}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource AppBadgeAlertBrush}" Margin="6,0,0,0"
+                                                    Visibility="{Binding IsShownAsSuspect, Converter={StaticResource Visibility}}">
+                                                <TextBlock Style="{StaticResource BadgeText}" Text="{x:Static res:Strings.Catalog_SuspectBadge}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource CardCaption}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding LibraryName, Mode=OneWay}" />
+                                            <Run Text="{Binding CollectionName, Mode=OneWay}" />
+                                            <Run Text="{Binding Edition, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColYear}" Width="56" Binding="{Binding Year}" ElementStyle="{StaticResource CenterCell}" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.Catalog_ColFormat}" Width="120" SortMemberPath="FormatLabel">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type cat:CatalogRow}">
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource AppBadgeNeutralBrush}" Visibility="{Binding FormatLabel, Converter={StaticResource Visibility}}">
+                                        <TextBlock Text="{Binding FormatLabel}" FontSize="11.5" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColCodec}" Width="86" Binding="{Binding VideoCodec}" ElementStyle="{StaticResource CenterCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColBitrate}" Width="74" Binding="{Binding OverallBitrate, StringFormat={}{0:#,0,}}" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColParts}" Width="62" Binding="{Binding PartCount}" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColTechnical}" Width="62" Binding="{Binding TechnicalScore, Converter={StaticResource Score}}"
+                                            SortMemberPath="TechnicalScore.Tenths" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColMetrics}" Width="76" Binding="{Binding MetricsScore, Converter={StaticResource Score}}"
+                                            SortMemberPath="MetricsScore.Tenths" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColAi}" Width="52" Binding="{Binding AiScore, Converter={StaticResource Score}}"
+                                            SortMemberPath="AiScore.Tenths" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.Catalog_ColFinal}" Width="225" SortMemberPath="FinalScore.Tenths">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type cat:CatalogRow}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FinalScore, Converter={StaticResource Score}}" FontWeight="SemiBold" Width="30" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Badge}" Background="{Binding Tier, Converter={StaticResource TierToBrush}}"
+                                                Visibility="{Binding Tier, Converter={StaticResource Visibility}}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Tier, Converter={StaticResource EnumDisplay}, ConverterParameter=Tier}" />
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColSource}" Width="150" Binding="{Binding SourceType, Converter={StaticResource EnumDisplay}, ConverterParameter=Source}" ElementStyle="{StaticResource CenterCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColState}" Width="110"
+                                            Binding="{Binding AnalysisState, Converter={StaticResource EnumDisplay}, ConverterParameter=State}" ElementStyle="{StaticResource CenterCell}" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColVerdict}" Width="100"
+                                            Binding="{Binding UserVerdict, Converter={StaticResource EnumDisplay}, ConverterParameter=Verdict}" ElementStyle="{StaticResource CenterCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="{x:Static res:Strings.Catalog_Empty}" Style="{StaticResource Footnote}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding Rows.Count, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                <ui:ProgressRing IsIndeterminate="True" Width="40" Height="40" Visibility="{Binding IsBusy, Converter={StaticResource Visibility}}" />
+            </Grid>
+        </Border>
+
+        <!-- Batch progress -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="14,10"
+                Visibility="{Binding IsBatchRunning, Converter={StaticResource Visibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <ProgressBar Height="4" Maximum="100" Value="{Binding BatchProgress, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{Binding BatchText}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <ui:Button Grid.Column="1" Margin="12,0,0,0" Padding="14,6" Icon="{ui:SymbolIcon Stop24}" Content="{x:Static res:Strings.Catalog_StopBatch}"
+                           Command="{Binding StopBatchCommand}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

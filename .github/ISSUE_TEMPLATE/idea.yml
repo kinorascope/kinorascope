@@ -1,0 +1,11 @@
+name: Idea or request
+description: Something Kinorascope could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to do
+      description: What you want to do and why. A screenshot or an example helps.
+    validations:
+      required: true

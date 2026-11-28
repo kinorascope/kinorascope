@@ -1,0 +1,215 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.HealthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             xmlns:ctl="clr-namespace:Kinorascope.Desktop.Controls"
+             x:Name="Page"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:HealthViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="ListGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="RowHeight" Value="36" />
+            <Setter Property="EnableRowVirtualization" Value="True" />
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        </Style>
+        <Style x:Key="SmallButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,6,8,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Health_Title}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Health_Subtitle}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ui:Button Appearance="Primary" Padding="14,8" Icon="{ui:SymbolIcon HeartPulse24}" Content="{x:Static res:Strings.Health_Check}"
+                           ToolTip="{x:Static res:Strings.Health_CheckHint}" Command="{Binding CheckCommand}"
+                           Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                <ui:Button Padding="14,8" Icon="{ui:SymbolIcon Dismiss24}" Content="{x:Static res:Strings.Health_Cancel}" Command="{Binding CancelCheckCommand}"
+                           Visibility="{Binding IsChecking, Converter={StaticResource Visibility}}" />
+                <ui:Button Margin="8,0,0,0" Padding="14,8" Content="{x:Static res:Strings.Health_CheckAll}" ToolTip="{x:Static res:Strings.Health_CheckAllHint}"
+                           Command="{Binding CheckAllCommand}" Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" Content="{x:Static res:Strings.Health_Export}"
+                           Command="{Binding ExportCsvCommand}" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{x:Static res:Strings.Common_Refresh}"
+                           Command="{Binding RefreshCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Check progress -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding IsChecking, Converter={StaticResource Visibility}}">
+            <StackPanel>
+                <ProgressBar Height="4" Maximum="100" Value="{Binding CheckProgressValue, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{Binding CheckStatus}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Border>
+
+        <!-- Summary + filter -->
+        <Grid Grid.Row="2" Margin="0,16,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ui:TextBox Grid.Column="1" Width="220" Margin="0,0,8,0" PlaceholderText="{x:Static res:Strings.Health_Search}" Icon="{ui:SymbolIcon Search24}"
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" AutomationProperties.Name="{x:Static res:Strings.Health_Search}" />
+            <ComboBox Grid.Column="2" Width="170" Margin="0,0,8,0" ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}" DisplayMemberPath="Text"
+                      AutomationProperties.Name="Library" />
+            <ComboBox Grid.Column="3" Width="200" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" DisplayMemberPath="Text"
+                      AutomationProperties.Name="Filter" />
+        </Grid>
+
+        <!-- Files: list + detail -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="560" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="4">
+                <Grid>
+                    <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" ctl:GridPlace.SortKey="Health" ctl:GridPlace.KeepSelectionInView="True" AutomationProperties.Name="Files">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow" BasedOn="{StaticResource TableRow}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{x:Static res:Strings.Health_ColFile}" Width="2*" SortMemberPath="Title">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:HealthFileRow}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource SystemFillColorCriticalBrush}"
+                                                     Visibility="{Binding IsProblem, Converter={StaticResource Visibility}}" />
+                                            <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource SystemFillColorCautionBrush}"
+                                                     Visibility="{Binding IsWarning, Converter={StaticResource Visibility}}" />
+                                            <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                     Visibility="{Binding IsOther, Converter={StaticResource Visibility}}" />
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{x:Static res:Strings.Health_ColLibrary}" Binding="{Binding LibraryName}" Width="110" />
+                            <DataGridTextColumn Header="{x:Static res:Strings.Health_ColFinding}" Binding="{Binding MainFindingText}" Width="3*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Margin="0,40,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Health_None}"
+                               Visibility="{Binding IsEmpty, Converter={StaticResource Visibility}}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Health_SelectFile}" TextWrapping="Wrap"
+                               Visibility="{Binding SelectedRow, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                    <ScrollViewer DataContext="{Binding SelectedRow}" Visibility="{Binding Converter={StaticResource Visibility}}"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{Binding FileText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{Binding CheckedText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{Binding PartsText}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                       Visibility="{Binding PartsText, Converter={StaticResource Visibility}}" />
+
+                            <!-- Findings with what to do -->
+                            <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding Findings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:HealthFindingRow}">
+                                        <Grid Margin="0,4" AutomationProperties.Name="{Binding Text}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid VerticalAlignment="Top" Margin="0,1,0,0">
+                                                <Border HorizontalAlignment="Left" CornerRadius="4" Padding="6,1" Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}"
+                                                        Visibility="{Binding IsProblem, Converter={StaticResource Visibility}}">
+                                                    <TextBlock Text="{Binding SeverityText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                                                </Border>
+                                                <Border HorizontalAlignment="Left" CornerRadius="4" Padding="6,1" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                                        Visibility="{Binding IsWarning, Converter={StaticResource Visibility}}">
+                                                    <TextBlock Text="{Binding SeverityText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                                </Border>
+                                                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding SeverityText}" Visibility="{Binding IsNote, Converter={StaticResource Visibility}}" />
+                                            </Grid>
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                            <ui:Button Grid.Column="2" Margin="8,0,0,0" Padding="8,2" FontSize="11" Appearance="Transparent" VerticalAlignment="Top"
+                                                       Content="{Binding IgnoreText}" Command="{Binding DataContext.IgnoreCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Actions: the file is only read, except Change extension (the user confirms) -->
+                            <WrapPanel Margin="0,10,0,0">
+                                <ui:Button Style="{StaticResource SmallButton}" Icon="{ui:SymbolIcon Play24}" Content="{x:Static res:Strings.Health_Play}"
+                                           ToolTip="{x:Static res:Strings.Health_PlayHint}" Command="{Binding DataContext.PlayCommand, ElementName=Page}" />
+                                <ui:Button Style="{StaticResource SmallButton}" Icon="{ui:SymbolIcon FolderOpen24}" Content="{x:Static res:Strings.Health_OpenFolder}"
+                                           Command="{Binding DataContext.OpenFolderCommand, ElementName=Page}" />
+                                <ui:Button Style="{StaticResource SmallButton}" Content="{x:Static res:Strings.Health_FullCheck}" ToolTip="{x:Static res:Strings.Health_FullCheckHint}"
+                                           Command="{Binding DataContext.FullCheckCommand, ElementName=Page}" />
+                                <ui:Button Style="{StaticResource SmallButton}" Content="{x:Static res:Strings.Health_Remux}" ToolTip="{x:Static res:Strings.Health_RemuxHint}"
+                                           Command="{Binding DataContext.RemuxCommand, ElementName=Page}" Visibility="{Binding CanRemux, Converter={StaticResource Visibility}}" />
+                                <ui:Button Style="{StaticResource SmallButton}" Content="{Binding ChangeExtensionText}"
+                                           Command="{Binding DataContext.ChangeExtensionCommand, ElementName=Page}" Visibility="{Binding CanChangeExtension, Converter={StaticResource Visibility}}" />
+                                <ui:Button Style="{StaticResource SmallButton}" Content="{x:Static res:Strings.Health_Encode}" ToolTip="{x:Static res:Strings.Health_EncodeHint}"
+                                           Command="{Binding DataContext.EncodeCommand, ElementName=Page}" />
+                                <ui:Button Style="{StaticResource SmallButton}" Content="{x:Static res:Strings.Health_OpenItem}"
+                                           Command="{Binding DataContext.OpenItemCommand, ElementName=Page}" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{Binding DataContext.WorkStatus, ElementName=Page}"
+                                       Visibility="{Binding DataContext.IsWorking, ElementName=Page, Converter={StaticResource Visibility}}" />
+
+                            <!-- Ignored findings -->
+                            <StackPanel Margin="0,14,0,0" Visibility="{Binding HasIgnored, Converter={StaticResource Visibility}}">
+                                <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Health_IgnoredHeader}" />
+                                <ItemsControl ItemsSource="{Binding IgnoredFindings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:HealthFindingRow}">
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                <ui:Button Grid.Column="1" Margin="8,0,0,0" Padding="8,2" FontSize="11" Appearance="Transparent" VerticalAlignment="Top"
+                                                           Content="{Binding IgnoreText}" Command="{Binding DataContext.IgnoreCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

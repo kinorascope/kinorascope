@@ -1,0 +1,18 @@
+# Normalise line endings; keep Windows-native files as CRLF
+* text=auto
+*.cs     text diff=csharp
+*.xaml   text
+*.csproj text
+*.slnx   text
+*.props  text
+*.md     text
+*.json   text
+*.jsonl  text
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+# Binary assets
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.ico  binary
+*.db3  binary

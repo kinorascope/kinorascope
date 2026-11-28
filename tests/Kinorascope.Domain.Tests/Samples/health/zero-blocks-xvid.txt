@@ -1,0 +1,160 @@
+[Parsed_volumedetect_3 @ 000002cbf4b99880] n_samples: 0
+Input #0, avi, from 'D:\Movies DivX\Copperline High (2008)\Copperline High (2008).avi':
+  Metadata:
+    software        : VirtualDubMod 1.5.10.2 (build 2540/release)
+  Duration: 01:41:44.69, start: 0.000000, bitrate: 957 kb/s
+  Stream #0:0: Video: mpeg4 (Simple Profile) (XVID / 0x44495658), yuv420p, 592x320 [SAR 1:1 DAR 37:20], 23.98 fps, 23.98 tbr, 23.98 tbn
+  Stream #0:1: Audio: mp3 (mp3float) (U[0][0][0] / 0x0055), 48000 Hz, stereo, fltp, 130 kb/s
+Stream mapping:
+  Stream #0:1 (mp3float) -> asplit:default
+  ebur128:out0 -> Stream #0:0 (pcm_s16le)
+  volumedetect:default -> Stream #0:1 (pcm_s16le)
+  Stream #0:0 -> #0:2 (mpeg4 (native) -> wrapped_avframe (native))
+[mpeg4 @ 000002cbf4b98e00] Video uses a non-standard and wasteful way to store B-frames ('packed B-frames'). Consider using the mpeg4_unpack_bframes bitstream filter without encoding but stream copy to fix it.
+[mpeg4 @ 000002cbf4bf9780] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bfebc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2dc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf9780] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2dc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf1b00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4b98e00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4ba5000] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2a40] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf6d40] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4ba9d00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2a40] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bfebc0] ac-tex damaged at 12 10
+[mpeg4 @ 000002cbf4bfebc0] Error at MB: 392
+[mpeg4 @ 000002cbf4bfebc0] marker does not match f_code
+    Last message repeated 2 times
+[mpeg4 @ 000002cbf4bfebc0] concealing 411 DC, 411 AC, 411 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bf1b00] Discarding excessive bitstream in packed xvid
+    Last message repeated 1 times
+[mpeg4 @ 000002cbf4bfebc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf1b00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf4340] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb22c0] ac-tex damaged at 11 2
+[mpeg4 @ 000002cbf4bb22c0] Error at MB: 87
+[mpeg4 @ 000002cbf4bb22c0] marker does not match f_code
+    Last message repeated 20291 times
+[mpeg4 @ 000002cbf4bb22c0] concealing 704 DC, 704 AC, 704 MV errors in P frame
+[mp3float @ 000002cbf4bb1b80] overread, skip -7 enddists: -6 -6
+[mpeg4 @ 000002cbf4b98e00] Discarding excessive bitstream in packed xvid
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bb2dc0] ac-tex damaged at 18 9
+[mpeg4 @ 000002cbf4bb2dc0] Error at MB: 360
+[mpeg4 @ 000002cbf4bb2dc0] marker does not match f_code
+    Last message repeated 11711 times
+[mpeg4 @ 000002cbf4bb2dc0] concealing 439 DC, 439 AC, 439 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bfebc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4ba9d00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf6d40] I cbpy damaged at 20 0
+[mpeg4 @ 000002cbf4bf6d40] Error at MB: 20
+[mpeg4 @ 000002cbf4bf6d40] marker does not match f_code
+    Last message repeated 10237 times
+[mpeg4 @ 000002cbf4bf6d40] concealing 740 DC, 740 AC, 740 MV errors in P frame
+[mp3float @ 000002cbf4bb1b80] overread, skip -6 enddists: -5 -5
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bf4340] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2a40] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb22c0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4baa280] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf4340] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2dc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4baa280] ac-tex damaged at 25 5
+[mpeg4 @ 000002cbf4baa280] Error at MB: 215
+[mpeg4 @ 000002cbf4baa280] marker does not match f_code
+    Last message repeated 17126 times
+[mpeg4 @ 000002cbf4baa280] concealing 580 DC, 580 AC, 580 MV errors in P frame
+[mpeg4 @ 000002cbf4bf1b00] slice end not reached but screenspace end (135 left 4D8441, score= -3366)
+[mpeg4 @ 000002cbf4bf1b00] concealing 740 DC, 740 AC, 740 MV errors in B frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+    Last message repeated 1 times
+[mpeg4 @ 000002cbf4b96100] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2680] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb22c0] ac-tex damaged at 15 3
+[mpeg4 @ 000002cbf4bb22c0] Error at MB: 129
+[mpeg4 @ 000002cbf4bb22c0] marker does not match f_code
+    Last message repeated 4408 times
+[mpeg4 @ 000002cbf4bb22c0] concealing 663 DC, 663 AC, 663 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bf6d40] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4b96100] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4b98e00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf1b00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb2a40] ac-tex damaged at 14 15
+[mpeg4 @ 000002cbf4bb2a40] Error at MB: 584
+[mpeg4 @ 000002cbf4bb2a40] marker does not match f_code
+    Last message repeated 22 times
+[mpeg4 @ 000002cbf4bb2a40] concealing 740 DC, 740 AC, 740 MV errors in B frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bfebc0] ac-tex damaged at 24 4
+[mpeg4 @ 000002cbf4bfebc0] Error at MB: 176
+[mpeg4 @ 000002cbf4bfebc0] marker does not match f_code
+    Last message repeated 22994 times
+[mpeg4 @ 000002cbf4bfebc0] concealing 617 DC, 617 AC, 617 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bf4340] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bfebc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] ac-tex damaged at 25 9
+[mpeg4 @ 000002cbf4bb3540] Error at MB: 367
+[mpeg4 @ 000002cbf4bb3540] marker does not match f_code
+    Last message repeated 28931 times
+[mpeg4 @ 000002cbf4bb3540] concealing 431 DC, 431 AC, 431 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bb22c0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf9780] ac-tex damaged at 18 4
+[mpeg4 @ 000002cbf4bf9780] Error at MB: 170
+[mpeg4 @ 000002cbf4bf9780] marker does not match f_code
+    Last message repeated 3946 times
+[mpeg4 @ 000002cbf4bf9780] concealing 740 DC, 740 AC, 740 MV errors in B frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bfc180] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf4340] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bfc180] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4b96100] ac-tex damaged at 24 1
+[mpeg4 @ 000002cbf4b96100] Error at MB: 62
+[mpeg4 @ 000002cbf4b96100] marker does not match f_code
+    Last message repeated 13467 times
+[mpeg4 @ 000002cbf4b96100] concealing 728 DC, 728 AC, 728 MV errors in P frame
+[mpeg4 @ 000002cbf4baa280] Discarding excessive bitstream in packed xvid
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4b98e00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb22c0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] ac-tex damaged at 22 1
+[mpeg4 @ 000002cbf4bb3540] Error at MB: 60
+[mpeg4 @ 000002cbf4bb3540] marker does not match f_code
+    Last message repeated 23298 times
+[mpeg4 @ 000002cbf4bb3540] concealing 730 DC, 730 AC, 730 MV errors in P frame
+[mp3float @ 000002cbf4bb1b80] overread, skip -5 enddists: -1 -1
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bb22c0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf4340] illegal dc vlc
+[mpeg4 @ 000002cbf4bf4340] Error at MB: 338
+[mpeg4 @ 000002cbf4bf4340] marker does not match f_code
+    Last message repeated 13609 times
+[mpeg4 @ 000002cbf4bf4340] concealing 459 DC, 459 AC, 459 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4bfebc0] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf6d40] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bf4340] ac-tex damaged at 22 17
+[mpeg4 @ 000002cbf4bf4340] Error at MB: 668
+[mpeg4 @ 000002cbf4bf4340] concealing 141 DC, 141 AC, 141 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4ba9d00] Discarding excessive bitstream in packed xvid
+[mp3float @ 000002cbf4bb1b80] overread, skip -8 enddists: -7 -7
+[mpeg4 @ 000002cbf4b98e00] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] Discarding excessive bitstream in packed xvid
+[mpeg4 @ 000002cbf4bb3540] ac-tex damaged at 20 12
+[mpeg4 @ 000002cbf4bb3540] Error at MB: 476
+[mpeg4 @ 000002cbf4bb3540] marker does not match f_code
+    Last message repeated 6177 times
+[mpeg4 @ 000002cbf4bb3540] concealing 325 DC, 325 AC, 325 MV errors in P frame
+[vist#0:0/mpeg4 @ 000002cbf4fe1dc0] [dec:mpeg4 @ 000002cbf4b92600] corrupt decoded frame
+[mpeg4 @ 000002cbf4b98e00] ac-tex damaged at 8 15
+[mpeg4 @ 000002cbf4b98e00] Error at MB: 578

@@ -1,0 +1,103 @@
+<ui:FluentWindow x:Class="Kinorascope.Desktop.Views.EncodeGuideWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+                 xmlns:ctl="clr-namespace:Kinorascope.Desktop.Controls"
+                 xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance vm:EncodeGuideViewModel}"
+                 Title="{Binding Title}"
+                 Width="1180" Height="900" MinWidth="760" MinHeight="560"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="{Binding Title}" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,8,24,24">
+                <TextBlock Text="{x:Static res:Strings.Guide_Intro}" TextWrapping="Wrap" FontSize="13" />
+
+                <!-- This film: two 2-D views of the three-way trade-off -->
+                <TextBlock Text="{x:Static res:Strings.Guide_FilmHeader}" Style="{StaticResource GroupHeader}" Margin="0,16,0,6" />
+                <TextBlock Text="{x:Static res:Strings.Guide_NoMeasurements}" Style="{StaticResource Footnote}" TextWrapping="Wrap"
+                           Visibility="{Binding HasMeasurements, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                <TextBlock Text="{Binding FilmFacts}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,6"
+                           Visibility="{Binding FilmFacts, Converter={StaticResource Visibility}}" />
+                <Grid Visibility="{Binding HasMeasurements, Converter={StaticResource Visibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static res:Strings.Encode_ChartQualitySize}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <ctl:QualityChart Height="300" Points="{Binding SizePoints}" Target="{Binding Target}"
+                                              XTitle="{x:Static res:Strings.Encode_ChartSizeAxis}" YTitle="{x:Static res:Strings.Encode_ChartVmafAxis}"
+                                              TargetLabel="{x:Static res:Strings.Encode_ChartTarget}" Legend="{Binding ChartLegend}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static res:Strings.Encode_ChartQualityTime}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <ctl:QualityChart Height="300" Points="{Binding TimePoints}" Target="{Binding Target}" ConnectSearch="False"
+                                              XTitle="{x:Static res:Strings.Encode_ChartTimeAxis}" YTitle="{x:Static res:Strings.Encode_ChartVmafAxis}"
+                                              TargetLabel="{x:Static res:Strings.Encode_ChartTarget}" Legend="{Binding ChartLegend}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- What matters most -->
+                <TextBlock Text="{x:Static res:Strings.Guide_MattersHeader}" Style="{StaticResource GroupHeader}" Margin="0,18,0,6" />
+                <Grid Margin="0,0,0,4" TextElement.FontWeight="SemiBold">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="86" />
+                        <ColumnDefinition Width="86" />
+                        <ColumnDefinition Width="96" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Static res:Strings.Guide_ColSetting}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{x:Static res:Strings.Guide_ColQuality}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="{x:Static res:Strings.Guide_ColSize}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="3" Text="{x:Static res:Strings.Guide_ColTime}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="4" Text="{x:Static res:Strings.Guide_ColRule}" FontWeight="SemiBold" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:GuideRow}">
+                            <Border BorderBrush="{DynamicResource AppRuleBrush}" BorderThickness="0,1,0,0" Padding="0,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="86" />
+                                        <ColumnDefinition Width="86" />
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Setting}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding QualityDots}" Foreground="{DynamicResource AppScaleDotsBrush}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeDots}" Foreground="{DynamicResource AppScaleDotsBrush}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding TimeDots}" Foreground="{DynamicResource AppScaleDotsBrush}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Rule}" TextWrapping="Wrap" FontSize="12.5" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- How quality is measured -->
+                <TextBlock Text="{x:Static res:Strings.Guide_QualityHeader}" Style="{StaticResource GroupHeader}" Margin="0,18,0,6" />
+                <TextBlock Text="{x:Static res:Strings.Guide_QualityVideo}" TextWrapping="Wrap" FontSize="13" />
+                <TextBlock Text="{x:Static res:Strings.Guide_QualityAudio}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>

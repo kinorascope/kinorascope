@@ -1,0 +1,274 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.AnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:AnalysisViewModel}">
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="180" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Analysis_Title}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Analysis_Description}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ui:Button Padding="14,8" Appearance="Primary" Icon="{ui:SymbolIcon Add24}" Content="{x:Static res:Strings.Analysis_NewJob}"
+                           Command="{Binding NewJobCommand}" AutomationProperties.AutomationId="NewJob" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}"
+                           ToolTip="{x:Static res:Strings.Common_Refresh}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- New job + pre-flight -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding IsNewJobOpen, Converter={StaticResource Visibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: scope, stages, options -->
+                <StackPanel>
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Analysis_NewJob}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Analysis_JobName}" />
+                    <ui:TextBox Text="{Binding JobName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="JobName" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,4" Text="{x:Static res:Strings.Analysis_Scope}" />
+                    <ItemsControl ItemsSource="{Binding Libraries}" Visibility="{Binding HasNoSelection, Converter={StaticResource Visibility}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:LibraryChoice}">
+                                <CheckBox Margin="0,2" IsChecked="{Binding IsSelected}" Content="{Binding Text}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding HasSelection, Converter={StaticResource Visibility}}">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE73A;" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding SelectionText}" VerticalAlignment="Center" />
+                        <ui:HyperlinkButton Margin="12,0,0,0" Padding="4,2" Content="{x:Static res:Strings.Analysis_ScopeClearSelection}"
+                                            Command="{Binding ClearSelectionCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,4" Text="{x:Static res:Strings.Analysis_Stages}" />
+                    <CheckBox IsChecked="{Binding StageCapture}" Content="{x:Static res:Strings.Analysis_StageCaptureOption}" />
+                    <CheckBox Margin="0,4,0,0" IsChecked="{Binding StageAi}" IsEnabled="{Binding Ai.IsAvailable}" Content="{x:Static res:Strings.Analysis_StageAiOption}" />
+                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Analysis_AiUnavailable}"
+                               Visibility="{Binding Ai.IsAvailable, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,4" Text="{x:Static res:Strings.Analysis_Options}" />
+                    <CheckBox IsChecked="{Binding SkipAssessed}" Content="{x:Static res:Strings.Analysis_SkipAssessed}" />
+                    <CheckBox Margin="0,4,0,0" IsChecked="{Binding ForceReanalysis}" Content="{x:Static res:Strings.Analysis_Force}" />
+                    <CheckBox Margin="0,4,0,0" IsChecked="{Binding PreciseMode}" IsEnabled="{Binding Ai.IsAvailable}" Content="{x:Static res:Strings.Analysis_Precise}" ToolTip="{x:Static res:Strings.Claude_NeededHint}" ToolTipService.ShowOnDisabled="True" />
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Analysis_Model}" />
+                            <ComboBox ItemsSource="{Binding ModelOptions}" SelectedItem="{Binding SelectedModel}" DisplayMemberPath="Text" IsEnabled="{Binding Ai.IsAvailable}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Visibility="{Binding ShowSampling, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Analysis_Sampling}" />
+                            <ComboBox ItemsSource="{Binding SamplingOptions}" SelectedItem="{Binding SelectedSampling}" DisplayMemberPath="Text" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Right: pre-flight summary and actions -->
+                <DockPanel Grid.Column="2">
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <ui:Button Padding="14,8" Icon="{ui:SymbolIcon ClipboardTaskListLtr24}" Content="{x:Static res:Strings.Analysis_Plan}"
+                                   Command="{Binding PlanCommand}" AutomationProperties.AutomationId="PlanJob" />
+                        <ui:Button Margin="8,0,0,0" Padding="14,8" Content="{x:Static res:Strings.Analysis_CreateOnly}" Command="{Binding CreateOnlyCommand}"
+                                   IsEnabled="{Binding CanCreate}" />
+                        <ui:Button Margin="8,0,0,0" Padding="14,8" Appearance="Primary" Icon="{ui:SymbolIcon Play24}"
+                                   Content="{x:Static res:Strings.Analysis_CreateAndStart}" Command="{Binding CreateAndStartCommand}" IsEnabled="{Binding CanCreate}"
+                                   AutomationProperties.AutomationId="CreateAndStart" />
+                        <ui:Button Margin="8,0,0,0" Padding="14,8" Content="{x:Static res:Strings.Common_Close}" Command="{Binding CloseNewJobCommand}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Analysis_PlanTitle}" />
+                        <ui:ProgressRing IsIndeterminate="True" Width="28" Height="28" HorizontalAlignment="Left" Margin="0,8"
+                                         Visibility="{Binding IsBusy, Converter={StaticResource Visibility}}" />
+                        <Grid Visibility="{Binding HasPlan, Converter={StaticResource Visibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_PlanItems}" />
+                            <TextBlock Grid.Column="1" Text="{Binding PlanItemsText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="1" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{x:Static res:Strings.Analysis_PlanCapture}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" Text="{Binding PlanCaptureText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="2" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{x:Static res:Strings.Analysis_PlanAi}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" Text="{Binding PlanAiText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="3" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{x:Static res:Strings.Analysis_PlanQuota}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,6,0,0" Text="{Binding PlanQuotaText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="4" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{x:Static res:Strings.Analysis_PlanDuration}" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Margin="0,6,0,0" Text="{Binding PlanDurationText}" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource AppErrorTextBrush}" Text="{Binding NewJobError}"
+                                   Visibility="{Binding NewJobError, Converter={StaticResource Visibility}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- Current job -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="{Binding HasNoCurrent, Converter={StaticResource Visibility}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;" Margin="0,0,10,0" />
+                <TextBlock Text="{x:Static res:Strings.Analysis_NoJob}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="{Binding HasCurrent, Converter={StaticResource Visibility}}"
+                AutomationProperties.AutomationId="CurrentJob">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_CurrentJob}" VerticalAlignment="Center" />
+                        <TextBlock Margin="12,0,0,0" FontSize="16" FontWeight="SemiBold" Text="{Binding Current.Name}" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Badge}" Margin="12,0,0,0" Background="{Binding StatusBrush}">
+                            <TextBlock Style="{StaticResource BadgeText}" Text="{Binding StatusText}" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ui:Button Padding="12,6" Icon="{ui:SymbolIcon Pause24}" Content="{x:Static res:Strings.Analysis_Pause}" Command="{Binding PauseCommand}"
+                                   Visibility="{Binding CanPause, Converter={StaticResource Visibility}}" AutomationProperties.AutomationId="PauseJob" />
+                        <ui:Button Margin="8,0,0,0" Padding="12,6" Appearance="Primary" Icon="{ui:SymbolIcon Play24}" Content="{x:Static res:Strings.Analysis_Resume}"
+                                   Command="{Binding ResumeCommand}" Visibility="{Binding CanResume, Converter={StaticResource Visibility}}"
+                                   AutomationProperties.AutomationId="ResumeJob" />
+                        <ui:Button Margin="8,0,0,0" Padding="12,6" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Content="{x:Static res:Strings.Analysis_RetryFailed}"
+                                   Command="{Binding RetryFailedCommand}" Visibility="{Binding CanRetry, Converter={StaticResource Visibility}}" />
+                        <ui:Button Margin="8,0,0,0" Padding="12,6" Icon="{ui:SymbolIcon Dismiss24}" Content="{x:Static res:Strings.Analysis_CancelJob}"
+                                   Command="{Binding CancelJobCommand}" Visibility="{Binding CanCancel, Converter={StaticResource Visibility}}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Quota pause banner with countdown -->
+                <ui:InfoBar Margin="0,12,0,0" IsOpen="{Binding IsQuotaPaused, Mode=OneWay}" IsClosable="False" Severity="Warning"
+                            Title="{x:Static res:Strings.Analysis_QuotaPause}" Message="{Binding QuotaText}"
+                            Visibility="{Binding IsQuotaPaused, Converter={StaticResource Visibility}}" AutomationProperties.AutomationId="QuotaBanner" />
+                <ui:InfoBar Margin="0,12,0,0" IsOpen="{Binding HasReason, Mode=OneWay}" IsClosable="False" Severity="Informational"
+                            Title="{x:Static res:Strings.Analysis_StatusReason}" Message="{Binding ReasonText}"
+                            Visibility="{Binding HasReason, Converter={StaticResource Visibility}}" />
+
+                <!-- Stage progress -->
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_StageCapture}" VerticalAlignment="Center"
+                               Visibility="{Binding ShowCaptureStage, Converter={StaticResource Visibility}}" />
+                    <ProgressBar Grid.Column="1" Height="8" Maximum="100" Value="{Binding CaptureProgress, Mode=OneWay}" VerticalAlignment="Center"
+                                 Visibility="{Binding ShowCaptureStage, Converter={StaticResource Visibility}}" />
+                    <TextBlock Grid.Column="2" Margin="12,0,0,0" MinWidth="120" Text="{Binding CaptureText}"
+                               Visibility="{Binding ShowCaptureStage, Converter={StaticResource Visibility}}" />
+
+                    <TextBlock Grid.Row="1" Margin="0,8,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_StageAi}" VerticalAlignment="Center"
+                               Visibility="{Binding ShowAiStage, Converter={StaticResource Visibility}}" />
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Height="8" Maximum="100" Value="{Binding AiProgress, Mode=OneWay}" VerticalAlignment="Center"
+                                 Visibility="{Binding ShowAiStage, Converter={StaticResource Visibility}}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Margin="12,8,0,0" Text="{Binding AiText}"
+                               Visibility="{Binding ShowAiStage, Converter={StaticResource Visibility}}" />
+
+                    <TextBlock Grid.Row="2" Margin="0,8,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_StageFinished}" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Height="8" Maximum="100" Value="{Binding FinishedProgress, Mode=OneWay}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="12,8,0,0" Text="{Binding FinishedText}" />
+
+                    <TextBlock Grid.Row="3" Margin="0,10,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_Throughput}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Text="{Binding ThroughputText}" />
+                    <TextBlock Grid.Row="4" Margin="0,4,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_Eta}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Text="{Binding EtaText}" />
+                    <TextBlock Grid.Row="5" Margin="0,4,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Analysis_CurrentItem}"
+                               Visibility="{Binding CurrentItemText, Converter={StaticResource Visibility}}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Text="{Binding CurrentItemText}" FontWeight="SemiBold"
+                               Visibility="{Binding CurrentItemText, Converter={StaticResource Visibility}}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Live log, failed items, history -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="0" ClipToBounds="True">
+            <TabControl Margin="8,4,8,8">
+                <TabItem Header="{x:Static res:Strings.Analysis_LiveLog}">
+                    <ListView ItemsSource="{Binding Log}" BorderThickness="0" Background="Transparent" VirtualizingPanel.IsVirtualizing="True"
+                              AutomationProperties.AutomationId="LiveLog">
+                        <ListView.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:JobLogLine}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="70" />
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Footnote}" Text="{Binding Time}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource Glyph}" FontSize="13" Text="{Binding Glyph}" Foreground="{Binding Brush}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Entry.Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Entry.Message}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Entry.Message}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </TabItem>
+                <TabItem Header="{x:Static res:Strings.Analysis_Failures}">
+                    <Grid>
+                        <TextBlock Margin="8" Style="{StaticResource Footnote}" Text="{x:Static res:Strings.Analysis_NoFailures}"
+                                   Visibility="{Binding HasFailures, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                        <DataGrid ItemsSource="{Binding Failures}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0"
+                                  Visibility="{Binding HasFailures, Converter={StaticResource Visibility}}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColItem}" Binding="{Binding Line.Title}" Width="280" />
+                                <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColAttempts}" Binding="{Binding Line.Attempts}" Width="80" />
+                                <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColWhen}" Binding="{Binding When}" Width="140" />
+                                <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColOutcome}" Binding="{Binding Line.Outcome}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="{x:Static res:Strings.Analysis_History}">
+                    <DataGrid ItemsSource="{Binding History}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColCreated}" Binding="{Binding Created}" Width="140" />
+                            <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColName}" Binding="{Binding Line.Name}" Width="260" />
+                            <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColStatus}" Binding="{Binding Status}" Width="120" />
+                            <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColProgress}" Binding="{Binding Progress}" Width="160" />
+                            <DataGridTextColumn Header="{x:Static res:Strings.Analysis_ColReason}" Binding="{Binding Line.StatusReason}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,15 @@
+[in#0 @ 0000022e43518d40] Headers mismatch for stream 1: expected 3 received 2.
+[vorbis @ 0000022e4351b040] Extradata missing.
+[in#0/ogg @ 0000022e43518d40] Failed to open codec in avformat_find_stream_info
+[mpeg4 @ 0000022e4351a500] looks like this file was encoded with (divx4/(old)xvid/opendivx) -> forcing low_delay flag
+[vorbis @ 0000022e4351b040] Extradata missing.
+[in#0/ogg @ 0000022e43518d40] Could not find codec parameters for stream 1 (Audio: vorbis, 48000 Hz, 0 channels, fltp, 4294967 kb/s): unspecified number of channels
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+Input #0, ogg, from 'G:/Series/Quillby Street (1994)/Season 03/S3E03 - The Spare Key.avi':
+  Duration: 00:21:54.92, start: 0.000000, bitrate: 883 kb/s
+  Stream #0:0: Video: mpeg4 (XVID / 0x44495658), yuv420p, 480x352 [SAR 1:1 DAR 15:11], 25 fps, 25 tbr, 25 tbn
+  Stream #0:1(English): Audio: vorbis, 48000 Hz, 0 channels, fltp, 4294967 kb/s
+    Metadata:
+      LWING_GAIN      : 01.00
+      LANGUAGE        : English
+At least one output file must be specified

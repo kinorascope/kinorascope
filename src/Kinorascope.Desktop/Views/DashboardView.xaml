@@ -1,0 +1,293 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:ctl="clr-namespace:Kinorascope.Desktop.Controls"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             x:Name="Page"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:DashboardViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="CardTool" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Appearance" Value="Transparent" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="2,0,0,0" />
+        </Style>
+        <Style x:Key="FormField" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,14,10" />
+        </Style>
+
+        <!-- Card bodies -->
+        <DataTemplate DataType="{x:Type vm:FigureCardBody}">
+            <StackPanel>
+                <TextBlock Text="{Binding Figure}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource CardFigure}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Alert}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource AppErrorTextBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ProgressBar Height="4" Margin="0,6" Maximum="100" Value="{Binding Percent, Mode=OneWay, TargetNullValue=0}" Visibility="{Binding HasPercent, Converter={StaticResource Visibility}}" />
+                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Detail}" TextWrapping="Wrap" Visibility="{Binding Detail, Converter={StaticResource Visibility}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:BarsCardBody}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Footnote}" Text="{Binding EmptyText}" Visibility="{Binding IsEmpty, Converter={StaticResource Visibility}}" />
+                <ItemsControl ItemsSource="{Binding Bars}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CardBar}">
+                            <Grid Margin="0,2" ToolTip="{Binding ToolTip}" Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" MinWidth="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                <Grid Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{Binding BarWidth}" />
+                                        <ColumnDefinition Width="{Binding RestWidth}" />
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle Height="12" Fill="{Binding Brush}" RadiusX="2" RadiusY="2" VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock Grid.Column="2" Margin="8,0,0,0" FontSize="11.5" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:LinesCardBody}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Footnote}" Text="{Binding EmptyText}" Visibility="{Binding IsEmpty, Converter={StaticResource Visibility}}" />
+                <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CardLine}">
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="8" Height="8" Margin="0,5,8,0" VerticalAlignment="Top" Fill="{Binding Brush}"
+                                         Visibility="{Binding HasBrush, Converter={StaticResource Visibility}}" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Detail}" TextWrapping="Wrap"
+                                               Visibility="{Binding HasDetail, Converter={StaticResource Visibility}}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Top"
+                                           Visibility="{Binding Value, Converter={StaticResource Visibility}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Score distribution: ten bars per library in the tier colours -->
+        <DataTemplate DataType="{x:Type vm:DistributionCardBody}">
+            <ItemsControl ItemsSource="{Binding Distributions}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:DistributionView}">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="{Binding LibraryName}" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Summary}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Bars}" Height="160">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:BarView}">
+                                        <DockPanel Margin="2,0" ToolTip="{Binding CountText}" LastChildFill="False">
+                                            <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" FontSize="11" Text="{Binding Label}"
+                                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                            <Rectangle DockPanel.Dock="Bottom" Height="{Binding Height}" Fill="{Binding Brush}" RadiusX="2" RadiusY="2" />
+                                            <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" FontSize="10.5" Text="{Binding CountText}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:QuotaCardBody}">
+            <StackPanel DataContext="{Binding Quota}">
+                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_FiveHourWindow}" />
+                <ProgressBar Height="6" Margin="0,4" Maximum="100" Value="{Binding FiveHourPercent, Mode=OneWay}" Foreground="{Binding FiveHourBrush}" />
+                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding FiveHourText}" />
+                <TextBlock Style="{StaticResource CardCaption}" Margin="0,8,0,0" Text="{x:Static res:Strings.Usage_WeeklyWindow}" />
+                <ProgressBar Height="6" Margin="0,4" Maximum="100" Value="{Binding WeeklyPercent, Mode=OneWay}" Foreground="{Binding WeeklyBrush}" />
+                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding WeeklyText}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:JobCardBody}">
+            <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Detail}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- A card: its title, its tools while customizing, its body -->
+        <DataTemplate DataType="{x:Type vm:DashboardCardView}">
+            <Border Style="{StaticResource Card}" AutomationProperties.Name="{Binding Title}">
+                <DockPanel>
+                    <!-- The tools have a row of their own: next to the title they squeezed it in a quarter card -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,-8,-8,4"
+                                Visibility="{Binding DataContext.IsEditing, ElementName=Page, Converter={StaticResource Visibility}}">
+                        <ui:Button Style="{StaticResource CardTool}" Content="◀" ToolTip="{x:Static res:Strings.Dashboard_MoveEarlier}"
+                                   Command="{Binding DataContext.MoveEarlierCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                        <ui:Button Style="{StaticResource CardTool}" Content="▶" ToolTip="{x:Static res:Strings.Dashboard_MoveLater}"
+                                   Command="{Binding DataContext.MoveLaterCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                        <ui:Button Style="{StaticResource CardTool}" Content="{Binding SizeText}" ToolTip="{Binding ResizeToolTip}"
+                                   Command="{Binding DataContext.ResizeCardCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                        <ui:Button Style="{StaticResource CardTool}" Content="✎" ToolTip="{x:Static res:Strings.Dashboard_EditCardTip}"
+                                   Command="{Binding DataContext.EditCardCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                        <ui:Button Style="{StaticResource CardTool}" Content="✕" ToolTip="{x:Static res:Strings.Dashboard_RemoveCard}"
+                                   Command="{Binding DataContext.RemoveCardCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource CardCaption}" Text="{Binding Subtitle}" Visibility="{Binding HasSubtitle, Converter={StaticResource Visibility}}" />
+                    </StackPanel>
+                    <ContentPresenter Content="{Binding Body}" />
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource PageMargin}">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Dashboard_Title}" />
+                    <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Dashboard_Subtitle}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <ui:Button Padding="14,8" Icon="{ui:SymbolIcon Edit24}" ToolTip="{x:Static res:Strings.Dashboard_CustomizeHint}" Command="{Binding CustomizeCommand}"
+                               AutomationProperties.AutomationId="CustomizeDashboard">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Content" Value="{x:Static res:Strings.Dashboard_Customize}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                        <Setter Property="Content" Value="{x:Static res:Strings.Dashboard_CustomizeDone}" />
+                                        <Setter Property="Appearance" Value="Primary" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
+                    <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon DocumentTable24}" Content="{x:Static res:Strings.Export_Report}"
+                               ToolTip="{x:Static res:Strings.Export_ReportHint}" Command="{Binding ExportReportCommand}" AutomationProperties.AutomationId="ExportReport" />
+                    <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" Content="{x:Static res:Strings.Export_SeriesRollup}"
+                               Command="{Binding ExportSeriesCommand}" />
+                    <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                               ToolTip="{x:Static res:Strings.Common_Refresh}" Command="{Binding RefreshCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Customize: the card form (add a card of the list or an own one; edit a card) -->
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0" Visibility="{Binding IsEditing, Converter={StaticResource Visibility}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Style="{StaticResource Footnote}" Text="{x:Static res:Strings.Dashboard_EditHint}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,180,0" />
+                        <ui:Button HorizontalAlignment="Right" Padding="10,4" Icon="{ui:SymbolIcon ArrowReset24}" Content="{x:Static res:Strings.Dashboard_ResetLayout}"
+                                   Command="{Binding ResetLayoutCommand}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="{Binding FormHeader}" />
+                    <WrapPanel>
+                        <StackPanel Style="{StaticResource FormField}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormKind}" />
+                            <ComboBox Width="250" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding FormKind}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormKind}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}" Visibility="{Binding FormHasLibrary, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormLibrary}" />
+                            <ComboBox Width="190" ItemsSource="{Binding LibraryOptions}" SelectedItem="{Binding FormLibrary}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormLibrary}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}" Visibility="{Binding FormHasItemKind, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormItemKind}" />
+                            <ComboBox Width="180" ItemsSource="{Binding ItemKindOptions}" SelectedItem="{Binding FormItemKind}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormItemKind}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}" Visibility="{Binding FormIsCustom, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormMeasure}" />
+                            <ComboBox Width="160" ItemsSource="{Binding MeasureOptions}" SelectedItem="{Binding FormMeasure}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormMeasure}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}" Visibility="{Binding FormShowsGrouping, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormGrouping}" />
+                            <ComboBox Width="190" ItemsSource="{Binding GroupingOptions}" SelectedItem="{Binding FormGrouping}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormGrouping}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}" Visibility="{Binding FormIsCustom, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormDisplay}" />
+                            <ComboBox Width="140" ItemsSource="{Binding DisplayOptions}" SelectedItem="{Binding FormDisplay}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormDisplay}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}" Visibility="{Binding FormHasTop, Converter={StaticResource Visibility}}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormTop}" />
+                            <ui:NumberBox Width="130" Minimum="1" Maximum="50" SmallChange="1" LargeChange="5" MaxDecimalPlaces="0" ClearButtonEnabled="False"
+                                          Value="{Binding FormTop, Mode=TwoWay}" AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormTop}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormSize}" />
+                            <ComboBox Width="130" ItemsSource="{Binding SizeOptions}" SelectedItem="{Binding FormSize}" DisplayMemberPath="Text"
+                                      AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormSize}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormField}">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Dashboard_FormTitle}" />
+                            <ui:TextBox Width="300" Text="{Binding FormTitle, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{x:Static res:Strings.Dashboard_FormTitlePlaceholder}"
+                                        AutomationProperties.Name="{x:Static res:Strings.Dashboard_FormTitle}" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Footnote}" Text="{x:Static res:Strings.Dashboard_FormCustomHint}" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Visibility="{Binding FormIsCustom, Converter={StaticResource Visibility}}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Appearance="Primary" Padding="14,6" Icon="{ui:SymbolIcon Add24}" Content="{Binding FormButtonText}" Command="{Binding SaveCardCommand}" />
+                        <ui:Button Margin="8,0,0,0" Padding="14,6" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding CancelFormCommand}"
+                                   Visibility="{Binding EditingCardId, Converter={StaticResource Visibility}}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- The cards in the user's order and widths (twelve columns) -->
+            <ItemsControl Margin="0,20,0,0" ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ctl:DashboardPanel Gap="12" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="ctl:DashboardPanel.Span" Value="{Binding Span}" />
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

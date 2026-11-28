@@ -1,0 +1,33 @@
+Kinorascope — Source Code License (All Rights Reserved)
+
+Copyright (c) 2026 Ivan Stanojkovski. All rights reserved.
+
+This repository is published so that its source code can be read. It is not open source, and no open-source licence applies to it.
+
+1. Permission. You may view and read the source code in this repository on the website that hosts it, for your own information —
+   for example to understand how the application works or to review its security.
+
+2. Restrictions. Without the prior written permission of the copyright holder you may not, in whole or in part:
+   a) copy, reproduce or store the source code, other than the temporary copies a web browser or the hosting service makes to show it;
+   b) modify the source code or create works based on it;
+   c) compile, build or run the source code;
+   d) distribute, publish, sublicense, sell, rent or lend the source code or any work based on it;
+   e) use the source code, or any part of it, in another product, service or project;
+   f) remove or change this notice.
+
+3. GitHub. Nothing in this licence limits the rights that GitHub's Terms of Service give its users to view and fork public
+   repositories on GitHub. A fork made that way grants no right beyond those of this licence.
+
+4. Contributions. Pull requests are not accepted. Bug reports and suggestions are welcome as issues (see CONTRIBUTING.md); submitting
+   one grants no right in the source code.
+
+5. The application. The compiled application is licensed separately, under the End-User License Agreement in EULA.md.
+
+6. Third-party components. Components made by others keep their own licences; see THIRD-PARTY-NOTICES.md.
+
+7. No warranty. THE SOURCE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
+   LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOURCE CODE OR ITS USE.
+
+8. Permission requests. To ask for a permission this licence does not give, open an issue in this repository.

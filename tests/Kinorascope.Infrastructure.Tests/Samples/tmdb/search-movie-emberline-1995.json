@@ -1,0 +1,62 @@
+{
+ "page": 1,
+ "results": [
+  {
+   "id": 8121,
+   "title": "Emberline",
+   "original_title": "Emberline",
+   "release_date": "1995-11-03",
+   "popularity": 27.4062
+  },
+  {
+   "id": 1452911,
+   "title": "Secret Emberline",
+   "original_title": "Secret Emberline",
+   "release_date": "1995-01-01",
+   "popularity": 1.6707
+  },
+  {
+   "id": 128377,
+   "title": "Emberline Nights",
+   "original_title": "Emberline Nights",
+   "release_date": "1995-01-01",
+   "popularity": 0.9797
+  },
+  {
+   "id": 222905,
+   "title": "Emberline 3000",
+   "original_title": "Emberline 3000",
+   "release_date": "1995-01-01",
+   "popularity": 1.2821
+  },
+  {
+   "id": 161340,
+   "title": "In the Glow of Emberline",
+   "original_title": "Im Schein von Emberline",
+   "release_date": "1994-09-01",
+   "popularity": 3.047
+  },
+  {
+   "id": 706412,
+   "title": "Emberline Live 1995",
+   "original_title": "Emberline Live 1995",
+   "release_date": "1995-07-15",
+   "popularity": 0.9937
+  },
+  {
+   "id": 881906,
+   "title": "Return to Emberline",
+   "original_title": "Retour à Emberline",
+   "release_date": "1995-08-25",
+   "popularity": 1.9422
+  },
+  {
+   "id": 823180,
+   "title": "Emberline: By Duty Bound",
+   "original_title": "Emberline: By Duty Bound",
+   "release_date": "1995-02-17",
+   "popularity": 1.1932
+  }
+ ],
+ "total_results": 15
+}

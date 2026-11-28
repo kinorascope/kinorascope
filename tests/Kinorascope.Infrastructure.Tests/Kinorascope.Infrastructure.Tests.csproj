@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Kinorascope.Infrastructure.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure\Kinorascope.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Persistence\Kinorascope.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Media\Kinorascope.Infrastructure.Media.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.ClaudeCli\Kinorascope.Infrastructure.ClaudeCli.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Recorded tool outputs (ffprobe JSON, CLI stream-json) used by parser tests. -->
+    <None Include="Samples\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

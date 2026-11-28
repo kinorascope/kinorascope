@@ -1,0 +1,112 @@
+[Parsed_volumedetect_3 @ 0000014fd29bc880] n_samples: 0
+[in#0 @ 0000014fd29bc6c0] Headers mismatch for stream 1: expected 3 received 2.
+[mpeg4 @ 0000014fd4581800] looks like this file was encoded with (divx4/(old)xvid/opendivx) -> forcing low_delay flag
+Input #0, ogg, from 'E:\Series\Elmwood Lane (1994)\Season 04\S4E19 - Kettle Trouble.avi':
+  Duration: 00:21:22.30, start: 0.000000, bitrate: 903 kb/s
+  Stream #0:0: Video: mpeg4 (XVID / 0x44495658), yuv420p, 480x352 [SAR 1:1 DAR 15:11], 25 fps, 25 tbr, 25 tbn
+  Stream #0:1(English): Audio: vorbis, 48000 Hz, stereo, fltp, 4294967 kb/s
+    Metadata:
+      LWING_GAIN      : 01.00
+      LANGUAGE        : English
+Stream mapping:
+  Stream #0:1 (vorbis) -> asplit:default
+  ebur128:out0 -> Stream #0:0 (pcm_s16le)
+  volumedetect:default -> Stream #0:1 (pcm_s16le)
+  Stream #0:0 -> #0:2 (mpeg4 (native) -> wrapped_avframe (native))
+[mpeg4 @ 0000014fd29c50c0] looks like this file was encoded with (divx4/(old)xvid/opendivx) -> forcing low_delay flag
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.0999792  TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -10.3 -10.2 dBFS  TPK: -10.3 -10.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.199979   TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK:  -4.1  -4.5 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.299979   TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK:  -7.4  -7.3 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.399979   TARGET:-23 LUFS    M: -16.2 S:-120.7     I: -16.2 LUFS       LRA:   0.0 LU  FTPK: -10.7 -10.9 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.499979   TARGET:-23 LUFS    M: -16.0 S:-120.7     I: -16.1 LUFS       LRA:   0.0 LU  FTPK: -11.4 -10.8 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.599979   TARGET:-23 LUFS    M: -17.2 S:-120.7     I: -16.5 LUFS       LRA:   0.0 LU  FTPK: -20.8 -21.2 dBFS  TPK:  -4.1  -4.5 dBFS
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf62.12.100
+  Stream #0:0: Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s (default)
+    Metadata:
+      encoder         : Lavc62.28.100 pcm_s16le
+  Stream #0:1: Audio: pcm_s16le, 48000 Hz, mono, s16, 768 kb/s
+    Metadata:
+      encoder         : Lavc62.28.100 pcm_s16le
+  Stream #0:2: Video: wrapped_avframe, yuv420p(progressive), 480x352 [SAR 1:1 DAR 15:11], q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc62.28.100 wrapped_avframe
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.699979   TARGET:-23 LUFS    M: -20.3 S:-120.7     I: -17.2 LUFS       LRA:   0.0 LU  FTPK: -16.1 -16.4 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.799979   TARGET:-23 LUFS    M: -24.2 S:-120.7     I: -17.9 LUFS       LRA:   0.0 LU  FTPK: -16.3 -16.1 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 4 >= 4
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.899979   TARGET:-23 LUFS    M: -24.1 S:-120.7     I: -18.5 LUFS       LRA:   0.0 LU  FTPK: -13.1 -12.9 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 0.999979   TARGET:-23 LUFS    M: -23.2 S:-120.7     I: -18.9 LUFS       LRA:   0.0 LU  FTPK: -11.8 -12.0 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.099979   TARGET:-23 LUFS    M: -20.8 S:-120.7     I: -19.1 LUFS       LRA:   0.0 LU  FTPK:  -9.9  -9.6 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.199979   TARGET:-23 LUFS    M: -19.8 S:-120.7     I: -19.2 LUFS       LRA:   0.0 LU  FTPK: -10.8 -10.4 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.299979   TARGET:-23 LUFS    M: -20.6 S:-120.7     I: -19.3 LUFS       LRA:   0.0 LU  FTPK: -23.7 -23.5 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.399979   TARGET:-23 LUFS    M: -18.5 S:-120.7     I: -19.2 LUFS       LRA:   0.0 LU  FTPK:  -8.2  -7.9 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.499979   TARGET:-23 LUFS    M: -19.6 S:-120.7     I: -19.3 LUFS       LRA:   0.0 LU  FTPK: -11.3 -11.3 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.599979   TARGET:-23 LUFS    M: -20.6 S:-120.7     I: -19.4 LUFS       LRA:   0.0 LU  FTPK: -15.0 -16.4 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.699979   TARGET:-23 LUFS    M: -18.9 S:-120.7     I: -19.3 LUFS       LRA:   0.0 LU  FTPK:  -5.5  -5.7 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 31 >= 31
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.799979   TARGET:-23 LUFS    M: -18.3 S:-120.7     I: -19.3 LUFS       LRA:   0.0 LU  FTPK:  -4.8  -4.9 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.899979   TARGET:-23 LUFS    M: -18.1 S:-120.7     I: -19.2 LUFS       LRA:   0.0 LU  FTPK:  -7.1  -6.6 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 34 >= 34
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 36 >= 36
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 1.999979   TARGET:-23 LUFS    M: -18.0 S:-120.7     I: -19.1 LUFS       LRA:   0.0 LU  FTPK: -17.8 -17.3 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.099979   TARGET:-23 LUFS    M: -19.3 S:-120.7     I: -19.1 LUFS       LRA:   0.0 LU  FTPK: -28.6 -19.7 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.199979   TARGET:-23 LUFS    M: -23.4 S:-120.7     I: -19.2 LUFS       LRA:   0.0 LU  FTPK: -25.3 -13.0 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.299979   TARGET:-23 LUFS    M: -24.1 S:-120.7     I: -19.4 LUFS       LRA:   0.0 LU  FTPK: -20.7 -12.5 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.399979   TARGET:-23 LUFS    M: -23.1 S:-120.7     I: -19.5 LUFS       LRA:   0.0 LU  FTPK: -14.6 -12.5 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 40 >= 40
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 43 >= 43
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.499979   TARGET:-23 LUFS    M: -21.1 S:-120.7     I: -19.6 LUFS       LRA:   0.0 LU  FTPK: -11.7  -6.7 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.599979   TARGET:-23 LUFS    M: -19.6 S:-120.7     I: -19.6 LUFS       LRA:   0.0 LU  FTPK: -11.0  -9.6 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 50 >= 50
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.699979   TARGET:-23 LUFS    M: -18.8 S:-120.7     I: -19.5 LUFS       LRA:   0.0 LU  FTPK: -10.9  -7.1 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 55 >= 55
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.799979   TARGET:-23 LUFS    M: -17.6 S:-120.7     I: -19.4 LUFS       LRA:   0.0 LU  FTPK:  -8.9  -6.0 dBFS  TPK:  -4.1  -4.5 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 62 >= 62
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.899979   TARGET:-23 LUFS    M: -16.2 S:-120.7     I: -19.3 LUFS       LRA:   0.0 LU  FTPK:  -8.7  -7.4 dBFS  TPK:  -4.1  -4.5 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 2.999979   TARGET:-23 LUFS    M: -15.1 S: -18.5     I: -19.0 LUFS       LRA:  20.0 LU  FTPK:  -9.8  -4.2 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.099979   TARGET:-23 LUFS    M: -14.1 S: -18.1     I: -18.7 LUFS       LRA:  20.2 LU  FTPK:  -7.3  -7.3 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.199979   TARGET:-23 LUFS    M: -13.9 S: -18.0     I: -18.4 LUFS       LRA:  20.2 LU  FTPK: -11.4  -7.2 dBFS  TPK:  -4.1  -4.2 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 64 >= 64
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.299979   TARGET:-23 LUFS    M: -14.3 S: -18.2     I: -18.2 LUFS       LRA:  20.2 LU  FTPK: -11.1  -9.8 dBFS  TPK:  -4.1  -4.2 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 67 >= 67
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.399979   TARGET:-23 LUFS    M: -14.8 S: -18.1     I: -18.0 LUFS       LRA:   0.5 LU  FTPK:  -8.9  -6.1 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.499979   TARGET:-23 LUFS    M: -15.1 S: -17.8     I: -17.9 LUFS       LRA:   0.6 LU  FTPK:  -7.8  -5.8 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.599979   TARGET:-23 LUFS    M: -14.8 S: -17.5     I: -17.8 LUFS       LRA:   1.0 LU  FTPK:  -8.8  -8.6 dBFS  TPK:  -4.1  -4.2 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 73 >= 73
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 77 >= 77
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.699979   TARGET:-23 LUFS    M: -14.4 S: -17.2     I: -17.6 LUFS       LRA:   1.2 LU  FTPK:  -7.6  -6.7 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.799979   TARGET:-23 LUFS    M: -14.1 S: -17.0     I: -17.5 LUFS       LRA:   1.5 LU  FTPK:  -6.7  -7.4 dBFS  TPK:  -4.1  -4.2 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 82 >= 82
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 87 >= 87
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.909312   TARGET:-23 LUFS    M: -13.8 S: -16.7     I: -17.3 LUFS       LRA:   1.8 LU  FTPK:  -6.1  -7.4 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 3.999979   TARGET:-23 LUFS    M: -13.6 S: -16.4     I: -17.1 LUFS       LRA:   1.8 LU  FTPK:  -6.1  -7.9 dBFS  TPK:  -4.1  -4.2 dBFS
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] t: 4.099979   TARGET:-23 LUFS    M: -13.1 S: -16.2     I: -17.0 LUFS       LRA:   2.1 LU  FTPK:  -3.9  -4.9 dBFS  TPK:  -3.9  -4.2 dBFS
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] n_samples: 193728
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] mean_volume: -19.2 dB
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] max_volume: -2.3 dB
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] histogram_2db: 5
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] histogram_3db: 15
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] histogram_4db: 31
+[Parsed_volumedetect_3 @ 0000014fd2a4cf80] histogram_5db: 171
+[Parsed_ebur128_1 @ 0000014fd2a36ac0] Summary:
+
+  Integrated loudness:
+    I:         -17.0 LUFS
+    Threshold: -27.0 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -37.4 LUFS
+    LRA low:   -18.5 LUFS
+    LRA high:  -16.4 LUFS
+
+  True peak:
+    Peak:       -3.9 dBFS
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 90 >= 90
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 92 >= 92
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 94 >= 94
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 97 >= 97
+[null @ 0000014fd4555180] Application provided invalid, non monotonically increasing dts to muxer in stream 2: 99 >= 99
+[out#0/null @ 0000014fd29c1540] video:42KiB audio:1125KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed= 184x elapsed=0:00:00.02    

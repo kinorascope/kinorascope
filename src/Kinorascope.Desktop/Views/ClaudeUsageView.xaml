@@ -1,0 +1,97 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.ClaudeUsageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ClaudeUsageViewModel}">
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Usage_Title}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Usage_Description}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ui:Button Padding="14,8" Icon="{ui:SymbolIcon ArrowSync24}" Content="{x:Static res:Strings.Usage_RefreshQuota}"
+                           Command="{Binding RefreshQuotaCommand}" IsEnabled="{Binding Ai.IsAvailable}" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Gauges -->
+        <UniformGrid Grid.Row="1" Columns="2" Margin="0,16,0,0" DataContext="{Binding Quota}">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_FiveHourWindow}" />
+                    <TextBlock Style="{StaticResource CardFigure}" Text="{Binding FiveHourText}" />
+                    <ProgressBar Height="8" Margin="0,8" Maximum="100" Value="{Binding FiveHourPercent, Mode=OneWay}" Foreground="{Binding FiveHourBrush}" />
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{Binding FiveHourReset}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_WeeklyWindow}" />
+                    <TextBlock Style="{StaticResource CardFigure}" Text="{Binding WeeklyText}" />
+                    <ProgressBar Height="8" Margin="0,8" Maximum="100" Value="{Binding WeeklyPercent, Mode=OneWay}" Foreground="{Binding WeeklyBrush}" />
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{Binding WeeklyReset}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Context & tokens -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_LastCall}" />
+                <TextBlock Grid.Column="1" Text="{Binding LastCallText}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Today}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TodayText}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="2" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Week}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WeekText}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="3" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_PerModel}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PerModelText}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="4" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Capacity}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CapacityText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="5" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Guard}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Quota.Details}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Recent calls -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="0" ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding RecentCalls}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColWhen}" Binding="{Binding When}" Width="140" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColPurpose}" Binding="{Binding Record.Purpose, Converter={StaticResource EnumDisplay}, ConverterParameter=Purpose}" Width="110" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColModel}" Binding="{Binding Record.Model}" Width="190" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColTokens}" Binding="{Binding Tokens}" Width="150" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColFiveHour}" Binding="{Binding FiveHour}" Width="60" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColWeek}" Binding="{Binding Weekly}" Width="60" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColDuration}" Binding="{Binding Duration}" Width="80" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColStatus}" Binding="{Binding Status}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

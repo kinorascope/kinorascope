@@ -1,0 +1,151 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.DuplicatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             x:Name="Page"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:DuplicatesViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="SmallButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Cell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Duplicates_Title}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Duplicates_Subtitle}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ui:Button Padding="14,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" Content="{x:Static res:Strings.Duplicates_Export}" Command="{Binding ExportCsvCommand}" />
+                <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{x:Static res:Strings.Common_Refresh}"
+                           Command="{Binding RefreshCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Summary + filter -->
+        <Grid Grid.Row="1" Margin="0,16,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Text="{Binding SummaryText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{x:Static res:Strings.Duplicates_Hint}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" Width="200" VerticalAlignment="Center" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
+                      DisplayMemberPath="Text" AutomationProperties.Name="Filter" />
+        </Grid>
+
+        <!-- Groups -->
+        <Grid Grid.Row="2">
+            <TextBlock Margin="0,24,0,0" HorizontalAlignment="Center" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Duplicates_None}"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource Visibility}}" />
+            <ui:ProgressRing Width="28" Height="28" IsIndeterminate="True" VerticalAlignment="Top" Margin="0,24,0,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource Visibility}}" />
+            <ItemsControl ItemsSource="{Binding Groups}" AutomationProperties.Name="Duplicate groups"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer CanContentScroll="True" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:DuplicateGroupRow}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10" AutomationProperties.Name="{Binding Title}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <WrapPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" Margin="0,0,10,0" />
+                                        <TextBlock Style="{StaticResource CardCaption}" Text="{Binding MatchText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding FreeText}" VerticalAlignment="Center" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                                    </WrapPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <ui:Button Style="{StaticResource SmallButton}" Icon="{ui:SymbolIcon CheckmarkStarburst24}" Content="{x:Static res:Strings.Duplicates_KeepAll}"
+                                                   ToolTip="{x:Static res:Strings.Duplicates_KeepAllHint}"
+                                                   Command="{Binding DataContext.KeepAllCommand, ElementName=Page}" CommandParameter="{Binding}"
+                                                   Visibility="{Binding IsKept, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                                        <ui:Button Style="{StaticResource SmallButton}" Icon="{ui:SymbolIcon Eye24}" Content="{x:Static res:Strings.Duplicates_ShowAgain}"
+                                                   Command="{Binding DataContext.ShowAgainCommand, ElementName=Page}" CommandParameter="{Binding}"
+                                                   Visibility="{Binding IsKept, Converter={StaticResource Visibility}}" />
+                                    </StackPanel>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Copies}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:DuplicateCopyRow}">
+                                            <Grid Margin="0,3" AutomationProperties.Name="{Binding PathText}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="84" />
+                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="160" />
+                                                    <ColumnDefinition Width="80" />
+                                                    <ColumnDefinition Width="160" />
+                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="4" Padding="8,2"
+                                                        Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
+                                                        Visibility="{Binding IsKeep, Converter={StaticResource Visibility}}">
+                                                    <TextBlock Text="{Binding RoleText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                </Border>
+                                                <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="4" Padding="8,2"
+                                                        Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                                        Visibility="{Binding CouldGo, Converter={StaticResource Visibility}}">
+                                                    <TextBlock Text="{Binding RoleText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Cell}" Text="{Binding Library}" />
+                                                <TextBlock Grid.Column="2" Style="{StaticResource Cell}" Text="{Binding PathText}" ToolTip="{Binding FolderText}" />
+                                                <TextBlock Grid.Column="3" Style="{StaticResource Cell}" Text="{Binding FormatText}" />
+                                                <TextBlock Grid.Column="4" Style="{StaticResource Cell}" Text="{Binding SizeText}" />
+                                                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding Tier, Converter={StaticResource TierToBrush}}" />
+                                                    <TextBlock Style="{StaticResource Cell}" Text="{Binding ScoreText}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="6" Style="{StaticResource Cell}" Text="{Binding VerdictText}" />
+                                                <ui:Button Grid.Column="7" Style="{StaticResource SmallButton}" Icon="{ui:SymbolIcon FolderOpen24}"
+                                                           Content="{x:Static res:Strings.Duplicates_OpenFolder}"
+                                                           Command="{Binding DataContext.OpenFolderCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Grid>
+</UserControl>

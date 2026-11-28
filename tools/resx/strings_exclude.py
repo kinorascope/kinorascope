@@ -1,0 +1,33 @@
+"""Films left out of encoding (2026-11-26): a film whose analysis found it does not pay off, or one the user does not want encoded, leaves the
+queue and the candidates; the Encode page's third list, Excluded, says why and takes it back. Merged into Strings.resx by strings.py."""
+
+STRINGS = {
+    "Encode_TabExcluded": "Excluded ({0})",
+    "Encode_ExcludedHint": "Films left out of encoding — they are not shown among the candidates. Each holds only for its file: another release in its place is a candidate again.",
+    "Encode_ExcludedEmpty": "No film is excluded. A waiting film that does not pay off is excluded in its queue row; candidates with Exclude ticked.",
+    "Encode_Exclude": "Exclude",
+    "Encode_ExcludeHint": "Leave this film out of encoding: it leaves the queue and is no longer shown among the candidates. Excluded keeps why; Return to candidates brings it back.",
+    "Encode_ExcludeSelected": "Exclude the selected film from encoding…",
+    "Encode_ExcludeTitle": "Exclude from encoding",
+    "Encode_ExcludeQuestion": "Exclude {0} from encoding?\n\nIt leaves the queue and is no longer shown among the candidates. Excluded keeps it with what its analysis found; Return to candidates brings it back.",
+    "Encode_ExcludeYes": "Exclude",
+    "Encode_ExcludeNotPayingOff": "Exclude those that do not pay off ({0})",
+    "Encode_ExcludeNotPayingOffHint": "Leave out every waiting film whose analysis found that re-encoding does not make it small enough — you see the list first.",
+    "Encode_ExcludeListQuestion": "Exclude these films from encoding? Each leaves the queue and is no longer shown among the candidates; Excluded keeps why. Exactly these ({0}):",
+    "Encode_ExcludeCandidates": "Exclude ticked",
+    "Encode_ExcludeCandidatesHint": "Leave the ticked films out of encoding without analysing them; a ticked film waiting in the queue leaves it.",
+    "Encode_ExcludeNoneTicked": "Tick the films to exclude first.",
+    "Encode_ExcludedDone": "Excluded: {0}",
+    "Encode_ExcludeFailed": "Excluding failed",
+    "Encode_ReturnTitle": "Return to candidates",
+    "Encode_ReturnTicked": "Return to candidates ({0})",
+    "Encode_ReturnTickedHint": "The ticked films are candidates again — nothing else changes; queue and analyse one again when you want.",
+    "Encode_ReturnedDone": "Returned to the candidates: {0}",
+    "Encode_ExcludedTickAll": "All",
+    "Encode_ExcludedNotWorth": "Does not pay off — even {0} gives {1:0.00} GB ({2:+0;-0} %), not at least {3:0} % smaller than the original. VMAF {4:0.0} (target {5:0.#}) · analysed {6}",
+    "Encode_ExcludedByYouAnalysed": "Excluded by you — the analysis: {0} gives {1:0.00} GB ({2:+0;-0} %), VMAF {3:0.0} (target {4:0.#}) · analysed {5}",
+    "Encode_ExcludedByYou": "Excluded by you (not analysed)",
+    "Encode_ExcludedDetails": "{0} · {1} · excluded {2}",
+    "Encode_ExcludedDetailsNoFormat": "{0} · excluded {1}",
+    "Encode_ExcludedChanged": "The file changed since (another release, or it is gone): this no longer holds and the film is among the candidates again — Return to candidates removes the line.",
+}

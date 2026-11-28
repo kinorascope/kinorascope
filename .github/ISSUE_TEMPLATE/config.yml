@@ -1,0 +1,9 @@
+# Blank issues stay on: the app's "Report a wrong verdict" opens a new issue with its text filled in.
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://kinorascope.com/guide/
+    about: How every page of the app works, and what to do when something goes wrong.
+  - name: Security problem
+    url: https://github.com/kinorascope/kinorascope/blob/HEAD/SECURITY.md
+    about: Please do not report security problems in a public issue — see how to report them privately.

@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kinorascope.Application/Kinorascope.Application.csproj" />
+    <Project Path="src/Kinorascope.Domain/Kinorascope.Domain.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.ClaudeCli/Kinorascope.Infrastructure.ClaudeCli.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.Media/Kinorascope.Infrastructure.Media.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.Persistence/Kinorascope.Infrastructure.Persistence.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure/Kinorascope.Infrastructure.csproj" />
+    <Project Path="src/Kinorascope.Desktop/Kinorascope.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kinorascope.Application.Tests/Kinorascope.Application.Tests.csproj" />
+    <Project Path="tests/Kinorascope.Architecture.Tests/Kinorascope.Architecture.Tests.csproj" />
+    <Project Path="tests/Kinorascope.Domain.Tests/Kinorascope.Domain.Tests.csproj" />
+    <Project Path="tests/Kinorascope.Infrastructure.Tests/Kinorascope.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

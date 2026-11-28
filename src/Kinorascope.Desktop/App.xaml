@@ -1,0 +1,39 @@
+<Application x:Class="Kinorascope.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- WPF-UI; the theme is switched by AppTheme — light until the stored choice shows. -->
+                <ui:ThemesDictionary Theme="Light" />
+                <ui:ControlsDictionary />
+                <!-- Every colour of the app by its role, one file per theme (swapped as a whole by AppTheme). -->
+                <ResourceDictionary Source="Themes/Palette.Light.xaml" />
+                <ResourceDictionary Source="Themes/Brand.xaml" />
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+                <ResourceDictionary Source="Views/SimpleViews.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Styles based on WPF-UI's named styles live here: a merged dictionary (Themes/Styles.xaml) cannot see WPF-UI's keys.
+                 TableRow — every DataGrid's row. WPF-UI has no implicit DataGridRow style (its DataGrid style hands
+                 out DefaultDataGridRowStyle), so a RowStyle based on {x:Type DataGridRow} took Windows' own white row — unreadable in dark.
+                 A selected row shows WPF-UI's 3 px accent bar beside its cells; the margin gives those 3 px back, or every grid with a
+                 selected row scrolled sideways by 3 px. -->
+            <Style x:Key="TableRow" TargetType="DataGridRow" BasedOn="{StaticResource DefaultDataGridRowStyle}">
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Margin" Value="0,2,-3,2" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <!-- Every DataGrid: WPF-UI's, with TableRow (a view's grid style is based on this one through {x:Type DataGrid}). Based on
+                 WPF-UI's name, never on {x:Type DataGrid}: compiled, that found this very style's key and fell to Windows' own grid —
+                 white headers, black text in dark. WPF-UI's implicit style is DefaultDataGridStyle unchanged. -->
+            <Style TargetType="DataGrid" BasedOn="{StaticResource DefaultDataGridStyle}">
+                <Setter Property="RowStyle" Value="{StaticResource TableRow}" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

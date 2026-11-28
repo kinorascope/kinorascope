@@ -1,0 +1,278 @@
+<UserControl x:Class="Kinorascope.Desktop.Views.LibrariesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Kinorascope.Desktop.ViewModels"
+             xmlns:res="clr-namespace:Kinorascope.Desktop.Resources"
+             xmlns:ctl="clr-namespace:Kinorascope.Desktop.Controls"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:LibrariesViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource PageMargin}">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Libraries_Title}" />
+                    <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Libraries_Subtitle}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <ui:Button Appearance="Primary" Padding="14,8" Icon="{ui:SymbolIcon ArrowSyncCircle24}" Content="{x:Static res:Strings.Libraries_Sync}"
+                               ToolTip="{x:Static res:Strings.Libraries_SyncHint}" Command="{Binding SyncCommand}"
+                               Visibility="{Binding IsSyncing, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                    <ui:Button Padding="14,8" Icon="{ui:SymbolIcon Dismiss24}" Content="{x:Static res:Strings.Libraries_SyncCancel}"
+                               Command="{Binding CancelSyncCommand}"
+                               Visibility="{Binding IsSyncing, Converter={StaticResource Visibility}}" />
+                    <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon Add24}" Content="{x:Static res:Strings.Libraries_AddLibrary}"
+                               Command="{Binding ToggleAddFormCommand}" />
+                    <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{x:Static res:Strings.Common_Refresh}"
+                               Command="{Binding RefreshCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Library sync: progress while it runs, then its result -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding IsSyncing, Converter={StaticResource Visibility}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Libraries_Syncing}" />
+                    <ProgressBar Height="4" Maximum="100" Value="{Binding SyncProgressValue, Mode=OneWay}" IsIndeterminate="{Binding IsSyncProgressIndeterminate}" />
+                    <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{Binding SyncStatus}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding SyncResultText, Converter={StaticResource Visibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Top" Margin="0,2,12,0">
+                        <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="22" Foreground="{DynamicResource SystemFillColorSuccessBrush}"
+                                       Visibility="{Binding SyncNeedsAttention, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                        <ui:SymbolIcon Symbol="Warning24" FontSize="22" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                       Visibility="{Binding SyncNeedsAttention, Converter={StaticResource Visibility}}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Libraries_SyncResultTitle}" />
+                        <TextBlock Text="{Binding SyncResultText}" TextWrapping="Wrap" LineHeight="20" />
+                        <ui:Button Margin="0,12,0,0" Padding="14,8" Icon="{ui:SymbolIcon DeleteDismiss24}" Content="{Binding RemoveMissingText}"
+                                   Command="{Binding RemoveMissingCommand}"
+                                   Visibility="{Binding MissingToRemove, Converter={StaticResource Visibility}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Add library form -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding IsAddFormOpen, Converter={StaticResource Visibility}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Libraries_AddLibrary}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Folder}" />
+                        <ui:TextBox Grid.Column="1" Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="D:\Movies\" Margin="0,0,0,8" />
+                        <ui:Button Grid.Column="2" Margin="8,0,0,8" Content="{x:Static res:Strings.Common_Browse}" Command="{Binding BrowseFolderCommand}" />
+                        <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Name}" />
+                        <ui:TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Kind}" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" Width="240" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                  ItemsSource="{Binding KindOptions}" SelectedItem="{Binding NewKind}" />
+                        <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Profile}" />
+                        <StackPanel Grid.Row="3" Grid.Column="1">
+                            <ComboBox Width="240" HorizontalAlignment="Left" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding NewProfile}" />
+                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Libraries_ProfileHint}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                            <ui:Button Appearance="Primary" Padding="18,8" Content="{x:Static res:Strings.Common_Add}" Command="{Binding AddCommand}" />
+                            <ui:Button Margin="8,0,0,0" Padding="18,8" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding ToggleAddFormCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <ui:InfoBar Margin="0,12,0,0" Severity="Error" IsClosable="False" Title="{x:Static res:Strings.Common_Error}" Message="{Binding AddError}"
+                                IsOpen="True"
+                                Visibility="{Binding AddError, Converter={StaticResource Visibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Storage over time -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" DataContext="{Binding Storage}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Storage_Title}" />
+                            <TextBlock Text="{Binding SummaryText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ComboBox HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="250" ItemsSource="{Binding ViewOptions}"
+                                  SelectedItem="{Binding SelectedView}" DisplayMemberPath="Text"
+                                  Visibility="{Binding HasHistory, Converter={StaticResource Visibility}}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{x:Static res:Strings.Storage_Hint}" />
+                    <StackPanel Visibility="{Binding HasHistory, Converter={StaticResource Visibility}}">
+                        <ctl:TimeChart Height="280" Margin="0,12,0,0" Series="{Binding Series}" YTitle="{Binding YTitle}" ValueFormat="{Binding ValueFormat}" />
+                        <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding ChartNote}"
+                                   Visibility="{Binding ChartNote, Converter={StaticResource Visibility}}" />
+                        <Expander Margin="0,12,0,0" Header="{Binding ReplacementsHeader}">
+                            <DataGrid ItemsSource="{Binding Replacements}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0" MaxHeight="300">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource TableRow}">
+                                        <Setter Property="ToolTip" Value="{Binding Files}" />
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColWhen}" Binding="{Binding When}" Width="140" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColTitle}" Binding="{Binding Title}" Width="2*" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColLibrary}" Binding="{Binding Library}" Width="110" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColOld}" Binding="{Binding Old}" Width="130" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColNew}" Binding="{Binding New}" Width="130" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColSaved}" Binding="{Binding Saved}" Width="90" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColSource}" Binding="{Binding Source}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Expander>
+                        <Expander Margin="0,8,0,0" Header="{Binding RecordsHeader}">
+                            <DataGrid ItemsSource="{Binding Records}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0" MaxHeight="300">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColWhen}" Binding="{Binding When}" Width="190" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColLibrary}" Binding="{Binding Library}" Width="120" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColItems}" Binding="{Binding Items}" Width="80" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColFiles}" Binding="{Binding Files}" Width="80" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColSize}" Binding="{Binding Size}" Width="100" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColChange}" Binding="{Binding Change}" Width="100" />
+                                    <DataGridTextColumn Header="{x:Static res:Strings.Storage_ColDrive}" Binding="{Binding Drive}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Expander>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Library cards -->
+            <ItemsControl ItemsSource="{Binding Libraries}" Margin="0,16,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:LibraryCardViewModel}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" />
+                                        <TextBlock Style="{StaticResource CardCaption}">
+                                            <Run Text="{Binding Summary.RootPath, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding Summary.Kind, Mode=OneWay, Converter={StaticResource EnumDisplay}, ConverterParameter=Kind}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding Summary.ScoringProfile, Mode=OneWay, Converter={StaticResource EnumDisplay}, ConverterParameter=Profile}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                        <ui:Button Appearance="Primary" Padding="14,8" Icon="{ui:SymbolIcon ArrowSync24}" Content="{x:Static res:Strings.Libraries_Scan}"
+                                                   Command="{Binding ScanCommand}"
+                                                   Visibility="{Binding IsScanning, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                                        <ui:Button Padding="14,8" Icon="{ui:SymbolIcon Dismiss24}" Content="{x:Static res:Strings.Libraries_CancelScan}"
+                                                   Command="{Binding CancelScanCommand}"
+                                                   Visibility="{Binding IsScanning, Converter={StaticResource Visibility}}" />
+                                        <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon Settings24}" ToolTip="{x:Static res:Strings.Common_Edit}"
+                                                   Command="{Binding ToggleEditCommand}" />
+                                        <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon Delete24}" ToolTip="{x:Static res:Strings.Common_Remove}"
+                                                   Command="{Binding RemoveCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Margin="0,10,0,0" Text="{Binding StatisticsText}" />
+                                <TextBlock Style="{StaticResource CardCaption}" Margin="0,2,0,0">
+                                    <Run Text="{Binding PolicyText, Mode=OneWay}" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding LastScanText, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource CardCaption}" Margin="0,2,0,0" Text="{Binding WeightsText}" />
+                                <StackPanel Margin="0,10,0,0" Visibility="{Binding IsScanning, Converter={StaticResource Visibility}}">
+                                    <ProgressBar Height="4" Maximum="100" Value="{Binding ScanProgressValue, Mode=OneWay}" IsIndeterminate="{Binding IsProgressIndeterminate}" />
+                                    <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{Binding ScanStatus}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <!-- Policy editor -->
+                                <Border Margin="0,12,0,0" Padding="0,12,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlElevationBorderBrush}"
+                                        Visibility="{Binding IsEditing, Converter={StaticResource Visibility}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Name}" />
+                                        <ui:TextBox Grid.Column="1" Width="320" HorizontalAlignment="Left" Margin="0,0,0,8" Text="{Binding Name}" />
+                                        <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Enabled}" />
+                                        <ui:ToggleSwitch Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" IsChecked="{Binding EditEnabled}" />
+                                        <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_AiMode}" />
+                                        <ComboBox Grid.Row="2" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                  ItemsSource="{Binding AiModeOptions}" SelectedItem="{Binding EditAiMode}"
+                                                  IsEnabled="{Binding DataContext.Ai.IsAvailable, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  ToolTipService.ShowOnDisabled="True" ToolTip="{x:Static res:Strings.Claude_NeededHint}" />
+                                        <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_FramesPerItem}" />
+                                        <ComboBox Grid.Row="3" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                  ItemsSource="{Binding FrameOptions}" SelectedItem="{Binding EditFramesPerItem}" />
+                                        <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Model}" />
+                                        <ComboBox Grid.Row="4" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                  ItemsSource="{Binding ModelOptions}" SelectedItem="{Binding EditModel}"
+                                                  IsEnabled="{Binding DataContext.Ai.IsAvailable, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  ToolTipService.ShowOnDisabled="True" ToolTip="{x:Static res:Strings.Claude_NeededHint}" />
+                                        <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Priority}" />
+                                        <ComboBox Grid.Row="5" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                  ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding EditPriority}" DisplayMemberPath="Text" />
+                                        <TextBlock Grid.Row="6" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Sampling}"
+                                                   Visibility="{Binding IsSeries, Converter={StaticResource Visibility}}" />
+                                        <ComboBox Grid.Row="6" Grid.Column="1" Width="320" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                  ItemsSource="{Binding SamplingOptions}" SelectedItem="{Binding EditSampling}" DisplayMemberPath="Text"
+                                                  Visibility="{Binding IsSeries, Converter={StaticResource Visibility}}" />
+                                        <TextBlock Grid.Row="7" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Weights}" VerticalAlignment="Top" />
+                                        <StackPanel Grid.Row="7" Grid.Column="1" Margin="0,0,0,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource CardCaption}" Width="70" VerticalAlignment="Center" Text="{x:Static res:Strings.Libraries_WeightAi}" />
+                                                <ui:TextBox Width="70" Text="{Binding EditWeightAi}" ToolTip="{x:Static res:Strings.Claude_NeededHint}"
+                                                            IsEnabled="{Binding DataContext.Ai.IsAvailable, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            ToolTipService.ShowOnDisabled="True" />
+                                                <TextBlock Style="{StaticResource CardCaption}" Width="80" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Libraries_WeightTechnical}" />
+                                                <ui:TextBox Width="70" Text="{Binding EditWeightTechnical}" />
+                                                <TextBlock Style="{StaticResource CardCaption}" Width="70" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Libraries_WeightMetrics}" />
+                                                <ui:TextBox Width="70" Text="{Binding EditWeightMetrics}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                <TextBlock Style="{StaticResource CardCaption}" Width="150" VerticalAlignment="Center" Text="{x:Static res:Strings.Libraries_WeightProvisional}" />
+                                                <TextBlock Style="{StaticResource CardCaption}" Width="80" VerticalAlignment="Center" Text="{x:Static res:Strings.Libraries_WeightTechnical}" />
+                                                <ui:TextBox Width="70" Text="{Binding EditProvisionalTechnical}" />
+                                                <TextBlock Style="{StaticResource CardCaption}" Width="70" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Libraries_WeightMetrics}" />
+                                                <ui:TextBox Width="70" Text="{Binding EditProvisionalMetrics}" />
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource FieldHint}" Margin="0,4,0,0" Text="{x:Static res:Strings.Libraries_WeightsHint}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal">
+                                            <ui:Button Appearance="Primary" Padding="18,8" Content="{x:Static res:Strings.Libraries_SaveSettings}" Command="{Binding SaveSettingsCommand}" />
+                                            <ui:Button Margin="8,0,0,0" Padding="18,8" Content="{x:Static res:Strings.Libraries_Rescore}" Command="{Binding RescoreCommand}"
+                                                       ToolTip="{x:Static res:Strings.Libraries_RescoreHint}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

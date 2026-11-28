@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "score": { "type": "number", "minimum": 0, "maximum": 10 },
+    "sourceType": {
+      "type": "string",
+      "enum": ["CAM", "TELESYNC", "SCREENER", "VHS", "TVRIP", "DVDRIP", "WEBRIP", "WEBDL", "BLURAY", "REMUX", "UPSCALE", "UNKNOWN"]
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "TheaterScreenEdges", "AudienceSilhouettes", "KeystoneDistortion", "WashedOutColors", "LiftedOrCrushedBlacks",
+          "BlownHighlights", "HeavyBlocking", "HeavyBlur", "HeavyNoise", "Interlacing", "VhsTrackingNoise", "ChromaBleed",
+          "Watermark", "ChannelLogo", "HardcodedSubtitles", "Windowboxed", "StretchedAspect", "ColorCast", "UpscaledSoftness"
+        ]
+      }
+    },
+    "reason": { "type": "string" },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": { "type": "integer" },
+          "score": { "type": "number" },
+          "note": { "type": "string" }
+        },
+        "required": ["index", "note"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["score", "sourceType", "confidence", "flags", "reason"],
+  "additionalProperties": false
+}

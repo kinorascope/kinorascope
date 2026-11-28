@@ -1,0 +1,308 @@
+[Parsed_volumedetect_3 @ 000002ba14fac100] n_samples: 0
+[in#0 @ 000002ba14fab980] Invalid Block Addition value 0x0 for unknown Block Addition Mapping type 68766345, name "Dolby Vision enhancement-layer HEVC configuration"
+[aist#0:1/pcm_s24le @ 000002ba1502d840] Guessed Channel Layout: stereo
+Input #0, matroska,webm, from 'D:\Movies HD\Halvard Brenn - Live in Lisbon (2017)\Halvard Brenn - Live in Lisbon (2017) 4k.mkv':
+  Metadata:
+    title           : Halvard Brenn - Live In Lisbon
+    encoder         : libebml v1.4.5 + libmatroska v1.7.1
+    creation_time   : 2025-11-04T11:22:45.000000Z
+  Duration: 02:18:28.03, start: 0.000000, bitrate: 80039 kb/s
+  Chapters:
+    Chapter #0:0: start 0.000000, end 206.875000
+      Metadata:
+        title           : Chapter 01
+    Chapter #0:1: start 206.875000, end 327.791667
+      Metadata:
+        title           : Chapter 02
+    Chapter #0:2: start 327.791667, end 489.833333
+      Metadata:
+        title           : Chapter 03
+    Chapter #0:3: start 489.833333, end 578.500000
+      Metadata:
+        title           : Chapter 04
+    Chapter #0:4: start 578.500000, end 833.791667
+      Metadata:
+        title           : Chapter 05
+    Chapter #0:5: start 833.791667, end 1303.958333
+      Metadata:
+        title           : Chapter 06
+    Chapter #0:6: start 1303.958333, end 1538.958333
+      Metadata:
+        title           : Chapter 07
+    Chapter #0:7: start 1538.958333, end 1612.125000
+      Metadata:
+        title           : Chapter 08
+    Chapter #0:8: start 1612.125000, end 1904.958333
+      Metadata:
+        title           : Chapter 09
+    Chapter #0:9: start 1904.958333, end 2045.125000
+      Metadata:
+        title           : Chapter 10
+    Chapter #0:10: start 2045.125000, end 2303.958333
+      Metadata:
+        title           : Chapter 11
+    Chapter #0:11: start 2303.958333, end 2407.916667
+      Metadata:
+        title           : Chapter 12
+    Chapter #0:12: start 2407.916667, end 2678.375000
+      Metadata:
+        title           : Chapter 13
+    Chapter #0:13: start 2678.375000, end 2947.708333
+      Metadata:
+        title           : Chapter 14
+    Chapter #0:14: start 2947.708333, end 3103.958333
+      Metadata:
+        title           : Chapter 15
+    Chapter #0:15: start 3103.958333, end 3225.958333
+      Metadata:
+        title           : Chapter 16
+    Chapter #0:16: start 3225.958333, end 3477.958333
+      Metadata:
+        title           : Chapter 17
+    Chapter #0:17: start 3477.958333, end 3782.958333
+      Metadata:
+        title           : Chapter 18
+    Chapter #0:18: start 3782.958333, end 3850.541667
+      Metadata:
+        title           : Chapter 19
+    Chapter #0:19: start 3850.541667, end 3960.250000
+      Metadata:
+        title           : Chapter 20
+    Chapter #0:20: start 3960.250000, end 4089.958333
+      Metadata:
+        title           : Chapter 21
+    Chapter #0:21: start 4089.958333, end 4142.958333
+      Metadata:
+        title           : Chapter 22
+    Chapter #0:22: start 4142.958333, end 4403.750000
+      Metadata:
+        title           : Chapter 23
+    Chapter #0:23: start 4403.750000, end 4702.958333
+      Metadata:
+        title           : Chapter 24
+    Chapter #0:24: start 4702.958333, end 5087.958333
+      Metadata:
+        title           : Chapter 25
+    Chapter #0:25: start 5087.958333, end 5157.625000
+      Metadata:
+        title           : Chapter 26
+    Chapter #0:26: start 5157.625000, end 5473.958333
+      Metadata:
+        title           : Chapter 27
+    Chapter #0:27: start 5473.958333, end 5763.083333
+      Metadata:
+        title           : Chapter 28
+    Chapter #0:28: start 5763.083333, end 5855.166667
+      Metadata:
+        title           : Chapter 29
+    Chapter #0:29: start 5855.166667, end 5906.625000
+      Metadata:
+        title           : Chapter 30
+    Chapter #0:30: start 5906.625000, end 6028.916667
+      Metadata:
+        title           : Chapter 31
+    Chapter #0:31: start 6028.916667, end 6267.958333
+      Metadata:
+        title           : Chapter 32
+    Chapter #0:32: start 6267.958333, end 6618.958333
+      Metadata:
+        title           : Chapter 33
+    Chapter #0:33: start 6618.958333, end 6720.958333
+      Metadata:
+        title           : Chapter 34
+    Chapter #0:34: start 6720.958333, end 6812.958333
+      Metadata:
+        title           : Chapter 35
+    Chapter #0:35: start 6812.958333, end 7032.958333
+      Metadata:
+        title           : Chapter 36
+    Chapter #0:36: start 7032.958333, end 7358.958333
+      Metadata:
+        title           : Chapter 37
+    Chapter #0:37: start 7358.958333, end 7488.958333
+      Metadata:
+        title           : Chapter 38
+    Chapter #0:38: start 7488.958333, end 7619.958333
+      Metadata:
+        title           : Chapter 39
+    Chapter #0:39: start 7619.958333, end 7911.958333
+      Metadata:
+        title           : Chapter 40
+    Chapter #0:40: start 7911.958333, end 8308.032000
+      Metadata:
+        title           : Chapter 41
+  Stream #0:0: Video: hevc (Main 10), yuv420p10le(tv, bt2020nc/bt2020/smpte2084), 3840x2160 [SAR 1:1 DAR 16:9], 24 fps, 24 tbr, 1k tbn (default)
+    Metadata:
+      BPS             : 70529101
+      DURATION        : 02:18:28.008000000
+      NUMBER_OF_FRAMES: 199392
+      NUMBER_OF_BYTES : 73244542599
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+    Side data:
+      DOVI configuration record: version: 1.0, profile: 7, level: 6, rpu flag: 1, el flag: 1, bl flag: 1, compatibility id: 6, compression: 0
+  Stream #0:1(eng): Audio: pcm_s24le, 48000 Hz, stereo, s32 (24 bit), 2304 kb/s (default)
+    Metadata:
+      BPS             : 2303997
+      DURATION        : 02:18:28.008000000
+      NUMBER_OF_FRAMES: 207700
+      NUMBER_OF_BYTES : 2392704000
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:2(eng): Audio: truehd (Dolby TrueHD + Dolby Atmos), 48000 Hz, 7.1, s32 (24 bit) (default)
+    Metadata:
+      BPS             : 6739904
+      DURATION        : 02:18:28.008000000
+      NUMBER_OF_FRAMES: 9969600
+      NUMBER_OF_BYTES : 6999397140
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:3(eng): Audio: ac3, 48000 Hz, 5.1(side), fltp, 384 kb/s (default)
+    Metadata:
+      BPS             : 384000
+      DURATION        : 02:18:28.032000000
+      NUMBER_OF_FRAMES: 259626
+      NUMBER_OF_BYTES : 398785536
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:4(eng): Subtitle: hdmv_pgs_subtitle (pgssub), 1920x1080 (default)
+    Metadata:
+      BPS             : 8054
+      DURATION        : 01:48:19.883000000
+      NUMBER_OF_FRAMES: 506
+      NUMBER_OF_BYTES : 6544321
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:5(ger): Subtitle: hdmv_pgs_subtitle (pgssub), 1920x1080 (default)
+    Metadata:
+      BPS             : 8854
+      DURATION        : 01:48:19.800000000
+      NUMBER_OF_FRAMES: 536
+      NUMBER_OF_BYTES : 7193710
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:6(spa): Subtitle: hdmv_pgs_subtitle (pgssub), 1920x1080 (default)
+    Metadata:
+      BPS             : 7402
+      DURATION        : 01:48:19.883000000
+      NUMBER_OF_FRAMES: 512
+      NUMBER_OF_BYTES : 6014700
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:7(fre): Subtitle: hdmv_pgs_subtitle (pgssub), 1920x1080 (default)
+    Metadata:
+      BPS             : 7607
+      DURATION        : 01:48:19.883000000
+      NUMBER_OF_FRAMES: 510
+      NUMBER_OF_BYTES : 6181048
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+  Stream #0:8: Video: mjpeg (Baseline), yuvj420p(pc, bt470bg/unknown/unknown), 640x360 [SAR 72:72 DAR 16:9], 90k tbr, 90k tbn (attached pic)
+    Metadata:
+      filename        : cover.jpg
+      mimetype        : image/jpeg
+Stream mapping:
+  Stream #0:1 (pcm_s24le) -> asplit:default
+  ebur128:out0 -> Stream #0:0 (pcm_s16le)
+  volumedetect:default -> Stream #0:1 (pcm_s16le)
+  Stream #0:0 -> #0:2 (hevc (native) -> wrapped_avframe (native))
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.0999792  TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -15.6 -17.5 dBFS  TPK: -15.6 -17.5 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.199979   TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -16.3 -17.0 dBFS  TPK: -15.6 -17.0 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.299979   TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -16.4 -17.9 dBFS  TPK: -15.6 -17.0 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.399979   TARGET:-23 LUFS    M: -25.8 S:-120.7     I: -25.8 LUFS       LRA:   0.0 LU  FTPK: -18.7 -15.7 dBFS  TPK: -15.6 -15.7 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.499979   TARGET:-23 LUFS    M: -25.9 S:-120.7     I: -25.8 LUFS       LRA:   0.0 LU  FTPK: -16.6 -15.9 dBFS  TPK: -15.6 -15.7 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.599979   TARGET:-23 LUFS    M: -25.9 S:-120.7     I: -25.9 LUFS       LRA:   0.0 LU  FTPK: -16.5 -15.5 dBFS  TPK: -15.6 -15.5 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.699979   TARGET:-23 LUFS    M: -25.3 S:-120.7     I: -25.7 LUFS       LRA:   0.0 LU  FTPK: -16.5 -14.3 dBFS  TPK: -15.6 -14.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.799979   TARGET:-23 LUFS    M: -24.8 S:-120.7     I: -25.5 LUFS       LRA:   0.0 LU  FTPK: -15.5 -14.8 dBFS  TPK: -15.5 -14.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.899979   TARGET:-23 LUFS    M: -24.9 S:-120.7     I: -25.4 LUFS       LRA:   0.0 LU  FTPK: -19.3 -16.4 dBFS  TPK: -15.5 -14.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 0.999979   TARGET:-23 LUFS    M: -23.9 S:-120.7     I: -25.2 LUFS       LRA:   0.0 LU  FTPK: -13.1 -14.6 dBFS  TPK: -13.1 -14.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.099979   TARGET:-23 LUFS    M: -23.3 S:-120.7     I: -24.9 LUFS       LRA:   0.0 LU  FTPK: -12.1 -12.3 dBFS  TPK: -12.1 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.199979   TARGET:-23 LUFS    M: -22.6 S:-120.7     I: -24.6 LUFS       LRA:   0.0 LU  FTPK: -11.4 -12.8 dBFS  TPK: -11.4 -12.3 dBFS
+Output #0, null, to 'pipe:':
+  Metadata:
+    title           : Halvard Brenn - Live In Lisbon
+    encoder         : Lavf62.12.100
+  Chapters:
+    Chapter #0:0: start 0.000000, end 4.000000
+      Metadata:
+        title           : Chapter 11
+  Stream #0:0: Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s (default)
+    Metadata:
+      encoder         : Lavc62.28.100 pcm_s16le
+  Stream #0:1: Audio: pcm_s16le, 48000 Hz, mono, s16, 768 kb/s
+    Metadata:
+      encoder         : Lavc62.28.100 pcm_s16le
+  Stream #0:2: Video: wrapped_avframe, yuv420p10le(tv, bt2020nc/bt2020/smpte2084, progressive), 3840x2160 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 24 fps, 24 tbn (default)
+    Metadata:
+      encoder         : Lavc62.28.100 wrapped_avframe
+      BPS             : 70529101
+      DURATION        : 02:18:28.008000000
+      NUMBER_OF_FRAMES: 199392
+      NUMBER_OF_BYTES : 73244542599
+      _STATISTICS_WRITING_APP: mkvmerge v95.0 ('Goodbye Stranger') 64-bit
+      _STATISTICS_WRITING_DATE_UTC: 2025-11-04 11:22:45
+      _STATISTICS_TAGS: BPS DURATION NUMBER_OF_FRAMES NUMBER_OF_BYTES
+    Side data:
+      Mastering display metadata: has_primaries:1 has_luminance:1 r(0.6800,0.3200) g(0.2650,0.6900) b(0.1500 0.0600) wp(0.3127, 0.3290) min_luminance=0.005000, max_luminance=4000.000000
+      Content light level metadata: MaxCLL=0, MaxFALL=0
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.299979   TARGET:-23 LUFS    M: -21.8 S:-120.7     I: -24.2 LUFS       LRA:   0.0 LU  FTPK: -11.6 -12.4 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.399979   TARGET:-23 LUFS    M: -21.6 S:-120.7     I: -23.9 LUFS       LRA:   0.0 LU  FTPK: -12.3 -12.4 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.499979   TARGET:-23 LUFS    M: -21.8 S:-120.7     I: -23.7 LUFS       LRA:   0.0 LU  FTPK: -12.7 -13.5 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.599979   TARGET:-23 LUFS    M: -22.0 S:-120.7     I: -23.5 LUFS       LRA:   0.0 LU  FTPK: -13.2 -13.2 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.699979   TARGET:-23 LUFS    M: -22.4 S:-120.7     I: -23.4 LUFS       LRA:   0.0 LU  FTPK: -14.4 -13.1 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.799979   TARGET:-23 LUFS    M: -23.0 S:-120.7     I: -23.4 LUFS       LRA:   0.0 LU  FTPK: -15.8 -14.5 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.899979   TARGET:-23 LUFS    M: -23.4 S:-120.7     I: -23.4 LUFS       LRA:   0.0 LU  FTPK: -14.9 -15.0 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 1.999979   TARGET:-23 LUFS    M: -23.9 S:-120.7     I: -23.4 LUFS       LRA:   0.0 LU  FTPK: -17.1 -17.4 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.099979   TARGET:-23 LUFS    M: -24.4 S:-120.7     I: -23.5 LUFS       LRA:   0.0 LU  FTPK: -15.6 -18.2 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.199979   TARGET:-23 LUFS    M: -24.8 S:-120.7     I: -23.5 LUFS       LRA:   0.0 LU  FTPK: -15.2 -14.0 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.299979   TARGET:-23 LUFS    M: -25.0 S:-120.7     I: -23.6 LUFS       LRA:   0.0 LU  FTPK: -15.7 -16.1 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.399979   TARGET:-23 LUFS    M: -25.4 S:-120.7     I: -23.7 LUFS       LRA:   0.0 LU  FTPK: -16.6 -15.2 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.499979   TARGET:-23 LUFS    M: -25.5 S:-120.7     I: -23.7 LUFS       LRA:   0.0 LU  FTPK: -14.6 -14.8 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.599979   TARGET:-23 LUFS    M: -25.5 S:-120.7     I: -23.8 LUFS       LRA:   0.0 LU  FTPK: -16.0 -14.1 dBFS  TPK: -11.4 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.699979   TARGET:-23 LUFS    M: -23.9 S:-120.7     I: -23.8 LUFS       LRA:   0.0 LU  FTPK: -11.1 -12.8 dBFS  TPK: -11.1 -12.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.799979   TARGET:-23 LUFS    M: -22.7 S:-120.7     I: -23.8 LUFS       LRA:   0.0 LU  FTPK: -12.0 -11.3 dBFS  TPK: -11.1 -11.3 dBFS
+frame=   36 fps= 35 q=-0.0 size=N/A time=00:00:01.50 bitrate=N/A speed=1.46x elapsed=0:00:01.02    
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.899979   TARGET:-23 LUFS    M: -21.7 S:-120.7     I: -23.7 LUFS       LRA:   0.0 LU  FTPK: -11.4 -12.9 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 2.999979   TARGET:-23 LUFS    M: -21.1 S: -23.4     I: -23.5 LUFS       LRA:  20.0 LU  FTPK: -12.5 -14.0 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.099979   TARGET:-23 LUFS    M: -21.2 S: -23.3     I: -23.4 LUFS       LRA:  20.1 LU  FTPK: -12.4 -12.5 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.199979   TARGET:-23 LUFS    M: -21.4 S: -23.2     I: -23.3 LUFS       LRA:  20.1 LU  FTPK: -11.9 -14.1 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.299979   TARGET:-23 LUFS    M: -21.3 S: -23.0     I: -23.2 LUFS       LRA:  20.2 LU  FTPK: -11.8 -12.2 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.399979   TARGET:-23 LUFS    M: -21.2 S: -22.8     I: -23.2 LUFS       LRA:   0.6 LU  FTPK: -12.7 -12.6 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.499979   TARGET:-23 LUFS    M: -21.1 S: -22.7     I: -23.1 LUFS       LRA:   0.7 LU  FTPK: -13.1 -13.2 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.599979   TARGET:-23 LUFS    M: -21.2 S: -22.6     I: -23.0 LUFS       LRA:   0.8 LU  FTPK: -13.9 -13.9 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.699979   TARGET:-23 LUFS    M: -21.7 S: -22.6     I: -23.0 LUFS       LRA:   0.8 LU  FTPK: -17.4 -17.1 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.799979   TARGET:-23 LUFS    M: -22.5 S: -22.6     I: -23.0 LUFS       LRA:   0.8 LU  FTPK: -16.0 -16.6 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.899979   TARGET:-23 LUFS    M: -23.3 S: -22.6     I: -23.0 LUFS       LRA:   0.9 LU  FTPK: -16.3 -16.6 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 3.999979   TARGET:-23 LUFS    M: -23.9 S: -22.6     I: -23.0 LUFS       LRA:   0.8 LU  FTPK: -15.3 -13.5 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_ebur128_1 @ 000002ba16b20e40] t: 4.099979   TARGET:-23 LUFS    M: -24.1 S: -22.7     I: -23.0 LUFS       LRA:   0.8 LU  FTPK: -16.7 -12.6 dBFS  TPK: -11.1 -11.3 dBFS
+[Parsed_volumedetect_3 @ 000002ba16b1fa00] n_samples: 194304
+[Parsed_volumedetect_3 @ 000002ba16b1fa00] mean_volume: -26.8 dB
+[Parsed_volumedetect_3 @ 000002ba16b1fa00] max_volume: -13.2 dB
+[Parsed_volumedetect_3 @ 000002ba16b1fa00] histogram_13db: 51
+[Parsed_volumedetect_3 @ 000002ba16b1fa00] histogram_14db: 71
+[Parsed_volumedetect_3 @ 000002ba16b1fa00] histogram_15db: 146
+[Parsed_ebur128_1 @ 000002ba16b20e40] Summary:
+
+  Integrated loudness:
+    I:         -23.0 LUFS
+    Threshold: -33.0 LUFS
+
+  Loudness range:
+    LRA:         0.8 LU
+    Threshold: -42.8 LUFS
+    LRA low:   -23.5 LUFS
+    LRA high:  -22.6 LUFS
+
+  True peak:
+    Peak:      -11.1 dBFS
+frame=   93 fps= 60 q=-0.0 size=N/A time=00:00:03.87 bitrate=N/A speed=2.51x elapsed=0:00:01.54    
+[out#0/null @ 000002ba16b1f3c0] video:40KiB audio:1125KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=   96 fps= 56 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=2.32x elapsed=0:00:01.72    

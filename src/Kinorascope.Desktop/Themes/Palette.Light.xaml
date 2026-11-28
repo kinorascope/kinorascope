@@ -1,0 +1,93 @@
+<!-- The light theme's palette — the app's original look. Every colour of the app has its role here, like a CSS variable; the other palette
+     has the same keys. Views use {DynamicResource Key}; code uses ThemeKeys + AppTheme. Edit both palette files together —
+     the architecture test ThemeRuleTests checks that they have the same keys and that no colour is written anywhere else. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theme="clr-namespace:Kinorascope.Desktop.Themes">
+
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="AppErrorTextBrush" Color="#C53B3B" /> <!-- an error in a sentence -->
+    <SolidColorBrush x:Key="AppWarningTextBrush" Color="#B26A00" /> <!-- a warning or a note to read -->
+    <SolidColorBrush x:Key="AppMutedTextBrush" Color="#8A8A8A" /> <!-- a line that does not apply (e.g. a track left out) -->
+    <SolidColorBrush x:Key="AppSelectedItemSecondaryTextBrush" Color="#72000000" /> <!-- a caption on the selected (accent) list row -->
+    <SolidColorBrush x:Key="AppTextOnFillBrush" Color="#FFFFFF" /> <!-- text on a coloured badge -->
+
+    <!-- Note boxes (style NoteInfo, NoteSuccess, NoteWarning, NoteError, NoteNeutral) -->
+    <SolidColorBrush x:Key="AppNoteInfoBackgroundBrush" Color="#F0F6FC" />
+    <SolidColorBrush x:Key="AppNoteInfoBorderBrush" Color="#C7DDF2" />
+    <SolidColorBrush x:Key="AppNoteInfoTextBrush" Color="#1F5FA8" />
+    <SolidColorBrush x:Key="AppNoteSuccessBackgroundBrush" Color="#EEF7F1" />
+    <SolidColorBrush x:Key="AppNoteSuccessTextBrush" Color="#0B7A3E" />
+    <SolidColorBrush x:Key="AppNoteWarningBackgroundBrush" Color="#FFF6E5" />
+    <SolidColorBrush x:Key="AppNoteWarningTextBrush" Color="#8A5200" />
+    <SolidColorBrush x:Key="AppNoteErrorBackgroundBrush" Color="#FDF0F0" />
+    <SolidColorBrush x:Key="AppNoteErrorTextBrush" Color="#C53B3B" />
+    <SolidColorBrush x:Key="AppNoteNeutralBackgroundBrush" Color="#F3F3F3" />
+    <SolidColorBrush x:Key="AppNoteNeutralTextBrush" Color="#5A5A5A" />
+
+    <!-- States (toasts, the quota bars) — always with a glyph or a word, never the colour alone -->
+    <SolidColorBrush x:Key="AppStatusInfoBrush" Color="#2B88D8" />
+    <SolidColorBrush x:Key="AppStatusSuccessBrush" Color="#0FA958" />
+    <SolidColorBrush x:Key="AppStatusWarningBrush" Color="#E08B00" />
+    <SolidColorBrush x:Key="AppStatusErrorBrush" Color="#C53B3B" />
+
+    <!-- Quality tiers (semantic colours) — badges carry white text, bars and dots stand on the surface -->
+    <SolidColorBrush x:Key="AppTierUnwatchableBrush" Color="#C42B1C" />
+    <SolidColorBrush x:Key="AppTierBadBrush" Color="#C53B3B" />
+    <SolidColorBrush x:Key="AppTierPoorBrush" Color="#E08B00" />
+    <SolidColorBrush x:Key="AppTierStandardBrush" Color="#8A929B" />
+    <SolidColorBrush x:Key="AppTierGoodBrush" Color="#0FA958" />
+    <SolidColorBrush x:Key="AppTierExcellentBrush" Color="#0067C0" />
+    <SolidColorBrush x:Key="AppTierUnknownBrush" Color="#B0B0B0" />
+    <SolidColorBrush x:Key="AppBadgeAlertBrush" Color="#C53B3B" /> <!-- the catalogue's suspect badge -->
+
+    <!-- Surfaces and tints -->
+    <SolidColorBrush x:Key="AppThumbnailBackgroundBrush" Color="#14000000" /> <!-- behind a frame thumbnail -->
+    <SolidColorBrush x:Key="AppTintBackgroundBrush" Color="#0A000000" /> <!-- a faintly raised strip (frame strips) -->
+    <SolidColorBrush x:Key="AppBadgeNeutralBrush" Color="#14000000" /> <!-- a badge without a meaning of its own (format) -->
+    <SolidColorBrush x:Key="AppRuleBrush" Color="#E7E6E2" /> <!-- a hairline between rows -->
+    <SolidColorBrush x:Key="AppScaleDotsBrush" Color="#2A78D6" /> <!-- the guide's dots -->
+
+    <!-- Toasts -->
+    <SolidColorBrush x:Key="AppToastBackgroundBrush" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="AppToastBorderBrush" Color="#E1E1E1" />
+    <SolidColorBrush x:Key="AppToastTitleBrush" Color="#1B1B1B" />
+    <SolidColorBrush x:Key="AppToastMessageBrush" Color="#444444" />
+
+    <!-- Pictures (compare window) — the same in both themes: a picture is judged on dark grey -->
+    <SolidColorBrush x:Key="AppPictureSurfaceBrush" Color="#202020" />
+    <SolidColorBrush x:Key="AppPictureMarkBrush" Color="#FFD24A" /> <!-- the wipe line and the pointer mark -->
+    <SolidColorBrush x:Key="AppPictureMarkShadowBrush" Color="#C0000000" />
+    <SolidColorBrush x:Key="AppPictureOverlayBrush" Color="#80000000" /> <!-- labels on a picture -->
+    <SolidColorBrush x:Key="AppPictureOverlayTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AppGraphBackgroundBrush" Color="#F3F3F3" /> <!-- the VMAF strip under the pictures -->
+    <SolidColorBrush x:Key="AppGraphBorderBrush" Color="#DDDDDD" />
+    <SolidColorBrush x:Key="AppGraphLineBrush" Color="#2B88D8" />
+    <SolidColorBrush x:Key="AppGraphCursorBrush" Color="#C53B3B" />
+
+    <!-- Charts drawn in code (dataviz reference palette; dark steps validated: 8 slots adjacent, 3 all-pairs, >= 3:1 on #1a1a19) -->
+    <SolidColorBrush x:Key="AppChartBarBrush" Color="#2F6FB0" /> <!-- one series of bars (dashboard cards) -->
+
+    <!-- The charts' colours as one object: a chart holds a resource reference to it and redraws when the theme changes. -->
+    <theme:ChartPalette x:Key="AppChartPalette"
+                        Surface="#FCFCFB"
+                        TextPrimary="#0B0B0B"
+                        TextSecondary="#52514E"
+                        Grid="#E7E6E2"
+                        Axis="#B9B8B3"
+                        Zero="#8A8984"
+                        Crosshair="#52514E"
+                        Track="#E7E6E2">
+        <theme:ChartPalette.Series>
+            <SolidColorBrush Color="#2A78D6" />
+            <SolidColorBrush Color="#EB6834" />
+            <SolidColorBrush Color="#1BAF7A" />
+            <SolidColorBrush Color="#EDA100" />
+            <SolidColorBrush Color="#E87BA4" />
+            <SolidColorBrush Color="#008300" />
+            <SolidColorBrush Color="#6250D6" />
+            <SolidColorBrush Color="#E34948" />
+        </theme:ChartPalette.Series>
+    </theme:ChartPalette>
+</ResourceDictionary>
