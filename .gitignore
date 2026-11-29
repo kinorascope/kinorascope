@@ -494,3 +494,6 @@ $RECYCLE.BIN/
 !tools/icon/
 !tools/icon/make_icon.py
 !src/Kinorascope.Desktop/Properties/PublishProfiles/win-x64.pubxml
+
+# The developer machine's default edition - never committed, never in the public source.
+Kinorascope.local.props

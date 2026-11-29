@@ -6,7 +6,8 @@ using Kinorascope.Domain.Common;
 using Kinorascope.Domain.Usage;
 using Kinorascope.Infrastructure.ClaudeCli.Assessment;
 using Kinorascope.Infrastructure.ClaudeCli.Discovery;
-using Kinorascope.Infrastructure.ClaudeCli.Prompts;
+using Kinorascope.Infrastructure.Vision;
+using Kinorascope.Infrastructure.Vision.Prompts;
 using Kinorascope.Infrastructure.ClaudeCli.Usage;
 using Shouldly;
 using Xunit;
@@ -45,7 +46,7 @@ public sealed class AssessmentMessageTests
     [Fact]
     public void Text_contains_title_technical_context_and_image_legend()
     {
-        var text = VisionMessageBuilder.BuildText(Request(), includePaths: false);
+        var text = VisionText.Build(Request(), includePaths: false);
 
         text.ShouldContain("Movie: Hazelmere Rise (1979)");
         text.ShouldContain("avi, mpeg4, 720x288, 25 fps, 827 kbps, 0.160 bits/pixel, 122 min, 2 parts.");
@@ -59,7 +60,7 @@ public sealed class AssessmentMessageTests
     [Fact]
     public void Withheld_title_hdr_note_and_file_paths_for_the_read_tool_fallback()
     {
-        var text = VisionMessageBuilder.BuildText(Request(title: null, hdr: HdrFormat.Hdr10, tonemapped: true), includePaths: true);
+        var text = VisionText.Build(Request(title: null, hdr: HdrFormat.Hdr10, tonemapped: true), includePaths: true);
 
         text.ShouldContain("Movie: (title withheld)");
         text.ShouldContain("HDR: Hdr10; the frames were tonemapped to SDR.");

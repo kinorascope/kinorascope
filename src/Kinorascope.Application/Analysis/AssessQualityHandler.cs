@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Catalog;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Settings;
 using Kinorascope.Application.Usage;
 using Kinorascope.Domain.Analysis;
@@ -30,20 +31,26 @@ public sealed record AssessmentReport(
     public bool IsSuccess => Verdict is not null;
 }
 
-/// <summary>Handles <see cref="AssessQualityCommand"/>.</summary>
+/// <summary>
+/// Handles <see cref="AssessQualityCommand"/>: the AI providers are asked in the user's order (<see cref="AiProviders"/>) — each one only
+/// when its guard allows the call (Claude Code: the plan's ceilings; the API: its spending limits, never crossed). A provider that is not
+/// available or limited is skipped and the next one answers; when none can, a limit postpones the item to the earliest time one frees up
+/// (<see cref="AiFailureKind.QuotaLimitReached"/>), otherwise the report says no provider is available, as without Claude — a job keeps the
+/// technical score and goes on. While the user turned every AI service off (Settings → Online services) nothing is asked.
+/// </summary>
 public sealed class AssessQualityHandler(
     IMediaItemRepository items,
     ILibraryRepository libraries,
     IQualityAnalysisRepository analyses,
     CaptureFramesHandler captureHandler,
-    IVisionQualityAssessor assessor,
+    AiProviders providers,
     IFrameStore frameStore,
-    QuotaGuardService quotaGuard,
     UsageRecorder usageRecorder,
     ISettingsStore settings,
     IUnitOfWork unitOfWork,
     IClock clock,
-    ILogger<AssessQualityHandler> logger)
+    ILogger<AssessQualityHandler> logger,
+    OnlineServiceRegistry services)
 {
     /// <summary>Runs the assessment.</summary>
     /// <param name="command">The command.</param>
@@ -74,11 +81,10 @@ public sealed class AssessQualityHandler(
                       ?? throw new InvalidOperationException($"Capture of {item.Id} did not create an analysis.");
         }
 
-        var quota = await quotaGuard.GetStatusAsync(cancellationToken).ConfigureAwait(false);
-        if (!quota.Decision.IsAllowed)
+        if (services.State(AppFeature.AiVerdicts) == FeatureState.TurnedOff)
         {
-            logger.LogInformation("Assessment of {Title} postponed by the Quota Guard: {Reason}", item.Title.DisplayTitle, quota.Decision.Reason);
-            return Result.Success(new AssessmentReport(null, null, null, AiFailureKind.QuotaLimitReached, quota.Decision.Reason, quota.Decision.ResumeAtUtc));
+            logger.LogInformation("Assessment of {Title} skipped: the AI service is turned off in Settings → Online services", item.Title.DisplayTitle);
+            return Result.Success(new AssessmentReport(null, null, null, AiFailureKind.ProviderUnavailable, "The AI service is turned off in Settings → Online services.", null));
         }
 
         var claude = settings.Current.Claude;
@@ -86,55 +92,73 @@ public sealed class AssessQualityHandler(
         var purpose = command.IsSecondOpinion ? AiCallPurpose.SecondOpinion : AiCallPurpose.Assessment;
         var request = BuildRequest(item, library, current, model, claude, purpose);
 
-        VisionAssessmentOutcome outcome = VisionAssessmentOutcome.Fail(AiFailureKind.ProviderError, "Not attempted.");
+        VisionAssessmentOutcome? outcome = null;
         AiUsageRecord? usageRecord = null;
-        for (var attempt = 0; attempt <= claude.RetryCount; attempt++)
+        AiCallPermission? limited = null;
+        string? unavailable = null;
+        var answered = false;
+        foreach (var provider in providers.Ready())
         {
-            if (attempt > 0 && claude.RetryBackoffSeconds > 0)
+            var permission = await providers.CheckAsync(provider.Service, request, cancellationToken).ConfigureAwait(false);
+            if (!permission.IsAllowed)
             {
-                // Back-off before a retry: transient CLI/API problems often clear within seconds.
-                await Task.Delay(TimeSpan.FromSeconds(claude.RetryBackoffSeconds * attempt), cancellationToken).ConfigureAwait(false);
+                logger.LogInformation("Assessment of {Title}: {Provider} not asked — {Reason}", item.Title.DisplayTitle, provider.Service, permission.Reason);
+                limited = Earlier(limited, permission);
+                continue;
             }
 
-            outcome = await assessor.AssessAsync(request, cancellationToken).ConfigureAwait(false);
-            if (outcome.Report is { } report)
+            (outcome, usageRecord) = await AskAsync(provider, request, purpose, item, claude, cancellationToken).ConfigureAwait(false);
+
+            // A stop (pause, cancel, exit) kills the call; that is not a failure of the item — the caller re-queues it.
+            if (outcome.Failure == AiFailureKind.Cancelled)
             {
-                usageRecord = usageRecorder.Record(report, purpose, assessor.PromptVersion, item.Id, outcome.IsSuccess, outcome.ErrorMessage);
+                cancellationToken.ThrowIfCancellationRequested();
             }
 
-            if (outcome.IsSuccess || !IsRetryable(outcome.Failure))
+            if (outcome.Failure == AiFailureKind.ProviderUnavailable)
             {
-                break;
+                unavailable ??= outcome.ErrorMessage;
+                logger.LogWarning("Assessment of {Title}: {Provider} is not available ({Error})", item.Title.DisplayTitle, provider.Service, outcome.ErrorMessage);
+                continue;
             }
 
-            logger.LogWarning("AI assessment of {Title} failed ({Failure}: {Error}); attempt {Attempt}", item.Title.DisplayTitle, outcome.Failure, outcome.ErrorMessage, attempt + 1);
-        }
-
-        // A stop (pause, cancel, exit) kills the CLI call; that is not a failure of the item — the caller re-queues it.
-        if (outcome.Failure == AiFailureKind.Cancelled)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-        }
-
-        var now = clock.UtcNow;
-        if (!outcome.IsSuccess)
-        {
-            var retryAfter = outcome.RetryAfterUtc;
             if (outcome.Failure == AiFailureKind.QuotaLimitReached)
             {
                 if (outcome.Report?.Quota is null)
                 {
-                    usageRecorder.Record(QuotaSnapshot.Capture(now, null, null, "limit_reached", null, QuotaSnapshotSource.LimitErrorText, true));
+                    usageRecorder.Record(QuotaSnapshot.Capture(clock.UtcNow, null, null, "limit_reached", null, QuotaSnapshotSource.LimitErrorText, true));
                 }
 
-                // Resume at the reset time + the configured margin, also when the CLI reported the limit.
-                retryAfter = retryAfter?.Add(settings.Current.QuotaGuard.ToPolicy().ResumeDelay);
+                // Resume at the reset time + the configured margin, also when the provider reported the limit itself.
+                limited = Earlier(limited, new AiCallPermission(false, outcome.ErrorMessage, outcome.RetryAfterUtc?.Add(settings.Current.QuotaGuard.ToPolicy().ResumeDelay)));
+                logger.LogInformation("Assessment of {Title}: {Provider} reported a limit ({Error})", item.Title.DisplayTitle, provider.Service, outcome.ErrorMessage);
+                continue;
             }
 
+            answered = true;
+            break;
+        }
+
+        var now = clock.UtcNow;
+        if (!answered)
+        {
             await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            logger.Log(outcome.Failure == AiFailureKind.ProviderUnavailable ? LogLevel.Warning : LogLevel.Error,
-                "AI assessment of {Title} failed: {Failure} {Error}", item.Title.DisplayTitle, outcome.Failure, outcome.ErrorMessage);
-            return Result.Success(new AssessmentReport(null, null, outcome.Report, outcome.Failure, outcome.ErrorMessage, retryAfter));
+            if (limited is not null)
+            {
+                logger.LogInformation("Assessment of {Title} postponed: {Reason}", item.Title.DisplayTitle, limited.Reason);
+                return Result.Success(new AssessmentReport(null, null, outcome?.Report, AiFailureKind.QuotaLimitReached, limited.Reason, limited.ResumeAtUtc));
+            }
+
+            var message = unavailable ?? "No AI service is ready (Settings → Online services).";
+            logger.LogWarning("AI assessment of {Title} failed: {Failure} {Error}", item.Title.DisplayTitle, AiFailureKind.ProviderUnavailable, message);
+            return Result.Success(new AssessmentReport(null, null, outcome?.Report, AiFailureKind.ProviderUnavailable, message, null));
+        }
+
+        if (!outcome!.IsSuccess)
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            logger.LogError("AI assessment of {Title} failed: {Failure} {Error}", item.Title.DisplayTitle, outcome.Failure, outcome.ErrorMessage);
+            return Result.Success(new AssessmentReport(null, null, outcome.Report, outcome.Failure, outcome.ErrorMessage, outcome.RetryAfterUtc));
         }
 
         var answer = outcome.Verdict!;
@@ -164,6 +188,45 @@ public sealed class AssessQualityHandler(
             score?.FinalScore, score?.Tier, score?.IsCamSuspect == true ? " — CAM suspect" : string.Empty);
         return Result.Success(new AssessmentReport(answer, score, outcome.Report, null, null, null));
     }
+
+    /// <summary>Asks one provider, retrying passing failures; every attempt is recorded.</summary>
+    private async Task<(VisionAssessmentOutcome Outcome, AiUsageRecord? Record)> AskAsync(
+        IVisionQualityAssessor provider, VisionAssessmentRequest request, AiCallPurpose purpose, MediaItem item, ClaudeSettings claude, CancellationToken cancellationToken)
+    {
+        VisionAssessmentOutcome outcome = VisionAssessmentOutcome.Fail(AiFailureKind.ProviderError, "Not attempted.");
+        AiUsageRecord? usageRecord = null;
+        for (var attempt = 0; attempt <= claude.RetryCount; attempt++)
+        {
+            if (attempt > 0 && claude.RetryBackoffSeconds > 0)
+            {
+                // Back-off before a retry: transient CLI/API problems often clear within seconds.
+                await Task.Delay(TimeSpan.FromSeconds(claude.RetryBackoffSeconds * attempt), cancellationToken).ConfigureAwait(false);
+            }
+
+            outcome = await provider.AssessAsync(request, cancellationToken).ConfigureAwait(false);
+            if (outcome.Report is { } report)
+            {
+                usageRecord = usageRecorder.Record(report, purpose, provider.PromptVersion, item.Id, outcome.IsSuccess, outcome.ErrorMessage);
+            }
+
+            if (outcome.IsSuccess || !IsRetryable(outcome.Failure))
+            {
+                break;
+            }
+
+            logger.LogWarning("AI assessment of {Title} by {Provider} failed ({Failure}: {Error}); attempt {Attempt}",
+                item.Title.DisplayTitle, provider.Service, outcome.Failure, outcome.ErrorMessage, attempt + 1);
+        }
+
+        return (outcome, usageRecord);
+    }
+
+    /// <summary>The limit that frees up first (one without a known time counts as later).</summary>
+    private static AiCallPermission Earlier(AiCallPermission? known, AiCallPermission next) =>
+        known is null ? next
+        : next.ResumeAtUtc is null ? known
+        : known.ResumeAtUtc is null || next.ResumeAtUtc < known.ResumeAtUtc ? next
+        : known;
 
     private static bool IsRetryable(AiFailureKind? failure) =>
         failure is AiFailureKind.Timeout or AiFailureKind.ProviderError or AiFailureKind.InvalidOutput;

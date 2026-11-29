@@ -1,5 +1,7 @@
 using Kinorascope.Application.Abstractions;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Domain.Collection;
+using Kinorascope.Domain.Common;
 
 namespace Kinorascope.Application.Collection;
 
@@ -33,9 +35,9 @@ public sealed record SharedFolder(ShowKey Key, IReadOnlyList<int> Seasons)
 /// <param name="LibraryName">Library name.</param>
 /// <param name="OwnedFiles">Episode files in the catalogue.</param>
 /// <param name="OwnedSeasons">Seasons the user has.</param>
-/// <param name="MatchState">Match state.</param>
-/// <param name="ExternalId">Id in the reference database.</param>
-/// <param name="ExternalName">Name in the reference database.</param>
+/// <param name="MatchState">Match state at the answering service.</param>
+/// <param name="ExternalId">Id at the answering service.</param>
+/// <param name="ExternalName">Name at the answering service.</param>
 /// <param name="ReferencePage">Web page in the reference database.</param>
 /// <param name="ImdbId">IMDb id of the reference database.</param>
 /// <param name="Status">Production status.</param>
@@ -58,15 +60,16 @@ public sealed record SharedFolder(ShowKey Key, IReadOnlyList<int> Seasons)
 /// <param name="UnplacedFiles">Files the chosen numbering cannot place (not counted).</param>
 /// <param name="SharedWith">Other folders linked to the same reference show and the seasons they answer for.</param>
 /// <param name="OwnerImdbId">IMDb id entered by the user.</param>
-/// <param name="TmdbDataRemovedAtUtc">When the show's TMDB data was removed because it could not be refreshed for six months — the show
+/// <param name="DataRemovedAtUtc">When the show's data at the answering service was removed for its age (TMDB's six months) — the show
 /// needs a new check — or <see langword="null"/>.</param>
+/// <param name="Source">The service that answers for the show (its match, facts and candidates), or <see langword="null"/>.</param>
 public sealed record ShowCompletenessRow(
     ShowKey Key,
     string LibraryName,
     int OwnedFiles,
     int OwnedSeasons,
     ShowMatchState MatchState,
-    int? ExternalId,
+    string? ExternalId,
     string? ExternalName,
     Uri? ReferencePage,
     string? ImdbId,
@@ -79,7 +82,7 @@ public sealed record ShowCompletenessRow(
     bool IsIgnored,
     string? IgnoreNote,
     IReadOnlyList<GapIgnore> Ignores,
-    IReadOnlyList<ShowCandidate> Candidates,
+    IReadOnlyList<LinkCandidate> Candidates,
     SeriesGaps Gaps,
     IReadOnlyList<SeasonLine> Seasons,
     bool NumberingMayDiffer,
@@ -89,7 +92,8 @@ public sealed record ShowCompletenessRow(
     int UnplacedFiles,
     IReadOnlyList<SharedFolder> SharedWith,
     string? OwnerImdbId,
-    DateTime? TmdbDataRemovedAtUtc = null)
+    DateTime? DataRemovedAtUtc = null,
+    ServiceId? Source = null)
 {
     /// <summary>Gets the display title, e.g. <c>Driftwood Isle (2004)</c>.</summary>
     public string DisplayTitle => Key.ShowYear is { } year ? $"{Key.ShowTitle} ({year})" : Key.ShowTitle;
@@ -97,8 +101,8 @@ public sealed record ShowCompletenessRow(
     /// <summary>Gets a value indicating whether reference data has been downloaded.</summary>
     public bool HasReference => CheckedAtUtc is not null && MatchState is ShowMatchState.Matched or ShowMatchState.Confirmed;
 
-    /// <summary>Gets a value indicating whether the show's TMDB data was removed (too old, not refreshed) and the show needs a new check.</summary>
-    public bool NeedsNewCheck => TmdbDataRemovedAtUtc is not null;
+    /// <summary>Gets a value indicating whether the show's data was removed (too old, not refreshed) and the show needs a new check.</summary>
+    public bool NeedsNewCheck => DataRemovedAtUtc is not null;
 
     /// <summary>Gets the IMDb id to open: the user's, else the one of the reference database.</summary>
     public string? EffectiveImdbId => OwnerImdbId ?? ImdbId;
@@ -139,10 +143,12 @@ public sealed record SeriesCompletenessOverview(IReadOnlyList<ShowCompletenessRo
 /// </summary>
 /// <param name="owned">Owned episodes of the catalogue.</param>
 /// <param name="shows">Tracked shows.</param>
-/// <param name="source">The reference database (name, key state, web pages).</param>
+/// <param name="sources">The reference databases (the first one turned on that knows shows' episodes: its links, name and key state).</param>
 /// <param name="clock">Clock.</param>
-public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, ITrackedShowRepository shows, ISeriesMetadataSource source, IClock clock)
+public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, ITrackedShowRepository shows, MetadataSources sources, IClock clock)
 {
+    private readonly IReadOnlyList<ISeriesMetadataSource> _sources = sources.ShowSources(ServiceCapability.ShowEpisodes);
+
     private static readonly EpisodeNumberingMode[] Modes =
         [EpisodeNumberingMode.FileNumbers, EpisodeNumberingMode.Titles, EpisodeNumberingMode.Order, EpisodeNumberingMode.SeasonTable];
 
@@ -154,10 +160,11 @@ public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, I
         var ownedShows = await owned.GetOwnedShowsAsync(cancellationToken).ConfigureAwait(false);
         var tracked = await shows.GetAllAsync(cancellationToken).ConfigureAwait(false);
         var today = DateOnly.FromDateTime(clock.UtcNow.ToLocalTime());
-        var folders = ownedShows.Select(o => Folder.Create(o, tracked.FirstOrDefault(o.Key.Matches))).ToList();
+        var order = _sources.Select(source => source.Service).ToList();
+        var folders = ownedShows.Select(o => Folder.Create(o, tracked.FirstOrDefault(o.Key.Matches), order, Splits)).ToList();
         var groups = folders
             .Where(f => f.Reference.Count > 0)
-            .GroupBy(f => f.Tracked!.ExternalId!.Value)
+            .GroupBy(f => $"{f.Link!.Service}|{f.Link.ExternalId}", StringComparer.Ordinal)
             .Where(g => g.Count() > 1)
             .SelectMany(g => g.Select(f => (Folder: f, Group: g.ToList())))
             .ToDictionary(x => x.Folder.Show.Key, x => x.Group);
@@ -181,12 +188,15 @@ public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, I
             active.Count(r => r.MatchState == ShowMatchState.Unchecked),
             rows.Count - active.Count,
             active.Count(r => r.NeedsNewCheck));
-        return new SeriesCompletenessOverview(rows, summary, source.IsConfigured, source.Name);
+        return new SeriesCompletenessOverview(rows, summary, _sources.Any(source => source.IsConfigured), _sources.FirstOrDefault()?.Name ?? string.Empty);
     }
+
+    /// <summary>Whether a service numbers the halves of a two-part episode on its own.</summary>
+    private bool Splits(ServiceId service) => _sources.FirstOrDefault(source => source.Service == service)?.SplitsTwoPartEpisodes == true;
 
     private ShowCompletenessRow BuildRow(Folder folder, List<Folder>? group, DateOnly today)
     {
-        var (show, tracked, reference, numbered) = folder;
+        var (show, tracked, link, reference, numbered) = folder;
         var ignores = tracked?.Ignores ?? [];
         var scoped = reference;
         var options = new List<NumberingOption>();
@@ -203,7 +213,7 @@ public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, I
                     continue;
                 }
 
-                var alternative = EpisodeNumberingPolicy.Apply(mode, tracked.SeasonTable, show.Episodes, reference);
+                var alternative = Folder.Number(mode, tracked.SeasonTable, show.Episodes, reference, link is not null && Splits(link.Service));
                 var result = SeriesGapPolicy.Evaluate(alternative.Episodes, Scope(folder, group, alternative), ignores, today);
                 options.Add(new NumberingOption(mode, result.OwnedAiredEpisodes, result.AiredEpisodes, alternative.UnplacedFiles));
             }
@@ -223,21 +233,21 @@ public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, I
             show.LibraryName,
             show.Episodes.Count,
             show.Episodes.Select(e => e.Season).Where(s => s > 0).Distinct().Count(),
-            tracked?.MatchState ?? ShowMatchState.Unchecked,
-            tracked?.ExternalId,
-            tracked?.ExternalName,
-            tracked?.ExternalId is { } id ? source.ShowPage(id) : null,
-            tracked?.ImdbId,
-            tracked?.Status ?? ShowStatus.Unknown,
-            tracked?.FirstAirDate,
-            tracked?.LastAirDate,
-            tracked?.NextEpisode,
-            tracked?.CheckedAtUtc,
-            tracked?.LastError,
+            link?.State ?? ShowMatchState.Unchecked,
+            link?.ExternalId,
+            link?.Name,
+            link?.NumericId() is { } id ? sources.BuiltInShowSource(link.Service).ShowPage(id) : null,
+            link?.Facts?.ImdbId,
+            link?.Status ?? ShowStatus.Unknown,
+            link?.Facts?.FirstAirDate,
+            link?.Facts?.LastAirDate,
+            link?.Facts?.Next,
+            link?.CheckedAtUtc,
+            link?.LastError,
             tracked?.IsIgnored ?? false,
             tracked?.IgnoreNote,
             ignores,
-            tracked?.Candidates ?? [],
+            link?.Candidates ?? [],
             gaps,
             SeasonLines(numbered.Episodes, scoped, ignores, gaps, today),
             !gaps.IsLocalOnly && !gaps.IsComplete && OwnedEpisodeCount(show.Episodes) >= gaps.AiredEpisodes + gaps.IgnoredCount,
@@ -247,7 +257,8 @@ public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, I
             numbered.UnplacedFiles,
             sharedWith,
             tracked?.OwnerImdbId,
-            tracked?.TmdbDataRemovedAtUtc);
+            link?.DataRemovedAtUtc,
+            link?.Service);
     }
 
     /// <summary>The reference episodes of the seasons a folder answers for — all of them unless the show is split across folders.</summary>
@@ -296,17 +307,27 @@ public sealed class GetSeriesCompletenessHandler(IOwnedEpisodeReadModel owned, I
     /// <summary>A folder of the catalogue with its reference data and its files in reference numbering.</summary>
     /// <param name="Show">The folder's files.</param>
     /// <param name="Tracked">The tracked show.</param>
+    /// <param name="Link">The tracked show's link to the answering service.</param>
     /// <param name="Reference">Cached reference episodes (empty when not linked or not checked).</param>
     /// <param name="Numbered">The files in reference numbering (the files as they are without reference data).</param>
-    private sealed record Folder(OwnedShow Show, TrackedShow? Tracked, IReadOnlyList<ReferenceEpisode> Reference, NumberedEpisodes Numbered)
+    private sealed record Folder(OwnedShow Show, TrackedShow? Tracked, ShowLink? Link, IReadOnlyList<ReferenceEpisode> Reference, NumberedEpisodes Numbered)
     {
-        public static Folder Create(OwnedShow show, TrackedShow? tracked)
+        public static Folder Create(OwnedShow show, TrackedShow? tracked, IReadOnlyList<ServiceId> order, Func<ServiceId, bool> splitsTwoParters)
         {
-            IReadOnlyList<ReferenceEpisode> reference = tracked is { IsLinked: true, CheckedAtUtc: not null } ? tracked.Episodes : [];
+            var link = tracked?.AnsweringLink(order);
+            IReadOnlyList<ReferenceEpisode> reference = link is { IsLinked: true, CheckedAtUtc: not null } ? link.Episodes : [];
             var numbered = tracked is not null && reference.Count > 0
-                ? EpisodeNumberingPolicy.Apply(tracked.NumberingMode, tracked.SeasonTable, show.Episodes, reference)
+                ? Number(tracked.NumberingMode, tracked.SeasonTable, show.Episodes, reference, splitsTwoParters(link!.Service))
                 : new NumberedEpisodes(show.Episodes, 0);
-            return new Folder(show, tracked, reference, numbered);
+            return new Folder(show, tracked, link, reference, numbered);
+        }
+
+        /// <summary>The files in the reference's numbering — following a reference that numbers the halves of a two-part episode on its own.</summary>
+        public static NumberedEpisodes Number(
+            EpisodeNumberingMode mode, IReadOnlyList<SeasonMapping> table, IReadOnlyList<OwnedEpisode> files, IReadOnlyList<ReferenceEpisode> reference, bool splitsTwoParters)
+        {
+            var numbered = EpisodeNumberingPolicy.Apply(mode, table, files, reference);
+            return splitsTwoParters && mode == EpisodeNumberingMode.FileNumbers ? EpisodeNumberingPolicy.FollowSplitTwoParters(numbered, reference) : numbered;
         }
     }
 }

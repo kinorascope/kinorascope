@@ -3,7 +3,7 @@ using System.Text.Json;
 using Kinorascope.Application.Collection;
 using Kinorascope.Domain.Collection;
 
-namespace Kinorascope.Infrastructure.Metadata;
+namespace Kinorascope.Infrastructure.Tmdb;
 
 /// <summary>Reads TMDB v3 answers (search, find, TV details with appended seasons). Pure; tested against recorded samples.</summary>
 internal static class TmdbJson

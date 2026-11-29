@@ -54,14 +54,24 @@ public sealed class GetQuotaStatusHandler(QuotaGuardService guard)
     public Task<QuotaStatus> HandleAsync(CancellationToken cancellationToken) => guard.GetStatusAsync(cancellationToken);
 }
 
-/// <summary>Refreshes the quota with a minimal ping call.</summary>
-public sealed class RefreshQuotaHandler(IAiQuotaProbe probe, UsageRecorder recorder, IUnitOfWork unitOfWork, ILogger<RefreshQuotaHandler> logger)
+/// <summary>Refreshes the quota with a minimal ping call — none while the user turned Claude Code off (Settings → Online services).</summary>
+public sealed class RefreshQuotaHandler(
+    IAiQuotaProbe probe, UsageRecorder recorder, IUnitOfWork unitOfWork, ILogger<RefreshQuotaHandler> logger, OnlineServices.OnlineServiceRegistry services)
 {
+    /// <summary>Error code: Claude Code is turned off.</summary>
+    public const string TurnedOffCode = "Quota.TurnedOff";
+
     /// <summary>Runs the ping.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The fresh snapshot, or why it failed.</returns>
     public async Task<Result<QuotaSnapshot>> HandleAsync(CancellationToken cancellationToken)
     {
+        if (services.IsTurnedOff(ServiceId.ClaudeCode))
+        {
+            logger.LogDebug("Quota not refreshed: Claude Code is turned off in Settings → Online services");
+            return Result.Failure<QuotaSnapshot>(new Error(TurnedOffCode, "Claude Code is turned off in Settings → Online services."));
+        }
+
         var result = await probe.PingAsync(cancellationToken).ConfigureAwait(false);
         if (result.Report is { } report)
         {

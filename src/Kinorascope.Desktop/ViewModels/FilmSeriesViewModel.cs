@@ -10,6 +10,7 @@ using Kinorascope.Desktop.Resources;
 using Kinorascope.Desktop.Services;
 using Kinorascope.Domain.Collection;
 using Kinorascope.Domain.Common;
+using Kinorascope.Application.OnlineServices;
 
 namespace Kinorascope.Desktop.ViewModels;
 
@@ -49,6 +50,7 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
     private readonly ActivityBoard _activities;
     private readonly DataChangeHub _changes;
     private readonly ILogger<FilmSeriesViewModel> _logger;
+    private readonly OnlineServiceRegistry _services;
     private FilmSeriesOverview? _overview;
     private CancellationTokenSource? _checkCancellation;
     private FilmPartRow? _picking;
@@ -60,7 +62,10 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
     /// <param name="activities">What runs now (the notification-area panel).</param>
     /// <param name="logger">Logger.</param>
     /// <param name="changes">Tells the other pages when a check changed the data.</param>
-    public FilmSeriesViewModel(UseCaseRunner runner, DialogService dialogs, ToastService toasts, ActivityBoard activities, DataChangeHub changes, ILogger<FilmSeriesViewModel> logger)
+    /// <param name="services">The online services: whether the ones the page needs are turned on.</param>
+    public FilmSeriesViewModel(
+        UseCaseRunner runner, DialogService dialogs, ToastService toasts, ActivityBoard activities, DataChangeHub changes, ILogger<FilmSeriesViewModel> logger,
+        OnlineServiceRegistry services)
     {
         _runner = runner;
         _dialogs = dialogs;
@@ -68,7 +73,15 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
         _activities = activities;
         _changes = changes;
         _logger = logger;
+        _services = services;
         SelectedFilter = Filters[0];
+    }
+
+    private void ShowFeatureState()
+    {
+        IsFeatureOn = _services.State(AppFeature.FilmSeries) == FeatureState.Available;
+        FeatureOffText = IsFeatureOn ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Services_PageOff,
+            ServiceTexts.Feature(AppFeature.FilmSeries), ServiceTexts.Names(_services.Contributors(AppFeature.FilmSeries), " / "));
     }
 
     /// <summary>Gets the filter options.</summary>
@@ -123,6 +136,14 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
     [ObservableProperty]
     public partial bool IsSourceConfigured { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether the services the page needs are turned on (otherwise it says which to turn on).</summary>
+    [ObservableProperty]
+    public partial bool IsFeatureOn { get; set; } = true;
+
+    /// <summary>Gets or sets why the page is off and which service to turn on.</summary>
+    [ObservableProperty]
+    public partial string FeatureOffText { get; set; } = string.Empty;
+
     /// <summary>Gets or sets a value indicating whether a check runs.</summary>
     [ObservableProperty]
     public partial bool IsChecking { get; set; }
@@ -155,7 +176,8 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
         {
             _overview = await _runner.RunAsync<GetFilmSeriesHandler, FilmSeriesOverview>(h => Task.Run(() => h.HandleAsync(CancellationToken.None))).ConfigureAwait(true);
             var s = _overview.Summary;
-            IsSourceConfigured = _overview.SourceConfigured;
+            ShowFeatureState();
+            IsSourceConfigured = !IsFeatureOn || _overview.SourceConfigured;
             SummaryText = string.Format(CultureInfo.CurrentCulture, Strings.FilmSeries_Summary, s.Checked, s.Films, s.Series, s.SeriesWithGaps, s.MissingFilms, s.ToConfirm + s.NotFound) +
                 (s.FromServer > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.FilmSeries_SummaryPlex, s.FromServer) : string.Empty) +
                 (s.FilmsToCheckAgain + s.SeriesToCheckAgain > 0
@@ -199,23 +221,23 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
     [RelayCommand]
     private void OpenSeriesPage()
     {
-        if (SelectedSeries is { } series)
+        if (SelectedSeries is { Page: { } page })
         {
-            _dialogs.OpenWebPage(series.Page);
+            _dialogs.OpenWebPage(page);
         }
     }
 
     [RelayCommand]
-    private Task IgnoreSeriesAsync() => SelectedSeries is { } series ? IgnoreAsync(new SetFilmSeriesIgnoreCommand(series.Line.CollectionId, !series.Line.IsIgnored)) : Task.CompletedTask;
+    private Task IgnoreSeriesAsync() => SelectedSeries is { } series ? IgnoreAsync(new SetFilmSeriesIgnoreCommand(series.Line.Service, series.Line.CollectionId, !series.Line.IsIgnored)) : Task.CompletedTask;
 
     [RelayCommand]
     private Task IgnoreFilmAsync(FilmPartRow? part) =>
-        part is null ? Task.CompletedTask : IgnoreAsync(new SetFilmSeriesIgnoreCommand(part.CollectionId, part.Part.State != FilmPartState.Ignored, part.Part.Part.ExternalId));
+        part is null ? Task.CompletedTask : IgnoreAsync(new SetFilmSeriesIgnoreCommand(part.Service, part.CollectionId, part.Part.State != FilmPartState.Ignored, part.Part.Part.Id));
 
     [RelayCommand]
     private Task ConfirmAsync(FilmCandidateRow? candidate) =>
         SelectedFilm is { } film && candidate is not null
-            ? DecideAsync(new DecideFilmMatchCommand(film.Film.FilmKey, FilmMatchChoice.Confirm, candidate.Candidate.ExternalId), film.Title)
+            ? DecideAsync(new DecideFilmMatchCommand(film.Film.FilmKey, FilmMatchChoice.Confirm, candidate.Candidate.Id), film.Title)
             : Task.CompletedTask;
 
     [RelayCommand]
@@ -259,7 +281,7 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
     [RelayCommand]
     private Task PickAsync(FilmChoiceRow? choice) =>
         _picking is { } part && choice is not null
-            ? DecideAsync(new DecideFilmMatchCommand(choice.Film.FilmKey, FilmMatchChoice.Confirm, part.Part.Part.ExternalId), choice.Title)
+            ? DecideAsync(new DecideFilmMatchCommand(choice.Film.FilmKey, FilmMatchChoice.Confirm, part.Part.Part.Id), choice.Title)
             : Task.CompletedTask;
 
     [RelayCommand]
@@ -314,7 +336,7 @@ public sealed partial class FilmSeriesViewModel : PageViewModel
                 .ConfigureAwait(true);
             if (result.IsFailure)
             {
-                if (automatic && result.Error!.Code == CheckFilmSeriesHandler.NoKeyCode)
+                if (automatic && result.Error!.Code is CheckFilmSeriesHandler.NoKeyCode or MetadataSources.NoServiceCode)
                 {
                     _logger.LogInformation("The film series check after the sync is skipped: {Error}", result.Error.Message);
                 }
@@ -467,22 +489,26 @@ public sealed class FilmSeriesRow(FilmSeriesLine line)
     public string IgnoreText { get; } = line.IsIgnored ? Strings.FilmSeries_ShowSeries : Strings.FilmSeries_IgnoreSeries;
 
     /// <summary>Gets the films.</summary>
-    public IReadOnlyList<FilmPartRow> Parts { get; } = [.. line.Parts.Select(part => new FilmPartRow(part, line.CollectionId))];
+    public IReadOnlyList<FilmPartRow> Parts { get; } = [.. line.Parts.Select(part => new FilmPartRow(part, line.Service, line.CollectionId))];
 
-    /// <summary>Gets the series' TMDB page.</summary>
-    public Uri Page { get; } = new(string.Create(CultureInfo.InvariantCulture, $"https://www.themoviedb.org/collection/{line.CollectionId}"));
+    /// <summary>Gets the series' page at its service, or <see langword="null"/>.</summary>
+    public Uri? Page { get; } = ServicePages.Series(line.Service, line.CollectionId);
 }
 
 /// <summary>One film of a series in the detail panel.</summary>
 /// <param name="part">The film.</param>
+/// <param name="service">Its series' service.</param>
 /// <param name="collectionId">Its series.</param>
-public sealed partial class FilmPartRow(FilmSeriesPart part, int collectionId) : ObservableObject
+public sealed partial class FilmPartRow(FilmSeriesPart part, ServiceId service, string collectionId) : ObservableObject
 {
     /// <summary>Gets the film.</summary>
     public FilmSeriesPart Part { get; } = part;
 
+    /// <summary>Gets the series' service.</summary>
+    public ServiceId Service { get; } = service;
+
     /// <summary>Gets the series.</summary>
-    public int CollectionId { get; } = collectionId;
+    public string CollectionId { get; } = collectionId;
 
     /// <summary>Gets <c>Title (year)</c>.</summary>
     public string Title { get; } = TitleOf(part.Part);
@@ -524,7 +550,7 @@ public sealed partial class FilmPartRow(FilmSeriesPart part, int collectionId) :
     /// <summary>Returns <c>Title (year)</c>, or <c>Title (—)</c> without a date.</summary>
     /// <param name="part">The film.</param>
     /// <returns>The text.</returns>
-    public static string TitleOf(CollectionPart part) =>
+    public static string TitleOf(SeriesPart part) =>
         $"{part.Title} ({part.ReleaseDate?.Year.ToString(CultureInfo.InvariantCulture) ?? "—"})";
 }
 
@@ -545,8 +571,8 @@ public sealed class OwnedFilmRow(OwnedPartFilm film)
         string.Join(", ", film.Libraries),
         film.Source switch
         {
-            FilmMatchSource.MediaServer => Strings.FilmSeries_SourcePlex,
-            FilmMatchSource.Owner => Strings.FilmSeries_SourceOwner,
+            LinkSource.MediaServer => Strings.FilmSeries_SourcePlex,
+            LinkSource.Owner => Strings.FilmSeries_SourceOwner,
             _ => string.Empty,
         },
     }.Where(text => text.Length > 0));
@@ -607,15 +633,15 @@ public sealed partial class UnresolvedFilmRow(UnresolvedFilm film) : ObservableO
     public partial string LinkText { get; set; } = string.Empty;
 }
 
-/// <summary>A TMDB candidate of a film to confirm.</summary>
+/// <summary>A candidate of a film to confirm.</summary>
 /// <param name="candidate">The candidate.</param>
-public sealed class FilmCandidateRow(FilmCandidate candidate)
+public sealed class FilmCandidateRow(LinkCandidate candidate)
 {
     /// <summary>Gets the candidate.</summary>
-    public FilmCandidate Candidate { get; } = candidate;
+    public LinkCandidate Candidate { get; } = candidate;
 
     /// <summary>Gets <c>Title (year)</c>.</summary>
-    public string Title { get; } = candidate.Year is { } year ? $"{candidate.Title} ({year})" : candidate.Title;
+    public string Title { get; } = candidate.Year is { } year ? $"{candidate.Name} ({year})" : candidate.Name;
 
     /// <summary>Gets how alike the titles are.</summary>
     public string SimilarityText { get; } = string.Format(CultureInfo.CurrentCulture, Strings.FilmSeries_Similarity, candidate.Similarity * 100);

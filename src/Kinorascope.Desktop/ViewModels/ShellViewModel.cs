@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Domain.Common;
 using Kinorascope.Desktop.Resources;
 using Kinorascope.Desktop.Services;
@@ -106,13 +107,15 @@ public sealed partial class ShellViewModel : ObservableObject
     /// <param name="changes">Tells when the data changed (the pages reload).</param>
     /// <param name="ai">Whether Claude is connected (its page and the quota show only then).</param>
     /// <param name="theme">The theme and its switch in the rail.</param>
+    /// <param name="edition">The edition: a page whose feature no built-in service serves is not shown.</param>
     /// <param name="logger">Logger.</param>
     public ShellViewModel(IServiceProvider services, Navigator navigator, QuotaWidgetViewModel quota, ToastService toasts, TrayStatusViewModel tray,
-        DataChangeHub changes, AiCapability ai, ThemeService theme, ILogger<ShellViewModel> logger)
+        DataChangeHub changes, AiCapability ai, ThemeService theme, EditionInfo edition, ILogger<ShellViewModel> logger)
     {
         ArgumentNullException.ThrowIfNull(navigator);
         ArgumentNullException.ThrowIfNull(changes);
         ArgumentNullException.ThrowIfNull(ai);
+        ArgumentNullException.ThrowIfNull(edition);
         _services = services;
         _logger = logger;
 
@@ -139,9 +142,9 @@ public sealed partial class ShellViewModel : ObservableObject
             new NavigationItem("", Strings.Nav_Review, services.GetRequiredService<ReviewViewModel>()),
             new NavigationItem("", Strings.Nav_Analysis, services.GetRequiredService<AnalysisViewModel>()),
             new NavigationItem("", Strings.Nav_Libraries, services.GetRequiredService<LibrariesViewModel>()),
-            new NavigationItem("", Strings.Nav_Completeness, services.GetRequiredService<CompletenessViewModel>()),
+            new NavigationItem("", Strings.Nav_Completeness, services.GetRequiredService<CompletenessViewModel>()) { IsVisible = edition.Offers(AppFeature.SeriesCompleteness) },
             new NavigationItem("", Strings.Nav_Duplicates, services.GetRequiredService<DuplicatesViewModel>()),
-            new NavigationItem("", Strings.Nav_FilmSeries, services.GetRequiredService<FilmSeriesViewModel>()),
+            new NavigationItem("", Strings.Nav_FilmSeries, services.GetRequiredService<FilmSeriesViewModel>()) { IsVisible = edition.Offers(AppFeature.FilmSeries) },
             new NavigationItem("", Strings.Nav_Health, services.GetRequiredService<HealthViewModel>()),
             new NavigationItem("", Strings.Nav_Bitrate, services.GetRequiredService<BitratePageViewModel>()),
             new NavigationItem("", Strings.Nav_Encode, services.GetRequiredService<EncodeViewModel>()),

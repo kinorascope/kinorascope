@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Analysis.Dataset;
 using Kinorascope.Application.Reports;
 using Kinorascope.Domain.Collection;
@@ -27,24 +28,49 @@ public enum ShowMatchChoice
 /// <summary>The user decides the reference entry of a show.</summary>
 /// <param name="Show">The show.</param>
 /// <param name="Choice">What the user chose.</param>
-/// <param name="ExternalId">Reference id (<see cref="ShowMatchChoice.UseId"/>).</param>
+/// <param name="ExternalId">The candidate's id at the service (<see cref="ShowMatchChoice.UseId"/>).</param>
 /// <param name="Link">Pasted link (<see cref="ShowMatchChoice.UseLink"/>).</param>
-public sealed record DecideShowMatchCommand(ShowKey Show, ShowMatchChoice Choice, int? ExternalId = null, string? Link = null);
+/// <param name="Service">The service the decision is for (the one the row shows), or <see langword="null"/> for the first in the order.</param>
+public sealed record DecideShowMatchCommand(ShowKey Show, ShowMatchChoice Choice, string? ExternalId = null, string? Link = null, ServiceId? Service = null);
 
 /// <summary>
 /// Applies the user's match decision: a chosen candidate or link is confirmed and its episode list downloaded at
 /// once; "not listed" and "reset" need no call. The decision is never changed by an automatic check — a background refresh of the
 /// series' TMDB data stops first, so it never writes over it (<see cref="TmdbCheckGate.PauseBackgroundAsync"/>).
 /// </summary>
-/// <param name="source">The reference database.</param>
+/// <param name="sources">The reference databases (the first one turned on that knows shows' episodes).</param>
 /// <param name="shows">Tracked shows.</param>
 /// <param name="unitOfWork">Unit of work.</param>
 /// <param name="clock">Clock.</param>
 /// <param name="gate">Stops a background refresh of the series first.</param>
 /// <param name="logger">Logger.</param>
 public sealed class DecideShowMatchHandler(
-    ISeriesMetadataSource source, ITrackedShowRepository shows, IUnitOfWork unitOfWork, IClock clock, TmdbCheckGate gate, ILogger<DecideShowMatchHandler> logger)
+    MetadataSources sources, ITrackedShowRepository shows, IUnitOfWork unitOfWork, IClock clock, TmdbCheckGate gate, ILogger<DecideShowMatchHandler> logger)
 {
+    /// <summary>
+    /// Reads a pasted link for a service: for TMDB its own link or number and an IMDb link (<see cref="ReferenceLink"/>); for TVmaze its
+    /// show page (<c>tvmaze.com/shows/12345</c>) or an IMDb link — a TMDB number is never taken for another service's id.
+    /// </summary>
+    /// <param name="service">The service.</param>
+    /// <param name="text">The pasted text.</param>
+    /// <returns>The link, or <see langword="null"/>.</returns>
+    internal static ReferenceLink? LinkFor(ServiceId service, string? text)
+    {
+        if (service == ServiceId.Tmdb)
+        {
+            return ReferenceLink.TryParse(text);
+        }
+
+        if (text is not null &&
+            System.Text.RegularExpressions.Regex.Match(text, @"tvmaze\.com/shows/(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)) is { Success: true } page &&
+            int.TryParse(page.Groups[1].Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id))
+        {
+            return new ReferenceLink(id, null);
+        }
+
+        return ReferenceLink.TryParse(text) is { ImdbId: { } imdb } ? new ReferenceLink(null, imdb) : null;
+    }
+
     /// <summary>Applies the decision.</summary>
     /// <param name="command">The decision.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -54,22 +80,27 @@ public sealed class DecideShowMatchHandler(
         ArgumentNullException.ThrowIfNull(command);
         await gate.PauseBackgroundAsync(TmdbLane.Series, cancellationToken).ConfigureAwait(false);
         var show = await SeriesShows.GetOrTrackAsync(shows, command.Show, clock, cancellationToken).ConfigureAwait(false);
+        var source = command.Service is { } wanted && sources.ShowSources(ServiceCapability.ShowEpisodes).FirstOrDefault(s => s.Service == wanted) is { } on
+            ? on
+            : sources.FirstShowSource(ServiceCapability.ShowEpisodes);
+        var service = source.Service;
         switch (command.Choice)
         {
             case ShowMatchChoice.NotListed:
-                show.MarkNotListed(clock.UtcNow);
+                show.MarkNotListed(service, clock.UtcNow);
                 break;
             case ShowMatchChoice.Reset:
-                show.ResetMatch(clock.UtcNow);
+                show.ResetMatch(service, clock.UtcNow);
                 break;
             default:
-                var id = command.ExternalId;
+                int? id = int.TryParse(command.ExternalId, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var chosen) ? chosen : null;
                 if (command.Choice == ShowMatchChoice.UseLink)
                 {
-                    var link = ReferenceLink.TryParse(command.Link);
+                    var link = LinkFor(service, command.Link);
                     if (link is null)
                     {
-                        return Result.Failure(new Error("Series.InvalidLink", $"Paste a {source.Name} or IMDb link of the show, e.g. https://www.themoviedb.org/tv/12345 or https://www.imdb.com/title/tt1234567/."));
+                        var example = service == ServiceId.Tmdb ? "https://www.themoviedb.org/tv/12345" : "https://www.tvmaze.com/shows/12345";
+                        return Result.Failure(new Error("Series.InvalidLink", $"Paste a {source.Name} or IMDb link of the show, e.g. {example} or https://www.imdb.com/title/tt1234567/."));
                     }
 
                     try
@@ -104,13 +135,15 @@ public sealed class DecideShowMatchHandler(
                     return Result.Failure(new Error("Series.SourceFailed", ex.Message));
                 }
 
-                show.Confirm(id.Value, reference.Name, clock.UtcNow);
-                show.ApplyReference(reference, clock.UtcNow);
+                show.Confirm(service, id.Value, reference.Name, clock.UtcNow);
+                show.ApplyReference(service, reference, clock.UtcNow);
                 break;
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        logger.LogInformation("User decision for {Show} ({Year}): {Choice} → {State} {Name}", show.ShowTitle, show.ShowYear, command.Choice, show.MatchState, show.ExternalName);
+        var decided = show.LinkAt(service);
+        logger.LogInformation("User decision for {Show} ({Year}) at {Service}: {Choice} → {State} {Name}", show.ShowTitle, show.ShowYear, service, command.Choice,
+            decided?.State, decided?.Name);
         return Result.Success();
     }
 }
@@ -286,10 +319,12 @@ public sealed class ExportSeriesGapsCsvHandler(GetSeriesCompletenessHandler over
     }
 }
 
-/// <summary>Tests the key of the reference database (Settings → Online data).</summary>
-/// <param name="source">The reference database.</param>
-public sealed class TestMetadataConnectionHandler(ISeriesMetadataSource source)
+/// <summary>Tests the TMDB key (Settings → Online services) — whether TMDB is turned on or not.</summary>
+/// <param name="sources">The reference databases.</param>
+public sealed class TestMetadataConnectionHandler(MetadataSources sources)
 {
+    private readonly ISeriesMetadataSource source = sources.BuiltInShowSource(ServiceId.Tmdb);
+
     /// <summary>Tests the stored key or a candidate key.</summary>
     /// <param name="candidateKey">The key typed in Settings, or <see langword="null"/> for the stored one.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

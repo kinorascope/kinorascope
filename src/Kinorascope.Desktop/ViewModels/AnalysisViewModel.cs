@@ -595,8 +595,15 @@ public sealed partial class AnalysisViewModel : PageViewModel
         PlanCaptureText = string.Format(culture, Strings.Analysis_PlanCaptureLine, plan.NeedCapture, DisplayFormat.Size(plan.EstimatedFrameBytes));
         PlanAiText = string.Format(culture, Strings.Analysis_PlanAiLine, plan.AiCandidates, plan.AlreadyAssessed)
                      + (plan.WithoutFrames > 0 ? " " + string.Format(culture, Strings.Analysis_PlanWithoutFrames, plan.WithoutFrames) : string.Empty);
-        PlanQuotaText = string.Format(culture, Strings.Analysis_PlanQuotaLine, plan.FiveHourWindowsNeeded, plan.WeeklyPointsNeeded * 100,
+        var quota = string.Format(culture, Strings.Analysis_PlanQuotaLine, plan.FiveHourWindowsNeeded, plan.WeeklyPointsNeeded * 100,
             plan.WeeklyHeadroom * 100, plan.CostIsMeasured ? Strings.Analysis_PlanMeasured : Strings.Analysis_PlanDefault);
+        var api = string.Format(culture, Strings.Analysis_PlanApiLine, SettingsViewModel.FormatSpending(plan.ApiCostEstimateUsd, dollars: true));
+        PlanQuotaText = (_ai.HasPlanLimits, _ai.IsApiReady) switch
+        {
+            (true, true) => quota + Environment.NewLine + api,
+            (false, true) => api,
+            _ => quota,
+        };
         PlanDurationText = FormatSpan(plan.EstimatedDuration);
         HasPlan = plan.Items.Count > 0;
         if (plan.Items.Count == 0)

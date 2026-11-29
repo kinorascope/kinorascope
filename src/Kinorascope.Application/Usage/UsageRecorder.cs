@@ -38,7 +38,8 @@ public sealed class UsageRecorder(IUsageRepository usage, QuotaTracker tracker, 
             errorMessage,
             report.Quota?.FiveHour,
             report.Quota?.SevenDay,
-            report.Trace);
+            report.Trace,
+            report.Provider);
         usage.Add(record);
 
         if (report.Quota is { } snapshot)

@@ -342,7 +342,7 @@ public sealed partial class LibrariesViewModel : PageViewModel
         var checkedAfter = report.Libraries.Sum(line => (line.Scan?.NewItemIds.Count ?? 0) + (line.Scan?.ChangedItemIds.Count ?? 0));
         if (checkedAfter > 0)
         {
-            lines.Add(string.Format(culture, Strings.Libraries_SyncFollowUps, checkedAfter));
+            lines.Add(string.Format(culture, Strings.Libraries_SyncFollowUps, checkedAfter, _followUps.PagesText()));
         }
 
         _lastSyncDriveWarning = report.HasDriveWarning;

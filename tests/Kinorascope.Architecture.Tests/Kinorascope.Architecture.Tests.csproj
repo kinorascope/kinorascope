@@ -7,6 +7,10 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Kinorascope.Desktop\Kinorascope.Desktop.csproj" />
+    <!-- The layer rules check every adapter in both editions: the Store edition's app does not reference these two, and the probe that
+         brings them here is not in the public source. -->
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.ClaudeCli\Kinorascope.Infrastructure.ClaudeCli.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Tmdb\Kinorascope.Infrastructure.Tmdb.csproj" />
     <ProjectReference Include="..\..\tools\Kinorascope.Probe\Kinorascope.Probe.csproj" />
   </ItemGroup>
   <ItemGroup>

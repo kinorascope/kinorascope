@@ -27,13 +27,13 @@ Everything Kinorascope creates lives in the data folder you chose at the first s
 | In the data folder | What it is |
 |---|---|
 | `catalog.db3` | The catalogue: your libraries, every title and file, the analyses and scores, your decisions, the analysis jobs, the encode queue and history, the bitrate graphs, the storage history and the record of Claude calls. While the app runs, two companion files `catalog.db3-wal` and `catalog.db3-shm` belong to it. |
-| `settings.json` | Your settings. A TMDB key in it is encrypted for your Windows user. |
+| `settings.json` | Your settings. Your Anthropic API key (and, in the Full edition, your TMDB key) is stored in it encrypted for your Windows user. |
 | `frames` | The captured frames and their thumbnails. |
 | `logs` | The log files (see above). |
 | `exports` | The CSV and HTML files written by the export buttons, each in its own folder named with the date and time. |
 | `temp` | Work files: parts of an encode that continues later, test segments, compare pictures, the samples of *Analyse & suggest*, bitrate measurements and downloads in progress. |
 | `tools` | Helper tools downloaded from **Settings → Media tools**, each version in its own folder. |
-| `cli-cwd` | The working folder in which Claude Code is started. |
+| `cli-cwd` | The working folder in which Claude Code is started (the Full edition). |
 
 One small file lives outside the data folder: `bootstrap.json` remembers where the data folder is. The app reads it as
 `%LOCALAPPDATA%\Kinorascope\bootstrap.json`; for the Microsoft Store app Windows keeps it in the app's own folder (under
@@ -45,9 +45,9 @@ Do not change or delete files in the data folder while Kinorascope runs. To see 
 
 ## FFmpeg or FFprobe not found
 
-**Signs:** in **Settings → Media tools** the FFmpeg rows say **Not found**; a scan reports probe errors; the **Technical** tab of a
-film page shows **Probe error** with *ffprobe.exe was not found (PATH or Settings → Media tools).*; capturing frames fails with a
-similar message about `ffmpeg.exe`.
+**Signs:** in **Settings → Media tools** the FFmpeg rows say *Not found*; a scan says *FFprobe was not found, so … files were not
+read.*; after an analysis the **Technical** tab of a film page shows *Probe error* with *ffprobe.exe was not found (PATH or
+Settings → Media tools).*; capturing frames fails with a similar message about `ffmpeg.exe`.
 
 **What to do:**
 
@@ -62,12 +62,37 @@ similar message about `ffmpeg.exe`.
 … files were not read.* Once FFprobe is there, the next **Scan** or **Sync libraries** reads them.
 
 **Re-encoding** also needs **MKVToolNix**; the [Encode](encode.md) page cannot put an encode together without it. It is in the same
-list in **Settings → Media tools**. If **Download…** opens the dialog **Install MKVToolNix yourself**, the publisher no longer offers the
-file Kinorascope downloads: install MKVToolNix from the official page the dialog opens, then click **Refresh** (or enter its folder as
-**MKVToolNix folder** and click **Save**).
+list in **Settings → Media tools**. If **Download…** opens the dialog **Install MKVToolNix yourself**, the publisher no
+longer offers the file Kinorascope downloads: install MKVToolNix from the official page the dialog opens, then click **Refresh**
+(or enter its folder as **MKVToolNix folder** and click **Save**).
 
-## Claude is not connected
+## The Anthropic API key does not work
 
+**Test key** in [Settings → Claude & quota](settings.md#claude--quota) asks Anthropic for its list of models, which costs nothing, and
+says what it found. A call during an analysis reports the same problems on the title.
+
+| Message | What to do |
+|---|---|
+| *No key to test — type one first.* | Paste your key into **API key**, then click **Test key**. |
+| *The key works: … models available.* | Nothing is wrong — click **Save** to store the key. |
+| *The Anthropic API refused the key (401) — check it in Settings → Claude & quota.* | The key is mistyped or was deleted in the Anthropic Console. Copy it again without spaces, or create a new one. |
+| *The Anthropic API refused the call (403): …* | The key's account may not be allowed to make the call, for example while it has no credit. Check the account in the Anthropic Console. |
+| *The Anthropic API is busy for this key (429): …* | Your API account's rate limit is reached for the moment. Try again later; with several **Parallel workers**, use fewer. |
+| *The Anthropic API could not be reached: …* / *The Anthropic API did not answer in time.* | The connection failed. Check the internet connection and try again. |
+
+**The key is not kept:** a new key is stored only when you click **Save** (*The new key is stored when you click Save.*). It is stored
+encrypted for your Windows user; as another Windows user or on another PC, enter it again.
+
+**A spending limit is reached:** with *The Anthropic API's daily limit is reached.* (or *monthly*) the API makes no more calls until the
+next day or month of this PC's calendar. An analysis job pauses as it does for a Claude plan's limit (below) and goes on by itself
+when the day or month begins — unless Claude Code (the Full edition) is on, which then answers meanwhile. If you want the job to go
+on sooner, raise **Daily limit** or **Monthly limit** in Settings → Claude & quota, click **Save**, then click **Resume** on the
+[Analysis](analysis.md) page (while it is capturing frames ahead, click **Pause** first) — a raised limit alone does not end the
+pause before the next day or month.
+
+## Claude Code is not connected
+
+This section is about Claude Code, the Full edition's way to Claude.
 [Settings → Claude & quota](settings.md#claude--quota) shows the state of the connection and what is missing:
 
 | Status | What to do |
@@ -76,14 +101,15 @@ file Kinorascope downloads: install MKVToolNix from the official page the dialog
 | *Not connected — Claude Code … is installed but not signed in.* | Open a terminal, run `claude`, sign in, then click **Check again**. |
 | *Not connected — the last call found Claude Code missing or signed out.* | It worked before, but a call failed — for example because the sign-in ran out. Sign in again and click **Check again**. |
 | *Claude Code … is signed in — Claude is off until you turn it on below.* | You answered **Not now**, turned Claude off, or signed out and in again. Click **Turn on Claude…** in the row **Sending frames to Claude** and agree. |
+| *Off: Claude Code is turned off in Settings → Online services.* | You turned the AI services off in [Settings → Online services](settings.md#online-services). Turn **Claude Code** (or **Anthropic API**) on there and click **Save**. |
 | *Checking…* | The check at the start is still running; until it ends, Claude counts as not connected. |
 
 <!-- screenshot: troubleshooting-claude-status.png | Settings → Claude & quota with the status "Not connected — Claude Code … is installed but not signed in." and the Check again button -->
 
 **Check Claude CLI** (on the same tab) gives a detailed report: where `claude.exe` is, its version, whether and how it is signed in,
-and a test call. The test call is a real, very small request to Claude, so it counts against your usage limits. If the report says
-that Claude Code is signed in another way than with a Claude subscription, its calls may be billed — sign in with your Claude
-account instead.
+and a test call. The test call runs only after you agreed to send frames to Claude; it is a real, very small request to Claude, so
+it counts against your usage limits. If the report says that Claude Code is signed in another way than with a Claude subscription,
+its calls may be billed — sign in with your Claude account instead.
 
 **What happens to running work:** an analysis job that finds Claude not connected skips the AI step (*AI skipped — Claude is not
 connected*); those titles keep their score from the technical analysis, and you can assess them later. Everything that does not
@@ -91,31 +117,33 @@ need Claude keeps working.
 
 ## The Claude usage limit is reached — the job pauses
 
-Your Claude plan allows a certain amount of use per five hours and per week (see [Usage limits](glossary.md#usage-limits)), and this
-use is shared with your own work in Claude. Kinorascope checks the current use before every AI call and stops its AI work **before**
-the limits run out — by default at 70 % of the five-hour window and at 80 % of the week, and it keeps its own share of the week
-within an allowance.
+With Claude Code (the Full edition), your Claude plan allows a certain amount of use per five hours and per week (see
+[Usage limits](glossary.md#usage-limits)), and this use is shared with your own work in Claude. Kinorascope checks the current use before
+every AI call and stops its AI work **before** the limits run out — by default at 70 % of the five-hour window and at 80 % of the
+week.
 
 When that happens:
 
-- the analysis job shows **Paused (quota)** and *Paused by the quota guard*, with the time it resumes;
-- a message *Job paused by the quota* appears, the usage widget in the rail says **AI paused until** and the time, and the tray
+- the analysis job shows *Paused (quota)* and *Paused by the quota guard*, with the time it resumes;
+- a message *Job paused by the quota* appears, the usage widget in the rail says *AI paused until …* with the time, and the tray
   tooltip says that the analysis waits for the Claude quota;
 - meanwhile the job keeps capturing frames for the titles that still need them — that needs no Claude;
 - after the window has reset, the job continues **by itself**. You do not need to do anything.
 
-If you want Kinorascope to use more or less of your plan, change **Stop at 5-hour utilization (%)** and **Stop at weekly utilization
-(%)** in [Settings → Claude & quota](settings.md#claude--quota). Leave room for your own use of Claude. **Assess with Claude** in the
-Catalog or on a film page is held back in the same way while the limit is reached. The [Claude usage](claude-usage.md) page shows
-what the AI assessment has used.
+If you want Kinorascope to use more or less of your plan, change **Pause at 5-hour utilization (%)** and **Pause at weekly
+utilization (%)** in [Settings → Claude & quota](settings.md#claude--quota). Leave room for your own use of Claude.
+**Assess with Claude** in the Catalog or on a film page is held back in the same way while the limit is reached. The
+[Claude usage](claude-usage.md) page shows what the AI assessment has used.
 
 ## TMDB key errors
 
-The [Completeness](completeness.md) and [Film series](film-series.md) pages need your own TMDB API key.
+In the Full edition, TMDB answers for the [Completeness](completeness.md) and [Film series](film-series.md) pages with your own TMDB API
+key (without a key, TVmaze answers for Completeness).
 
-- **No key:** the pages say *Enter your TMDB API key in Settings → Online data …*. Get a key on themoviedb.org under
-  **Settings → API** and enter it in [Settings → Online data](settings.md#online-data). Both the API key and the API Read Access
-  Token work.
+- **No key:** the Film series page says *Enter your TMDB key in Settings → Online services to check the film series.*
+  Completeness asks for a service only when TVmaze is turned off too: *No online service for shows is ready — turn one on in
+  Settings → Online services (and enter its key, if it needs one).* Get a key on themoviedb.org under **Settings → API** and
+  enter it in [Settings → Online services](settings.md#online-services). Both the API key and the API Read Access Token work.
 - **Test the key:** click **Test** next to the key. *TMDB rejected the API key (HTTP 401).* means the key is wrong — copy it again,
   without spaces.
 - **The key is not kept:** a new key is stored only when you click **Save** (*The new key is stored when you click Save.*).
@@ -139,8 +167,8 @@ Analysing and encoding are heavy work, and Kinorascope runs them in the backgrou
   **Pause** a job on the [Analysis](analysis.md) page and **Resume** it later.
 - **While a re-encode or *Analyse & suggest* runs, the analysis job waits** and continues by itself afterwards. Its live log says
   so.
-- **First checks take time:** the first [Health](health.md) check of all files can take a few hours, the first [Film
-  series](film-series.md) check about half an hour. Both run in the background and can be cancelled.
+- **First checks take time:** the first [Health](health.md) check of all files can take a few hours, the first
+  [Film series](film-series.md) check (the Full edition) about half an hour. Both run in the background and can be cancelled.
 
 ## Move the data folder
 
@@ -158,7 +186,8 @@ bigger drive:
 5. When everything looks right, you can delete the old folder yourself — Kinorascope never deletes it.
 
 If you skip step 3, Kinorascope starts with an empty catalogue in the new folder; your old data is still in the old folder, and you
-can switch back the same way. If you open the data folder as another Windows user or on another PC, enter your TMDB key again.
+can switch back the same way. If you open the data folder as another Windows user or on another PC, enter your Anthropic API key
+(and, in the Full edition, your TMDB key) again.
 
 **If the data folder's drive is missing** at a start, Kinorascope shows **Data folder not available** with **Choose folder**,
 **Retry** and **Close**. **Choose folder** is also the way to point it to a data folder you have already moved yourself while the app
@@ -176,6 +205,6 @@ Bug reports and ideas are welcome on the **Issues** page of the Kinorascope proj
 - a screenshot, if it helps to show the problem.
 
 **Before you attach a log, read through it:** logs contain file and folder paths and the titles of your films and series. Remove what
-you do not want to share. Logs never contain your TMDB key.
+you do not want to share. Logs never contain your API key or your TMDB key.
 
 For a security problem, please do not open a public issue — see the security policy (`SECURITY.md`) of the project.

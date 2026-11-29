@@ -33,9 +33,9 @@ public enum TmdbRefreshWay
 /// TMDB's API terms forbid caching anything obtained from TMDB for longer than six months. TMDB data that is five and a half months
 /// old (<see cref="RefreshAfterMonths"/> + <see cref="RefreshAfterDays"/>) is refreshed automatically; when that is not possible (no key,
 /// TMDB unreachable, the entry gone from TMDB) it is tried again for up to <see cref="RemovalGrace"/> — never past a day before six months —
-/// then only that show's, film's or series' TMDB data is removed. TMDB ids and the user's choices are never removed. The age of a row is the time of the oldest TMDB answer it
-/// still holds (<see cref="TrackedShow.TmdbDataObtainedAtUtc"/>, <see cref="TrackedFilm.TmdbDataObtainedAtUtc"/>,
-/// <see cref="FilmCollection.TmdbDataObtainedAtUtc"/>). Pure.
+/// then only that show's, film's or series' TMDB data is removed. TMDB ids and the user's choices are never removed. The age of a TMDB link
+/// or series is the time of the oldest TMDB answer it still holds (<see cref="ServiceLink.DataObtainedAtUtc"/>,
+/// <see cref="FilmCollection.DataObtainedAtUtc"/>). Pure.
 /// </summary>
 public static class TmdbDataAgePolicy
 {
@@ -98,25 +98,11 @@ public static class TmdbDataAgePolicy
             : TmdbDataAge.Fresh;
     }
 
-    /// <summary>Decides the age of a show's TMDB data.</summary>
-    /// <param name="show">The show.</param>
+    /// <summary>Decides the age of the TMDB data a show's or a film's TMDB link holds.</summary>
+    /// <param name="link">The link to TMDB, or <see langword="null"/> when there is none (no data).</param>
     /// <param name="nowUtc">Now (UTC).</param>
     /// <returns>The age.</returns>
-    public static TmdbDataAge Evaluate(TrackedShow show, DateTime nowUtc)
-    {
-        ArgumentNullException.ThrowIfNull(show);
-        return Evaluate(show.TmdbDataObtainedAtUtc, nowUtc);
-    }
-
-    /// <summary>Decides the age of a film's TMDB data.</summary>
-    /// <param name="film">The film.</param>
-    /// <param name="nowUtc">Now (UTC).</param>
-    /// <returns>The age.</returns>
-    public static TmdbDataAge Evaluate(TrackedFilm film, DateTime nowUtc)
-    {
-        ArgumentNullException.ThrowIfNull(film);
-        return Evaluate(film.TmdbDataObtainedAtUtc, nowUtc);
-    }
+    public static TmdbDataAge Evaluate(ServiceLink? link, DateTime nowUtc) => Evaluate(link?.DataObtainedAtUtc, nowUtc);
 
     /// <summary>Decides the age of a film series' TMDB data.</summary>
     /// <param name="collection">The series.</param>
@@ -125,7 +111,7 @@ public static class TmdbDataAgePolicy
     public static TmdbDataAge Evaluate(FilmCollection collection, DateTime nowUtc)
     {
         ArgumentNullException.ThrowIfNull(collection);
-        return Evaluate(collection.TmdbDataObtainedAtUtc, nowUtc);
+        return Evaluate(collection.DataObtainedAtUtc, nowUtc);
     }
 
     /// <summary>Returns whether data of this age is refreshed now (also data past its removal time: the refresh is tried first).</summary>
@@ -134,27 +120,23 @@ public static class TmdbDataAgePolicy
     public static bool IsRefreshDue(TmdbDataAge age) => age is TmdbDataAge.RefreshDue or TmdbDataAge.RemovalDue;
 
     /// <summary>Returns how a show's TMDB data is read again: the linked show, or the search of a show waiting for the user's confirmation.</summary>
-    /// <param name="show">The show.</param>
+    /// <param name="link">The show's link to TMDB, or <see langword="null"/>.</param>
     /// <returns>The way.</returns>
-    public static TmdbRefreshWay RefreshWay(TrackedShow show)
-    {
-        ArgumentNullException.ThrowIfNull(show);
-        return show.IsLinked ? TmdbRefreshWay.Read
-            : show.MatchState == ShowMatchState.NeedsConfirmation && show.Candidates.Count > 0 ? TmdbRefreshWay.Search
-            : TmdbRefreshWay.None;
-    }
+    public static TmdbRefreshWay RefreshWay(ShowLink? link) =>
+        link is null ? TmdbRefreshWay.None
+        : link.IsLinked ? TmdbRefreshWay.Read
+        : link.State == ShowMatchState.NeedsConfirmation && link.Candidates.Count > 0 ? TmdbRefreshWay.Search
+        : TmdbRefreshWay.None;
 
     /// <summary>
     /// Returns how a film's TMDB data is read again: the linked film's details, or the search of a film waiting for the user's
     /// confirmation — never of a film the user rejected (<i>Not this film</i>).
     /// </summary>
-    /// <param name="film">The film.</param>
+    /// <param name="link">The film's link to TMDB, or <see langword="null"/>.</param>
     /// <returns>The way.</returns>
-    public static TmdbRefreshWay RefreshWay(TrackedFilm film)
-    {
-        ArgumentNullException.ThrowIfNull(film);
-        return film.IsLinked ? TmdbRefreshWay.Read
-            : film.MatchState == ShowMatchState.NeedsConfirmation && film.MatchSource != FilmMatchSource.Owner && film.Candidates.Count > 0 ? TmdbRefreshWay.Search
-            : TmdbRefreshWay.None;
-    }
+    public static TmdbRefreshWay RefreshWay(FilmLink? link) =>
+        link is null ? TmdbRefreshWay.None
+        : link.IsLinked ? TmdbRefreshWay.Read
+        : link.State == ShowMatchState.NeedsConfirmation && link.Source != LinkSource.Owner && link.Candidates.Count > 0 ? TmdbRefreshWay.Search
+        : TmdbRefreshWay.None;
 }

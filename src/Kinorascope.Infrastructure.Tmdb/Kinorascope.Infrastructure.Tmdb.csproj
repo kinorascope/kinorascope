@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TMDB adapter (films, film series, shows and episodes). Only in the Full edition: the Store edition does not reference it. -->
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
+    <RootNamespace>Kinorascope.Infrastructure.Tmdb</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kinorascope.Application\Kinorascope.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinorascope.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

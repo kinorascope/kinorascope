@@ -1,6 +1,21 @@
 # Glossary
 
-Short explanations of the video terms used in Kinorascope and in this guide. The terms are listed alphabetically.
+Short explanations of the video terms used in Kinorascope and in this guide, and of the few terms its online services bring. The terms
+are listed alphabetically.
+
+### API key
+
+A secret code that lets a program use an online service in your name. Kinorascope uses your own keys: an Anthropic API key for the AI
+assessment through the Anthropic API, and — in the Full edition — a TMDB API key. A key is stored encrypted so that only your Windows
+account can read it, and it is sent only to its own service. Anthropic charges your API account for every call made with your key —
+see [API cost](#api-cost).
+
+### API cost
+
+What a call through your Anthropic API key costs: Anthropic counts the [tokens](#tokens) sent and received and charges them at the
+model's price. With Sonnet a film's assessment costs roughly a cent for an SD title and two for an HD one; these figures are approximate and
+the real cost varies from film to film and with Anthropic's prices. Kinorascope never goes over the
+daily and monthly limits you set; before each call it adds the most that call could cost — see [Claude usage](claude-usage.md).
 
 ### AV1
 
@@ -41,6 +56,13 @@ A form of [HDR](#hdr) with extra picture information (dynamic metadata) for each
 devices only as the HDR10 picture underneath. When encoding, Kinorascope can keep Dolby Vision profile 8 or fall back to HDR10,
 depending on the settings and the tools installed.
 
+### Edition
+
+Kinorascope comes in two editions built from the same source. The **Store edition** (the Microsoft Store) has TVmaze, Wikidata,
+Plex Media Server and Claude through your own Anthropic API key; the **Full edition** adds TMDB and the use of your own Claude Code
+installation, and with TMDB the [Film series](film-series.md) page. Everything else is the same — see
+[Online services](online-services.md#the-full-editions-extras).
+
 ### Encode folder
 
 The folder where Kinorascope writes the re-encoded and remuxed files. It must not be inside a library. You decide yourself whether a
@@ -77,6 +99,12 @@ A folder (with its subfolders) that holds your films or your series. Kinorascope
 How loud the sound seems to a listener, measured in LUFS (loudness units relative to full scale; values are negative, closer to 0 is
 louder) by the EBU R128 method. *Momentary* loudness covers the last 0.4 seconds; the loudness of a whole film or a range is averaged
 in a way that leaves out silence. LU is a difference in loudness. See [Bitrate](bitrate.md).
+
+### Online service
+
+A service on the internet that Kinorascope asks for something it cannot see in your files — the episodes of a show, the running time of
+a film, an AI verdict on frames. Each one can be turned on or off; in the Full edition, several services that can do the same job are
+asked in the order you choose. See [Online services](online-services.md).
 
 ### Preset
 
@@ -127,6 +155,12 @@ encodes a GoPro clip — see [GoPro clips](gopro-clips.md).
 A short piece of a film encoded with the chosen settings, so you can compare it with the original before you encode the whole film —
 see [Encode settings](encode-settings.md).
 
+### Tokens
+
+The units in which Claude counts text and pictures — roughly three quarters of an English word, or a few hundred to a few thousand for
+a frame, depending on its size. Calls through your API key are charged by tokens; a Claude plan's [usage limits](#usage-limits) count
+them too.
+
 ### Tonemapping
 
 Converting an [HDR](#hdr) picture into an ordinary (SDR) one that looks natural on a normal screen. Kinorascope does this for every
@@ -138,8 +172,9 @@ An x265 option that adjusts the encoder for a kind of material, for example *gra
 
 ### Usage limits
 
-A Claude plan allows a certain amount of use in a rolling five-hour window and in a week. Kinorascope shows both and pauses its AI
-work before they run out — see [Claude usage](claude-usage.md).
+In the Full edition, with your own Claude Code: a Claude plan allows a certain amount of use in a rolling five-hour window and in a
+week. Kinorascope shows both and pauses its AI work before they run out — see [Claude usage](claude-usage.md). Calls through your
+Anthropic API key do not count against a plan; the daily and monthly limits you set apply to them instead (see [API cost](#api-cost)).
 
 ### VMAF
 

@@ -1,8 +1,9 @@
 # Analysis
 
 The Analysis page runs *jobs*: long, unattended analyses of many titles at once. A job works through its queue in the background,
-pauses before your Claude plan's usage limits run out, continues by itself afterwards and survives closing the app. One job runs
-at a time; this page shows it live and keeps a history of the earlier ones.
+never goes over your API spending limits or your Claude plan's usage limits — it pauses before them and continues by itself
+afterwards — and survives closing the app. One job runs at a time; this page shows it live and keeps a history of the earlier
+ones.
 
 <!-- screenshot: analysis-overview.png | The Analysis page after the job "All libraries — analysis" has completed: the bars Capture & metrics (69 of 69), AI assessment (3 of 69) and Finished (69 done · 0 failed · 0 skipped), and the tabs Live log, Failed items and Job history -->
 
@@ -19,9 +20,10 @@ For each title in the queue Kinorascope:
 3. **Measures the frames**: how blocky and how blurred the picture is, whether the blacks are lifted (grey instead of black) and
    whether the contrast is flat — the typical marks of a camera recording in a cinema or a worn tape. This gives the *metrics
    score*. Technical and metrics score together give a provisional score.
-4. **Asks Claude (optional).** When Claude is connected, the frames go to Claude through your own Claude Code installation. Claude
-   answers with its own score, the likely [source type](glossary.md#source-type) (screen recording, VHS, from DVD, Blu-ray …) and how
-   sure it is. Without Claude this step is skipped and the title keeps its provisional score.
+4. **Asks Claude (optional).** When Claude is connected, the frames go to Claude through your own Anthropic API key or, in the Full
+   edition, your own Claude Code installation — the first in the order of [Settings → Online services](settings.md#online-services)
+   that can answer. Claude answers with its own score, the likely [source type](glossary.md#source-type) (screen recording, VHS,
+   from DVD, Blu-ray …) and how sure it is. Without Claude this step is skipped and the title keeps its provisional score.
 5. **Computes the final score** from the three parts with the library's score weights (see
    [Libraries](libraries.md#library-settings) and [Score and tier](glossary.md#score-and-tier)).
 
@@ -90,7 +92,7 @@ long as no other job is open. Look at the **Failed items** tab first: a file tha
 You need at least one stage and at least one library; the panel says so in red otherwise. Changing the scope, a stage, one of the
 two skip / force options or the sampling clears the pre-flight summary — run **Pre-flight check** again.
 
-<!-- screenshot: analysis-new-job.png | The New job panel with the demo libraries "Movies" and "Series" ticked, both stages on, and the Pre-flight summary filled in on the right -->
+<!-- screenshot: analysis-new-job.png | The New job panel in the Store edition as it opens — Movies and Series ticked, both stages on, Skip items that already have an AI verdict on — and the Pre-flight summary: 1,163 titles in the queue (484 series episodes left out by sampling), 156 to capture, about 156 for Claude, Through the Anthropic API: about $2.25 at most, and an estimated 20 min -->
 
 ## The pre-flight summary
 
@@ -101,8 +103,8 @@ A job can only be created after a pre-flight check. It estimates the job before 
 | **Items in the queue** | How many titles the job will take, and how many series episodes sampling leaves out. |
 | **Need capture** | How many titles still need frames, and roughly how much space their frames take in the data folder. |
 | **AI candidates** | About how many titles go to Claude, and how many are skipped because they already have a verdict. This is decided again after the capture, because the new measurements can make a title a suspect. With the capture stage off, titles without frames are skipped. |
-| **Quota estimate** | How many five-hour windows the AI part needs below the pause ceiling, how many percentage points it adds to the weekly figure and how much of the analyser's weekly allowance is left — plus whether the cost per title was *measured from real calls* or is still a *default estimate*. See [Claude usage](claude-usage.md). |
-| **Estimated duration** | A rough wall-clock time for capture and AI, **including** the waits for the usage limits (five hours between windows, or a week when the weekly allowance is not enough). |
+| **Quota estimate** | Through your API key: *Through the Anthropic API: about … at most — never above the daily and monthly limits in Settings → Claude & quota.* — an upper estimate from the tokens measured on real assessments; the limits themselves are never crossed. With Claude Code (the Full edition): how many five-hour windows the AI part needs below the pause ceiling, how many percentage points it adds to the weekly figure and how much is left below the weekly ceiling — plus whether the cost per title was *measured from real calls* or is still a *default estimate*. With both, both lines. See [Claude usage](claude-usage.md). |
+| **Estimated duration** | A rough wall-clock time for capture and AI. When Claude Code answers first, it **includes** the waits for your Claude plan's usage limits (five hours between windows, or a week when what is left below the weekly ceiling is not enough); when the API answers first, it adds no waits — the API's daily and monthly limits are yours to set. |
 
 If nothing in the scope can be analysed, the panel says "The scope contains no items to analyse."
 
@@ -126,13 +128,14 @@ Two notes can appear above the bars: **Paused by the quota guard** (see below) a
 an error or cancelled, or that it runs in another Kinorascope process.
 
 Small messages in the corner tell you when a job starts, completes, pauses, waits for the quota, stops because of an error or is
-cancelled. While the window is hidden, the notification-area panel shows the progress ("Analysis job · 120 of 480", the film and the time
-left) and your Claude usage while the job asks Claude.
+cancelled. While the window is hidden, the notification-area panel shows the progress ("Analysis job · 120 of 480", the film and
+the time left) and, with Claude Code, your Claude plan's usage while the job asks Claude.
 
 ## Live log, failed items and history
 
-- **Live log** — the last 300 events since the app started, newest first: the time, a coloured icon (finished; flagged — a screen-recording
-  suspect or a decoding problem; failed; job event), the title and what happened, for example the AI verdict and the final score.
+- **Live log** — the last 300 events since the app started, newest first: the time, a coloured icon (finished; flagged — a
+  screen-recording suspect or a decoding problem; failed; job event), the title and what happened, for example the AI verdict and
+  the final score.
 - **Failed items** — up to 100 failed titles of the current job: **Item**, **Attempts**, **When** and **Outcome** (the error).
 - **Job history** — the last 20 jobs: **Created**, **Job**, **Status**, **Progress** (finished of all · failed) and **Note**.
 
@@ -140,8 +143,14 @@ left) and your Claude usage while the job asks Claude.
 
 ## Pausing before the Claude usage limit
 
-Before every Claude call, the *quota guard* looks at your latest usage numbers (how they work: [Claude usage](claude-usage.md)).
-When a limit is near, the job pauses:
+Through your API key, Kinorascope adds the most a call could cost to what the key used today and this month before every call.
+When the **Daily limit** or the **Monthly limit** would be crossed, the job pauses as it does for a Claude plan's limit (below):
+*Paused (quota)* with the reason, for example *The Anthropic API's daily limit is reached.* It goes on by itself when the next day
+or month of this PC's calendar begins; a raised limit takes effect when you click **Resume** (click **Pause** first while it
+captures frames ahead). If Claude Code is on too, it answers meanwhile.
+
+With Claude Code (the Full edition), the *quota guard* looks at your latest usage numbers before every Claude call (how they work:
+[Claude usage](claude-usage.md)). When a limit is near, the job pauses:
 
 - The status becomes *Paused (quota)* and the note **Paused by the quota guard** gives the reason and a countdown, for example
   "… — resumes automatically at 18:42 (in 2 h 5 min)."

@@ -74,6 +74,16 @@ internal sealed class StringListConverter : ValueConverter<IReadOnlyList<string>
         text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).ToList();
 }
 
+/// <summary>Stores a <see cref="ServiceId"/> as its text (<c>tmdb</c>, <c>tvmaze</c> …).</summary>
+internal sealed class ServiceIdConverter : ValueConverter<ServiceId, string>
+{
+    /// <summary>Initializes a new instance of the <see cref="ServiceIdConverter"/> class.</summary>
+    public ServiceIdConverter()
+        : base(id => id.Value, value => new ServiceId(value))
+    {
+    }
+}
+
 /// <summary>Stores a value object as a JSON text column (used for nested, rarely queried data).</summary>
 /// <typeparam name="T">The value type.</typeparam>
 internal sealed class JsonValueConverter<T> : ValueConverter<T, string>

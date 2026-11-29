@@ -92,7 +92,7 @@
 
                 <!-- Quota widget (bottom of the rail). -->
                 <Border Grid.Row="3" Margin="12,4,12,14" Padding="10,8" CornerRadius="6"
-                        Visibility="{Binding DataContext.Ai.IsAvailable, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visibility}}"
+                        Visibility="{Binding DataContext.Ai.HasPlanLimits, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visibility}}"
                         Background="{DynamicResource ControlFillColorDefaultBrush}"
                         BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1"
                         ToolTip="{Binding Details}" DataContext="{Binding Quota}">

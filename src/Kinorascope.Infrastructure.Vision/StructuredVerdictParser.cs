@@ -2,7 +2,7 @@ using System.Text.Json;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Domain.Analysis;
 
-namespace Kinorascope.Infrastructure.ClaudeCli.Assessment;
+namespace Kinorascope.Infrastructure.Vision;
 
 /// <summary>
 /// Converts the structured output (schema v1) into a <see cref="VisionVerdict"/>. Tolerant of unknown enum values

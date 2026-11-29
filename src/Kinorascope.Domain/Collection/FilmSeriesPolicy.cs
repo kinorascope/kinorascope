@@ -1,4 +1,5 @@
 using Kinorascope.Domain.Catalog;
+using Kinorascope.Domain.Common;
 
 namespace Kinorascope.Domain.Collection;
 
@@ -24,24 +25,25 @@ public enum FilmPartState
 /// <param name="Year">Year as the catalogue has it.</param>
 /// <param name="Libraries">The libraries holding it.</param>
 /// <param name="Source">Where the match came from.</param>
-public sealed record OwnedPartFilm(string FilmKey, string Title, int? Year, IReadOnlyList<string> Libraries, FilmMatchSource Source);
+public sealed record OwnedPartFilm(string FilmKey, string Title, int? Year, IReadOnlyList<string> Libraries, LinkSource Source);
 
 /// <summary>One film of a series and what it is for the user.</summary>
 /// <param name="Part">The film as TMDB lists it.</param>
 /// <param name="State">Owned, missing, upcoming or ignored.</param>
 /// <param name="Films">The user's films matched to it, when owned.</param>
-public sealed record FilmSeriesPart(CollectionPart Part, FilmPartState State, IReadOnlyList<OwnedPartFilm> Films)
+public sealed record FilmSeriesPart(SeriesPart Part, FilmPartState State, IReadOnlyList<OwnedPartFilm> Films)
 {
     /// <summary>Gets the libraries holding it, when owned.</summary>
     public IReadOnlyList<string> Libraries => [.. Films.SelectMany(film => film.Libraries).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 }
 
 /// <summary>A film series with its films (computed live).</summary>
-/// <param name="CollectionId">TMDB collection id.</param>
+/// <param name="Service">The series' service.</param>
+/// <param name="CollectionId">The series' id at its service.</param>
 /// <param name="Name">Name.</param>
 /// <param name="IsIgnored">Whether the user ignores the whole series.</param>
 /// <param name="Parts">The films in release order.</param>
-public sealed record FilmSeriesLine(int CollectionId, string Name, bool IsIgnored, IReadOnlyList<FilmSeriesPart> Parts)
+public sealed record FilmSeriesLine(ServiceId Service, string CollectionId, string Name, bool IsIgnored, IReadOnlyList<FilmSeriesPart> Parts)
 {
     /// <summary>Gets the films owned.</summary>
     public int Owned => Parts.Count(part => part.State == FilmPartState.Owned);
@@ -277,20 +279,24 @@ public static partial class FilmSeriesPolicy
     /// and a film waiting for the user only with <i>Check all</i> (searched again — a better rule may find it); the user's
     /// decisions (not on TMDB, <i>Not this film</i>) never automatically; a read film only with <i>Check all</i>.
     /// </summary>
-    /// <param name="film">The film.</param>
+    /// <param name="link">The film's link to the service, or <see langword="null"/> when it has none yet.</param>
     /// <param name="checkAll">Whether the user chose <i>Check all</i>.</param>
     /// <returns><see langword="true"/> when due.</returns>
-    public static bool IsDue(TrackedFilm film, bool checkAll)
+    public static bool IsDue(FilmLink? link, bool checkAll)
     {
-        ArgumentNullException.ThrowIfNull(film);
-        return film.MatchState switch
+        if (link is null)
+        {
+            return true;
+        }
+
+        return link.State switch
         {
             ShowMatchState.Unchecked => true,
             ShowMatchState.NotFound => checkAll,
-            ShowMatchState.NeedsConfirmation => checkAll && film.MatchSource != FilmMatchSource.Owner,
+            ShowMatchState.NeedsConfirmation => checkAll && link.Source != LinkSource.Owner,
             ShowMatchState.NotListed => false,
             // A film linked before runtimes were read gets its details once more.
-            _ => checkAll || film.CheckedAtUtc is null || film.LastError is not null || (film.IsLinked && film.RuntimeMinutes is null),
+            _ => checkAll || link.CheckedAtUtc is null || link.LastError is not null || (link.IsLinked && link.RuntimeMinutes is null),
         };
     }
 
@@ -299,12 +305,13 @@ public static partial class FilmSeriesPolicy
     /// the server's id is not the one the film was last matched from or tried with.
     /// </summary>
     /// <param name="film">The film.</param>
+    /// <param name="service">The service the server's ids belong to (TMDB).</param>
     /// <param name="serverId">The server's id of the film, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when due.</returns>
-    public static bool IsServerDue(TrackedFilm film, ServerFilmId? serverId)
+    public static bool IsServerDue(TrackedFilm film, ServiceId service, ServerFilmId? serverId)
     {
         ArgumentNullException.ThrowIfNull(film);
-        return serverId is not null && !film.IsOwnerDecision && !string.Equals(film.MediaServerId, serverId.Key, StringComparison.Ordinal);
+        return serverId is not null && film.LinkAt(service)?.IsOwnerDecision != true && !string.Equals(film.ServerKey, serverId.Key, StringComparison.Ordinal);
     }
 
     /// <summary>Returns whether a collection is read again (older than <see cref="CollectionMaxAge"/>, or <i>Check all</i>).</summary>
@@ -320,25 +327,25 @@ public static partial class FilmSeriesPolicy
 
     /// <summary>Evaluates a series: every film owned (with the user's films), missing, upcoming or ignored.</summary>
     /// <param name="collection">The series.</param>
-    /// <param name="owned">The user's films matched to each TMDB film id.</param>
+    /// <param name="owned">The user's films matched to each film id of the series' service.</param>
     /// <param name="today">Today (release dates are days).</param>
     /// <returns>The line.</returns>
-    public static FilmSeriesLine Evaluate(FilmCollection collection, IReadOnlyDictionary<int, IReadOnlyList<OwnedPartFilm>> owned, DateOnly today)
+    public static FilmSeriesLine Evaluate(FilmCollection collection, IReadOnlyDictionary<string, IReadOnlyList<OwnedPartFilm>> owned, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(collection);
         ArgumentNullException.ThrowIfNull(owned);
         var parts = collection.Parts.Select(part =>
         {
-            if (owned.TryGetValue(part.ExternalId, out var films) && films.Count > 0)
+            if (owned.TryGetValue(part.Id, out var films) && films.Count > 0)
             {
                 return new FilmSeriesPart(part, FilmPartState.Owned, films);
             }
 
-            var state = collection.IgnoredParts.Contains(part.ExternalId) ? FilmPartState.Ignored
+            var state = collection.IgnoredParts.Contains(part.Id) ? FilmPartState.Ignored
                 : part.ReleaseDate is not { } released || released > today ? FilmPartState.Upcoming
                 : FilmPartState.Missing;
             return new FilmSeriesPart(part, state, []);
         }).ToList();
-        return new FilmSeriesLine(collection.ExternalId, collection.Name, collection.IsIgnored, parts);
+        return new FilmSeriesLine(collection.Service, collection.ExternalId, collection.Name, collection.IsIgnored, parts);
     }
 }

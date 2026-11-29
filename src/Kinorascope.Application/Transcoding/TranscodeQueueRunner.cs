@@ -458,21 +458,28 @@ public sealed class TranscodeQueueRunner(
     /// </summary>
     public void StopForLater()
     {
+        CancellationTokenSource? current;
         lock (_gate)
         {
             _keepForLater = true;
             _stopAfterCurrent = true;
-            _currentCancellation?.Cancel();
+            current = _currentCancellation;
         }
+
+        // After the lock: the encode's ending runs on this thread and takes its own locks (Cancellations).
+        Cancellations.Cancel(current);
     }
 
     /// <summary>Cancels the current encode (its unfinished output is removed); the queue continues with the next entry.</summary>
     public void CancelCurrent()
     {
+        CancellationTokenSource? current;
         lock (_gate)
         {
-            _currentCancellation?.Cancel();
+            current = _currentCancellation;
         }
+
+        Cancellations.Cancel(current);
     }
 
     /// <summary>Stops everything for the app exit: the current encode is killed and will start again next time.</summary>
@@ -480,13 +487,16 @@ public sealed class TranscodeQueueRunner(
     public async Task ShutdownAsync()
     {
         Task? loop;
+        CancellationTokenSource? current, loopCancellation;
         lock (_gate)
         {
             _shuttingDown = true;
-            _currentCancellation?.Cancel();
-            _loopCancellation?.Cancel();
+            current = _currentCancellation;
+            loopCancellation = _loopCancellation;
             loop = _loop;
         }
+
+        Cancellations.Cancel(current, loopCancellation);
 
         if (loop is not null)
         {

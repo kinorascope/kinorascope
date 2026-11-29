@@ -92,7 +92,7 @@ public sealed class ExportReplaceReportHandler(ICatalogReadModel catalog, IExpor
         var sections = new (string Title, string Note, IReadOnlyList<CatalogRow> Rows)[]
         {
             ("To replace", "Marked “to replace” in the review.", toReplace),
-            ("Confirmed bad", "Confirmed as bad (CAM / TS / unwatchable) in the review.", confirmedBad),
+            ("Confirmed bad", "Confirmed as bad (a screen recording or unwatchable) in the review.", confirmedBad),
             ("Screen-recording suspects not reviewed yet", "Flagged by the analysis; not reviewed yet.", suspects),
         };
 
@@ -123,7 +123,7 @@ public sealed class ExportReplaceReportHandler(ICatalogReadModel catalog, IExpor
                     .Append(CultureInfo.InvariantCulture, $"<td>{Encode(Format(row))}</td>")
                     .Append(CultureInfo.InvariantCulture, $"<td class=\"score {TierClass(row.Tier)}\">{Encode(row.FinalScore?.ToString() ?? "—")}</td>")
                     .Append(CultureInfo.InvariantCulture, $"<td>{Encode(row.AiScore?.ToString() ?? "—")}</td>")
-                    .Append(CultureInfo.InvariantCulture, $"<td>{Encode(row.SourceType?.ToString() ?? "—")}{(row.IsCamSuspect ? " <span class=\"flag\">CAM suspect</span>" : string.Empty)}</td>")
+                    .Append(CultureInfo.InvariantCulture, $"<td>{Encode(SourceName(row.SourceType))}{(row.IsCamSuspect ? " <span class=\"flag\">Screen-recording suspect</span>" : string.Empty)}</td>")
                     .Append(CultureInfo.InvariantCulture, $"<td class=\"path\">{Encode(row.AbsoluteFolder)}</td></tr>\n");
             }
 
@@ -152,6 +152,26 @@ public sealed class ExportReplaceReportHandler(ICatalogReadModel catalog, IExpor
     private static string Encode(string text) => WebUtility.HtmlEncode(text);
 
     private static string TierClass(QualityTier? tier) => tier?.ToString().ToLowerInvariant() ?? string.Empty;
+
+    /// <summary>A source type in the words the app shows (the report is English, like the app's texts).</summary>
+    /// <param name="source">The source type.</param>
+    /// <returns>Its name.</returns>
+    private static string SourceName(SourceType? source) => source switch
+    {
+        null => "—",
+        SourceType.Cam => "Screen recording",
+        SourceType.Telesync => "Screen recording, direct sound",
+        SourceType.Screener => "Preview copy",
+        SourceType.Vhs => "VHS",
+        SourceType.TvRip => "TV recording",
+        SourceType.DvdRip => "From DVD",
+        SourceType.WebRip => "Web (re-encoded)",
+        SourceType.WebDl => "Web (original)",
+        SourceType.BluRay => "Blu-ray",
+        SourceType.Remux => "Remux",
+        SourceType.Upscale => "Upscale",
+        _ => "Unknown",
+    };
 
     private static string Format(CatalogRow row)
     {

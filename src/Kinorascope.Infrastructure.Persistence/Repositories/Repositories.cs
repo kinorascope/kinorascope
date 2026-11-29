@@ -116,6 +116,21 @@ internal sealed class UsageRepository(KinorascopeDbContext db) : IUsageRepositor
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
     /// <inheritdoc />
+    public async Task<UsageTotals> GetTotalsAsync(ServiceId provider, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        // Only the sums travel — a record's trace is never read here (the guard asks before every call).
+        var rows = await db.AiUsageRecords.AsNoTracking()
+            .Where(r => r.Provider == provider && r.StartedAtUtc >= sinceUtc)
+            .Select(r => new
+            {
+                Cost = r.ListCostUsd ?? 0,
+                Tokens = r.Tokens.InputTokens + r.Tokens.CacheReadTokens + r.Tokens.CacheWriteTokens + r.Tokens.OutputTokens,
+            })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new UsageTotals(rows.Sum(r => r.Cost), rows.Sum(r => r.Tokens), rows.Count);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<AiUsageRecord>> GetRecentRecordsAsync(int count, CancellationToken cancellationToken) =>
         await db.AiUsageRecords.AsNoTracking().OrderByDescending(r => r.StartedAtUtc).Take(count)
             .ToListAsync(cancellationToken).ConfigureAwait(false);

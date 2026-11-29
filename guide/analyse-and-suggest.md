@@ -74,8 +74,9 @@ must get. The search stops lowering the CRF where the film would no longer be at
   **Accept all suggestions** leaves it out.
 - **Does not pay off:** *Does not pay off: even x265 CRF 14 makes the film 5.20 GB (-12 %) — not at least 20 % smaller than the
   original. Keep the original (typical for heavy film grain), or lower the required saving in Settings → Encode.* There is no
-  **Accept**; you can still put a measured CRF into the settings with **Use** in the table. **Exclude** in the row's note leaves the
-  film out of encoding: it leaves the queue and the candidates, and [Encode → Excluded](encode.md#excluded) keeps what was measured.
+  **Accept**; you can still put a measured CRF into the settings with **Use** in the table. **Exclude** in the row's note leaves a
+  film of your catalogue out of encoding: it leaves the queue and the candidates, and
+  [Encode → Excluded](encode.md#excluded) keeps what was measured.
   A film's search can end after one CRF per encoder: when that CRF is already below the target and its file already too big, a
   lower CRF would only make the file bigger and a higher one the picture worse.
 - **Would hardly get smaller:** an accepted suggestion that saves less than 5 % shows *⚠ Would hardly get smaller — keeping the
@@ -90,7 +91,7 @@ A GoPro clip that does not pay off is not left out: its video is copied unchange
    **Compare speeds** also measures the found CRF at the next faster and the next slower preset, to show what more encode time
    buys (two more probes; the slower one takes longest).
 3. Click **Analyse & suggest**. The analysis goes first into the analysis line and uses the editor's current values, also the ones
-   you have not applied yet. You can select other films or leave the page; it goes on in the background.
+   you have not saved yet. You can select other films or leave the page; it goes on in the background.
 4. While it runs you see the probe, the time (*Running 4:12 · about 9 min left (at most 14 min)*) and the CRF range still open
    (*Reaches the target up to CRF 24, misses it from CRF 27*). **Cancel** stops it
    ([Stopping an analysis](#stopping-an-analysis)).
@@ -99,8 +100,8 @@ A GoPro clip that does not pay off is not left out: its video is copied unchange
    under it splits the file: *Whole file ≈ 1.74 GB (-61 %) = video ≈ 1.16 GB (-66 % of the original's video) + sound 0.58 GB (#1)
    + subtitles 90 kB (#3) — with the tracks ticked now.* The analysis measures only the video; the sound and subtitles are the
    tracks ticked in the editor, so a track you untick later makes the file smaller at once — no new analysis is needed.
-6. Click **Accept this CRF**. It stores the suggested encoder and CRF on the film at once, with the goal **Found by Analyse &
-   suggest**; your other settings stay.
+6. Click **Accept this CRF**. It stores the measured encoder, speed and CRF on the film at once, with the goal **Found by Analyse &
+   suggest**, together with every other change in the editor.
 
 The card then says *✔ This film uses the suggested CRF.* If you used another measured point, it says which one is in the settings.
 
@@ -148,8 +149,8 @@ changed after its analysis is encoded with your settings.
 
 ## Stopping an analysis
 
-You stop an analysis with **Cancel** in the editor, **Stop** in the box above the queue, or by closing Kinorascope. What it has
-measured is not thrown away:
+You stop an analysis with **Cancel** in the editor or **Stop** in the box above the queue. What it has measured is not thrown
+away:
 
 - **Nothing measured yet** — it simply stops.
 - **Some CRFs measured, no earlier analysis** — the suggestion is made from them by the same rules and marked *stopped by you —
@@ -165,6 +166,9 @@ measured is not thrown away:
 
 If a stopped analysis leaves no suggestion, its measured rows stay in the table and each one can still be put into the settings
 with **Use**.
+
+Closing Kinorascope stops the analysis without a suggestion: the suggestions already made stay with their films, and the samples
+it measured are kept, so analysing the film again with the same settings uses them at once.
 
 A quick analysis can call a film "does not pay off" when one heavy scene weighs a quarter of its four samples; a **Thorough**
 analysis of the same film may find a good saving.

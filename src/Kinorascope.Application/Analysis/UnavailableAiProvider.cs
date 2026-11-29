@@ -3,12 +3,18 @@ using Kinorascope.Application.Usage;
 namespace Kinorascope.Application.Analysis;
 
 /// <summary>
-/// Default AI provider used when no adapter is registered (e.g. tools that only capture frames). Every call fails
-/// with <see cref="AiFailureKind.ProviderUnavailable"/>; the Claude CLI adapter replaces it.
+/// Claude Code's quota ping and health check where its adapter is not built in (the Store edition, tools that only capture frames) — and an
+/// assessor that is never configured. Every call fails with <see cref="AiFailureKind.ProviderUnavailable"/>.
 /// </summary>
 public sealed class UnavailableAiProvider : IVisionQualityAssessor, IAiQuotaProbe, IAiProviderHealthCheck
 {
     private const string Message = "No AI provider is registered.";
+
+    /// <inheritdoc />
+    public Kinorascope.Domain.Common.ServiceId Service { get; } = new("none");
+
+    /// <inheritdoc />
+    public bool IsConfigured => false;
 
     /// <inheritdoc />
     public string PromptVersion => "none";

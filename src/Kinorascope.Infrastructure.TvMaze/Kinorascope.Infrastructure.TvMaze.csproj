@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TVmaze (shows, their episodes and status; no key; data CC BY-SA 4.0) — both editions. -->
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
+    <RootNamespace>Kinorascope.Infrastructure.TvMaze</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kinorascope.Application\Kinorascope.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinorascope.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

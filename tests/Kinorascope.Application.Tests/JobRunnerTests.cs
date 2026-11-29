@@ -60,6 +60,8 @@ public sealed class JobRunnerTests : IAsyncDisposable
         services.AddSingleton<IFrameCaptureService>(_capture);
         services.AddSingleton<ISettingsStore>(_settings);
         services.AddSingleton<IVisionQualityAssessor>(_assessor);
+        services.AddSingleton(Kinorascope.Application.OnlineServices.KnownServices.AnthropicApi);
+        services.AddSingleton(Kinorascope.Application.OnlineServices.KnownServices.ClaudeCode);
         services.AddSingleton<IAiQuotaProbe>(_quotaProbe);
         services.AddSingleton<IJobRunnerLock>(_lock);
         services.AddSingleton<IMediaFileScanner>(_scanner);
@@ -101,6 +103,24 @@ public sealed class JobRunnerTests : IAsyncDisposable
         _runner.Snapshot.IsRunning.ShouldBeFalse();
         _runner.RecentLog.ShouldContain(l => l.Kind == JobLogKind.Job && l.Message.StartsWith("Completed", StringComparison.Ordinal));
         _runner.RecentLog.Count(l => l.Kind == JobLogKind.Done).ShouldBe(4);
+    }
+
+    [Fact]
+    public async Task The_duration_counts_the_plans_five_hour_pauses_only_when_claude_code_answers_first()
+    {
+        var (library, _) = SeedLibrary(120);
+        _settings.Current.QuotaGuard.FiveHourCeilingPercent = 5; // the default cost per title (0.1 %) fills a window every 50 titles
+
+        var withPlan = await PlanAsync(library);
+        withPlan.AiCandidates.ShouldBeGreaterThan(100);
+        var pauses = TimeSpan.FromHours(5) * (Math.Ceiling(withPlan.AiCandidates / 50.0) - 1);
+        pauses.ShouldBeGreaterThan(TimeSpan.Zero);
+
+        // The API answers first: its daily and monthly limits are money the user sets, no window that refills by itself.
+        _assessor.Service = ServiceId.AnthropicApi;
+        var withApi = await PlanAsync(library);
+        withApi.AiCandidates.ShouldBe(withPlan.AiCandidates);
+        (withPlan.EstimatedDuration - withApi.EstimatedDuration).ShouldBe(pauses);
     }
 
     [Fact]

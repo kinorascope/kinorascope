@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Analysis.Dataset;
 using Kinorascope.Application.Catalog;
 using Kinorascope.Application.Reports;
@@ -102,7 +103,7 @@ public static class FilmSearch
 /// Saves after every film, so a cancelled check keeps what it found. Runs at the TMDB adapter's pace. A background refresh of the films'
 /// TMDB data gives way to it (<see cref="TmdbCheckGate"/>).
 /// </summary>
-/// <param name="source">TMDB.</param>
+/// <param name="sources">The reference databases (the first one turned on that knows film series answers).</param>
 /// <param name="server">The user's media server (Plex).</param>
 /// <param name="catalog">Catalogue read model (the present films).</param>
 /// <param name="films">Tracked films.</param>
@@ -112,7 +113,7 @@ public static class FilmSearch
 /// <param name="gate">Keeps the background refresh away while the check runs.</param>
 /// <param name="logger">Logger.</param>
 public sealed class CheckFilmSeriesHandler(
-    IFilmMetadataSource source,
+    MetadataSources sources,
     IMediaServerLibrary server,
     ICatalogReadModel catalog,
     ITrackedFilmRepository films,
@@ -122,6 +123,8 @@ public sealed class CheckFilmSeriesHandler(
     TmdbCheckGate gate,
     ILogger<CheckFilmSeriesHandler> logger)
 {
+    private readonly IFilmMetadataSource source = sources.FirstFilmSource(ServiceCapability.FilmSeries);
+
     /// <summary>Error code: no TMDB key.</summary>
     public const string NoKeyCode = "FilmSeries.NoKey";
 
@@ -136,9 +139,14 @@ public sealed class CheckFilmSeriesHandler(
     public async Task<Result<FilmSeriesCheckReport>> HandleAsync(CheckFilmSeriesCommand command, IProgress<FilmSeriesCheckProgress>? progress, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (MetadataSources.IsNone(source))
+        {
+            return Result.Failure<FilmSeriesCheckReport>(new Error(MetadataSources.NoServiceCode, "No service that knows film series is turned on — Settings → Online services."));
+        }
+
         if (!source.IsConfigured)
         {
-            return Result.Failure<FilmSeriesCheckReport>(new Error(NoKeyCode, $"No {source.Name} API key is set — enter it in Settings → Online data."));
+            return Result.Failure<FilmSeriesCheckReport>(new Error(NoKeyCode, $"No {source.Name} API key is set — enter it in Settings → Online services."));
         }
 
         using var lease = await gate.EnterCheckAsync(TmdbLane.Films, cancellationToken).ConfigureAwait(false);
@@ -147,8 +155,10 @@ public sealed class CheckFilmSeriesHandler(
         var (serverRead, serverIds) = await ReadServerIdsAsync(owned, cancellationToken).ConfigureAwait(false);
         await RecordServerAgreementAsync(tracked, serverIds, cancellationToken).ConfigureAwait(false);
 
+        var service = source.Service;
         var due = tracked
-            .Where(film => FilmSeriesPolicy.IsDue(film, command.CheckAll) || FilmSeriesPolicy.IsServerDue(film, serverIds.GetValueOrDefault(film.FilmKey)))
+            .Where(film => FilmSeriesPolicy.IsDue(film.LinkAt(service), command.CheckAll) ||
+                           FilmSeriesPolicy.IsServerDue(film, service, serverIds.GetValueOrDefault(film.FilmKey)))
             .OrderBy(film => film.Title, StringComparer.OrdinalIgnoreCase)
             .ThenBy(film => film.Year)
             .ToList();
@@ -175,7 +185,7 @@ public sealed class CheckFilmSeriesHandler(
             catch (MetadataSourceException ex)
             {
                 failed++;
-                film.RecordCheckFailure(ex.Message, clock.UtcNow);
+                film.RecordCheckFailure(service, ex.Message, clock.UtcNow);
                 logger.LogWarning("Check of {Film} failed: {Kind} {Message}", Display(film), ex.Kind, ex.Message);
             }
 
@@ -192,12 +202,12 @@ public sealed class CheckFilmSeriesHandler(
         var report = new FilmSeriesCheckReport(
             tracked.Count,
             processed,
-            tracked.Count(film => film.IsLinked),
-            tracked.Count(film => film.MatchState == ShowMatchState.NeedsConfirmation),
-            tracked.Count(film => film.MatchState == ShowMatchState.NotFound),
+            tracked.Count(film => film.LinkAt(service)?.IsLinked == true),
+            tracked.Count(film => film.LinkAt(service)?.State == ShowMatchState.NeedsConfirmation),
+            tracked.Count(film => film.LinkAt(service)?.State == ShowMatchState.NotFound),
             failed,
             read.Count,
-            tracked.Count(film => film.IsLinked && film.MatchSource == FilmMatchSource.MediaServer),
+            tracked.Count(film => film.LinkAt(service) is { IsLinked: true, Source: LinkSource.MediaServer }),
             serverRead.Status);
         logger.LogInformation(
             "Film series check finished: {Checked} films checked, {Matched} matched ({FromServer} from {Server}), {NeedsConfirmation} to confirm, {NotFound} not found, {Failed} failed, {Series} series read",
@@ -259,10 +269,11 @@ public sealed class CheckFilmSeriesHandler(
     private async Task RecordServerAgreementAsync(IReadOnlyList<TrackedFilm> tracked, IReadOnlyDictionary<string, ServerFilmId> serverIds, CancellationToken cancellationToken)
     {
         var recorded = 0;
+        var service = source.Service;
         foreach (var film in tracked)
         {
-            if (serverIds.TryGetValue(film.FilmKey, out var id) && id.TmdbId is { } tmdb && film.IsLinked && film.ExternalId == tmdb &&
-                FilmSeriesPolicy.IsServerDue(film, id) && film.ApplyServerMatch(tmdb, null, id.Key, clock.UtcNow))
+            if (serverIds.TryGetValue(film.FilmKey, out var id) && id.TmdbId is { } tmdb && film.LinkAt(service) is { IsLinked: true } link &&
+                link.NumericId() == tmdb && FilmSeriesPolicy.IsServerDue(film, service, id) && film.ApplyServerMatch(service, tmdb, null, id.Key, clock.UtcNow))
             {
                 recorded++;
             }
@@ -277,17 +288,18 @@ public sealed class CheckFilmSeriesHandler(
 
     private async Task CheckOneAsync(TrackedFilm film, ServerFilmId? serverId, CancellationToken cancellationToken)
     {
-        if (serverId is not null && !film.IsOwnerDecision)
+        var service = source.Service;
+        if (serverId is not null && film.LinkAt(service)?.IsOwnerDecision != true)
         {
             var id = serverId.TmdbId ?? (serverId.ImdbId is { } imdb ? (await source.FindFilmByImdbIdAsync(imdb, cancellationToken).ConfigureAwait(false))?.ExternalId : null);
             if (id is { } tmdb)
             {
                 try
                 {
-                    var previous = film.ExternalTitle;
+                    var previous = film.LinkAt(service)?.Name;
                     var reference = await source.GetFilmAsync(tmdb, cancellationToken).ConfigureAwait(false);
-                    film.ApplyServerMatch(tmdb, reference.Title, serverId.Key, clock.UtcNow);
-                    film.ApplyDetails(reference, clock.UtcNow);
+                    film.ApplyServerMatch(service, tmdb, reference.Title, serverId.Key, clock.UtcNow);
+                    film.ApplyDetails(service, reference, clock.UtcNow);
                     logger.LogDebug("Match of {Film} from {Server}: {Title} (was {Previous})", Display(film), server.Name, reference.Title, previous ?? "-");
                     return;
                 }
@@ -305,32 +317,38 @@ public sealed class CheckFilmSeriesHandler(
             film.NoteServerIdTried(serverId.Key, clock.UtcNow);
         }
 
-        if (film.MatchState is ShowMatchState.Unchecked or ShowMatchState.NotFound ||
-            (film.MatchState == ShowMatchState.NeedsConfirmation && !film.IsOwnerDecision))
+        var current = film.LinkAt(service);
+        var state = current?.State ?? ShowMatchState.Unchecked;
+        if (state is ShowMatchState.Unchecked or ShowMatchState.NotFound ||
+            (state == ShowMatchState.NeedsConfirmation && current?.IsOwnerDecision != true))
         {
             var decision = await FilmSearch.MatchAsync(source, film.Title, film.Year, cancellationToken).ConfigureAwait(false);
-            film.ApplyAutomaticMatch(decision, clock.UtcNow);
+            film.ApplyAutomaticMatch(service, decision, clock.UtcNow);
             logger.LogDebug("Match of {Film}: {State} {Title} (similarity {Similarity}, {Candidates} candidates)",
                 Display(film), decision.State, decision.Match?.Name, decision.Match?.Similarity, decision.Candidates.Count);
         }
 
-        if (film.IsLinked)
+        if (film.LinkAt(service) is { IsLinked: true } linked && linked.NumericId() is { } linkedId)
         {
-            var reference = await source.GetFilmAsync(film.ExternalId!.Value, cancellationToken).ConfigureAwait(false);
-            film.ApplyDetails(reference, clock.UtcNow);
+            var reference = await source.GetFilmAsync(linkedId, cancellationToken).ConfigureAwait(false);
+            film.ApplyDetails(service, reference, clock.UtcNow);
         }
     }
 
     private async Task<(int Count, Error? Failure)> ReadSeriesAsync(
         IReadOnlyList<TrackedFilm> tracked, bool checkAll, IProgress<FilmSeriesCheckProgress>? progress, CancellationToken cancellationToken)
     {
-        var known = (await collections.GetAllAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(collection => collection.ExternalId);
+        var service = source.Service;
+        var known = (await collections.GetAllAsync(cancellationToken).ConfigureAwait(false))
+            .Where(collection => collection.Service == service)
+            .ToDictionary(collection => collection.ExternalId, StringComparer.Ordinal);
         var now = clock.UtcNow;
         var due = tracked
-            .Where(film => film.IsLinked && film.CollectionId is not null)
-            .GroupBy(film => film.CollectionId!.Value)
+            .Select(film => film.LinkAt(service))
+            .Where(link => link is { IsLinked: true, SeriesId: not null })
+            .GroupBy(link => link!.SeriesId!, StringComparer.Ordinal)
             .Where(group => !known.TryGetValue(group.Key, out var collection) || FilmSeriesPolicy.IsStale(collection, checkAll, now))
-            .Select(group => (Id: group.Key, Name: group.First().CollectionName ?? group.Key.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            .Select(group => (Id: group.Key, Name: group.First()!.SeriesName ?? group.Key))
             .OrderBy(series => series.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
         var count = 0;
@@ -340,14 +358,14 @@ public sealed class CheckFilmSeriesHandler(
             progress?.Report(new FilmSeriesCheckProgress(count, due.Count, name, FilmSeriesCheckStep.Series));
             try
             {
-                var reference = await source.GetCollectionAsync(id, cancellationToken).ConfigureAwait(false);
+                var reference = await source.GetCollectionAsync(int.Parse(id, System.Globalization.CultureInfo.InvariantCulture), cancellationToken).ConfigureAwait(false);
                 if (known.TryGetValue(id, out var collection))
                 {
                     collection.Apply(reference, clock.UtcNow);
                 }
                 else
                 {
-                    collection = FilmCollection.Read(reference, clock.UtcNow);
+                    collection = FilmCollection.Read(service, reference, clock.UtcNow);
                     collections.Add(collection);
                     known.Add(id, collection);
                 }
@@ -414,9 +432,9 @@ public static class FilmSeriesCatalogue
 /// <param name="Title">Title as the catalogue has it.</param>
 /// <param name="Year">Year.</param>
 /// <param name="State">To confirm or not found.</param>
-/// <param name="Candidates">TMDB candidates.</param>
+/// <param name="Candidates">The service's candidates.</param>
 /// <param name="Libraries">The libraries holding it.</param>
-public sealed record UnresolvedFilm(string FilmKey, string Title, int? Year, ShowMatchState State, IReadOnlyList<FilmCandidate> Candidates, IReadOnlyList<string> Libraries);
+public sealed record UnresolvedFilm(string FilmKey, string Title, int? Year, ShowMatchState State, IReadOnlyList<LinkCandidate> Candidates, IReadOnlyList<string> Libraries);
 
 /// <summary>One of the user's films as <i>I have it…</i> offers it.</summary>
 /// <param name="FilmKey">The film key.</param>
@@ -426,7 +444,7 @@ public sealed record UnresolvedFilm(string FilmKey, string Title, int? Year, Sho
 /// <param name="State">Its match state.</param>
 /// <param name="ExternalTitle">The TMDB film it is matched to, when linked.</param>
 /// <param name="Source">Where the match came from.</param>
-public sealed record FilmChoice(string FilmKey, string Title, int? Year, IReadOnlyList<string> Libraries, ShowMatchState State, string? ExternalTitle, FilmMatchSource Source);
+public sealed record FilmChoice(string FilmKey, string Title, int? Year, IReadOnlyList<string> Libraries, ShowMatchState State, string? ExternalTitle, LinkSource Source);
 
 /// <summary>Orders the user's films for <i>I have it…</i>: the nearest title and year first.</summary>
 public static class FilmChoices
@@ -489,28 +507,33 @@ public sealed record FilmSeriesOverview(IReadOnlyList<FilmSeriesLine> Series, IR
 /// <param name="catalog">Catalogue read model.</param>
 /// <param name="films">Tracked films.</param>
 /// <param name="collections">Film series.</param>
-/// <param name="source">TMDB (configured?).</param>
+/// <param name="sources">The reference databases (the first one turned on that knows film series: its links and whether its key is set).</param>
 /// <param name="clock">Clock.</param>
-public sealed class GetFilmSeriesHandler(ICatalogReadModel catalog, ITrackedFilmRepository films, IFilmCollectionRepository collections, IFilmMetadataSource source, IClock clock)
+public sealed class GetFilmSeriesHandler(ICatalogReadModel catalog, ITrackedFilmRepository films, IFilmCollectionRepository collections, MetadataSources sources, IClock clock)
 {
+    private readonly IFilmMetadataSource source = sources.FirstFilmSource(ServiceCapability.FilmSeries);
+
     /// <summary>Computes.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The overview.</returns>
     public async Task<FilmSeriesOverview> HandleAsync(CancellationToken cancellationToken)
     {
         var owned = (await FilmSeriesCatalogue.OwnedFilmsAsync(catalog, cancellationToken).ConfigureAwait(false)).ToDictionary(film => film.Key, StringComparer.Ordinal);
+        var service = source.Service;
         var tracked = (await films.GetAllAsync(cancellationToken).ConfigureAwait(false)).Where(film => owned.ContainsKey(film.FilmKey)).ToList();
-        var ownedById = new Dictionary<int, IReadOnlyList<OwnedPartFilm>>();
-        foreach (var film in tracked.Where(film => film.IsLinked).OrderBy(film => film.Title, StringComparer.OrdinalIgnoreCase))
+        var links = tracked.ToDictionary(film => film, film => film.LinkAt(service));
+        var ownedById = new Dictionary<string, IReadOnlyList<OwnedPartFilm>>(StringComparer.Ordinal);
+        foreach (var film in tracked.Where(film => links[film]?.IsLinked == true).OrderBy(film => film.Title, StringComparer.OrdinalIgnoreCase))
         {
             var mine = owned[film.FilmKey];
-            var part = new OwnedPartFilm(film.FilmKey, mine.Title, mine.Year, mine.Libraries, film.MatchSource);
-            ownedById[film.ExternalId!.Value] = ownedById.TryGetValue(film.ExternalId.Value, out var more) ? [.. more, part] : [part];
+            var link = links[film]!;
+            var part = new OwnedPartFilm(film.FilmKey, mine.Title, mine.Year, mine.Libraries, link.Source);
+            ownedById[link.ExternalId!] = ownedById.TryGetValue(link.ExternalId!, out var more) ? [.. more, part] : [part];
         }
 
         var today = DateOnly.FromDateTime(clock.UtcNow);
-        var allCollections = await collections.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        var ownedCollections = tracked.Where(film => film.IsLinked && film.CollectionId is not null).Select(film => film.CollectionId!.Value).ToHashSet();
+        var allCollections = (await collections.GetAllAsync(cancellationToken).ConfigureAwait(false)).Where(collection => collection.Service == service).ToList();
+        var ownedCollections = links.Values.Where(link => link is { IsLinked: true, SeriesId: not null }).Select(link => link!.SeriesId!).ToHashSet(StringComparer.Ordinal);
         var lines = allCollections
             .Select(collection => FilmSeriesPolicy.Evaluate(collection, ownedById, today))
             .Where(line => line.Owned > 0)
@@ -519,30 +542,30 @@ public sealed class GetFilmSeriesHandler(ICatalogReadModel catalog, ITrackedFilm
             .ToList();
         // The films marked "not on TMDB" stay at the end of the list, so a wrong choice can be searched again.
         var unresolved = tracked
-            .Where(film => film.MatchState is ShowMatchState.NeedsConfirmation or ShowMatchState.NotFound or ShowMatchState.NotListed)
-            .OrderBy(film => film.MatchState switch { ShowMatchState.NeedsConfirmation => 0, ShowMatchState.NotFound => 1, _ => 2 })
+            .Where(film => links[film]?.State is ShowMatchState.NeedsConfirmation or ShowMatchState.NotFound or ShowMatchState.NotListed)
+            .OrderBy(film => links[film]!.State switch { ShowMatchState.NeedsConfirmation => 0, ShowMatchState.NotFound => 1, _ => 2 })
             .ThenBy(film => film.Title, StringComparer.OrdinalIgnoreCase)
-            .Select(film => new UnresolvedFilm(film.FilmKey, film.Title, film.Year, film.MatchState, film.Candidates, owned[film.FilmKey].Libraries))
+            .Select(film => new UnresolvedFilm(film.FilmKey, film.Title, film.Year, links[film]!.State, links[film]!.Candidates, owned[film.FilmKey].Libraries))
             .ToList();
         var summary = new FilmSeriesSummary(
             owned.Count,
-            tracked.Count(film => film.MatchState != ShowMatchState.Unchecked),
-            tracked.Count(film => film.IsLinked),
-            tracked.Count(film => film.MatchState == ShowMatchState.NeedsConfirmation),
-            tracked.Count(film => film.MatchState == ShowMatchState.NotFound),
-            tracked.Count(film => film.IsLinked && film.CollectionId is not null),
+            tracked.Count(film => (links[film]?.State ?? ShowMatchState.Unchecked) != ShowMatchState.Unchecked),
+            tracked.Count(film => links[film]?.IsLinked == true),
+            tracked.Count(film => links[film]?.State == ShowMatchState.NeedsConfirmation),
+            tracked.Count(film => links[film]?.State == ShowMatchState.NotFound),
+            tracked.Count(film => links[film] is { IsLinked: true, SeriesId: not null }),
             lines.Count(line => !line.IsIgnored),
             lines.Count(line => line.HasGaps),
             lines.Where(line => !line.IsIgnored).Sum(line => line.Missing),
             lines.Where(line => !line.IsIgnored).Sum(line => line.Upcoming),
-            tracked.Count(film => film.IsLinked && film.MatchSource == FilmMatchSource.MediaServer),
-            tracked.Count(film => film.TmdbDataRemovedAtUtc is not null),
-            allCollections.Count(collection => collection.TmdbDataRemovedAtUtc is not null && ownedCollections.Contains(collection.ExternalId)));
+            tracked.Count(film => links[film] is { IsLinked: true, Source: LinkSource.MediaServer }),
+            tracked.Count(film => links[film]?.DataRemovedAtUtc is not null),
+            allCollections.Count(collection => collection.DataRemovedAtUtc is not null && ownedCollections.Contains(collection.ExternalId)));
         var byKey = tracked.ToDictionary(film => film.FilmKey, StringComparer.Ordinal);
         var choices = owned.Values
-            .Select(film => byKey.TryGetValue(film.Key, out var match)
-                ? new FilmChoice(film.Key, film.Title, film.Year, film.Libraries, match.MatchState, match.IsLinked ? match.ExternalTitle : null, match.MatchSource)
-                : new FilmChoice(film.Key, film.Title, film.Year, film.Libraries, ShowMatchState.Unchecked, null, FilmMatchSource.Search))
+            .Select(film => byKey.TryGetValue(film.Key, out var match) && links[match] is { } link
+                ? new FilmChoice(film.Key, film.Title, film.Year, film.Libraries, link.State, link.IsLinked ? link.Name : null, link.Source)
+                : new FilmChoice(film.Key, film.Title, film.Year, film.Libraries, ShowMatchState.Unchecked, null, LinkSource.Search))
             .OrderBy(film => film.Title, StringComparer.OrdinalIgnoreCase)
             .ThenBy(film => film.Year)
             .ToList();
@@ -572,16 +595,16 @@ public enum FilmMatchChoice
 /// <summary>The user decides a film's TMDB match.</summary>
 /// <param name="FilmKey">The film key.</param>
 /// <param name="Choice">The choice.</param>
-/// <param name="ExternalId">The candidate (Confirm).</param>
+/// <param name="ExternalId">The candidate's id at the service (Confirm).</param>
 /// <param name="Link">The pasted link (UseLink).</param>
-public sealed record DecideFilmMatchCommand(string FilmKey, FilmMatchChoice Choice, int? ExternalId = null, string? Link = null);
+public sealed record DecideFilmMatchCommand(string FilmKey, FilmMatchChoice Choice, string? ExternalId = null, string? Link = null);
 
 /// <summary>
 /// Applies the user's decision: a confirmed or linked film is read at once (its collection, and the collection's films when new),
 /// so the series appears without another check. Logged — the user's own decision. A background refresh of the films' TMDB data stops
 /// first, so it never writes over the decision (<see cref="TmdbCheckGate.PauseBackgroundAsync"/>).
 /// </summary>
-/// <param name="source">TMDB.</param>
+/// <param name="sources">The reference databases (the first one turned on that knows film series).</param>
 /// <param name="films">Tracked films.</param>
 /// <param name="collections">Film series.</param>
 /// <param name="unitOfWork">Unit of work.</param>
@@ -589,9 +612,11 @@ public sealed record DecideFilmMatchCommand(string FilmKey, FilmMatchChoice Choi
 /// <param name="gate">Stops a background refresh of the films first.</param>
 /// <param name="logger">Logger.</param>
 public sealed class DecideFilmMatchHandler(
-    IFilmMetadataSource source, ITrackedFilmRepository films, IFilmCollectionRepository collections, IUnitOfWork unitOfWork, IClock clock, TmdbCheckGate gate,
+    MetadataSources sources, ITrackedFilmRepository films, IFilmCollectionRepository collections, IUnitOfWork unitOfWork, IClock clock, TmdbCheckGate gate,
     ILogger<DecideFilmMatchHandler> logger)
 {
+    private readonly IFilmMetadataSource source = sources.FirstFilmSource(ServiceCapability.FilmSeries);
+
     /// <summary>Decides.</summary>
     /// <param name="command">The decision.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -606,25 +631,26 @@ public sealed class DecideFilmMatchHandler(
             return Result.Failure(new Error("FilmSeries.UnknownFilm", "The film is not tracked — run Check films first."));
         }
 
+        var service = source.Service;
         switch (command.Choice)
         {
             case FilmMatchChoice.NotListed:
-                film.MarkNotListed(clock.UtcNow);
+                film.MarkNotListed(service, clock.UtcNow);
                 break;
             case FilmMatchChoice.Reset:
-                film.ResetMatch(clock.UtcNow);
+                film.ResetMatch(service, clock.UtcNow);
                 break;
             case FilmMatchChoice.Reject:
-                logger.LogInformation("User: {Film} ({Year}) is not {Title}", film.Title, film.Year, film.ExternalTitle ?? "-");
-                film.Reject(clock.UtcNow);
+                logger.LogInformation("User: {Film} ({Year}) is not {Title}", film.Title, film.Year, film.LinkAt(service)?.Name ?? "-");
+                film.Reject(service, clock.UtcNow);
                 break;
             default:
-                var id = command.ExternalId;
+                int? id = int.TryParse(command.ExternalId, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var chosen) ? chosen : null;
                 try
                 {
                     if (command.Choice == FilmMatchChoice.UseLink)
                     {
-                        var link = FilmLink.TryParse(command.Link);
+                        var link = PastedFilmLink.TryParse(command.Link);
                         if (link is null)
                         {
                             return Result.Failure(new Error("FilmSeries.InvalidLink",
@@ -644,12 +670,13 @@ public sealed class DecideFilmMatchHandler(
                     }
 
                     var reference = await source.GetFilmAsync(id.Value, cancellationToken).ConfigureAwait(false);
-                    film.Confirm(id.Value, reference.Title, clock.UtcNow);
-                    film.ApplyDetails(reference, clock.UtcNow);
+                    film.Confirm(service, id.Value, reference.Title, clock.UtcNow);
+                    film.ApplyDetails(service, reference, clock.UtcNow);
                     if (reference.CollectionId is { } collectionId &&
-                        !(await collections.GetAllAsync(cancellationToken).ConfigureAwait(false)).Any(c => c.ExternalId == collectionId))
+                        !(await collections.GetAllAsync(cancellationToken).ConfigureAwait(false))
+                            .Any(c => c.Service == service && c.ExternalId == collectionId.ToString(System.Globalization.CultureInfo.InvariantCulture)))
                     {
-                        collections.Add(FilmCollection.Read(await source.GetCollectionAsync(collectionId, cancellationToken).ConfigureAwait(false), clock.UtcNow));
+                        collections.Add(FilmCollection.Read(service, await source.GetCollectionAsync(collectionId, cancellationToken).ConfigureAwait(false), clock.UtcNow));
                     }
                 }
                 catch (MetadataSourceException ex)
@@ -661,17 +688,19 @@ public sealed class DecideFilmMatchHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        logger.LogInformation("User decision for the film {Film} ({Year}): {Choice} → {State} {Title}, series {Series}",
-            film.Title, film.Year, command.Choice, film.MatchState, film.ExternalTitle, film.CollectionName ?? "-");
+        var decided = film.LinkAt(service);
+        logger.LogInformation("User decision for the film {Film} ({Year}) at {Service}: {Choice} → {State} {Title}, series {Series}",
+            film.Title, film.Year, service, command.Choice, decided?.State, decided?.Name, decided?.SeriesName ?? "-");
         return Result.Success();
     }
 }
 
 /// <summary>The user ignores a series or one film of it, or shows it again.</summary>
-/// <param name="CollectionId">TMDB collection id.</param>
+/// <param name="Service">The series' service.</param>
+/// <param name="CollectionId">The series' id at its service.</param>
 /// <param name="Ignore">Ignore or show again.</param>
-/// <param name="PartId">One film of the series (TMDB id), or <see langword="null"/> for the whole series.</param>
-public sealed record SetFilmSeriesIgnoreCommand(int CollectionId, bool Ignore, int? PartId = null);
+/// <param name="PartId">One film of the series (its id at the service), or <see langword="null"/> for the whole series.</param>
+public sealed record SetFilmSeriesIgnoreCommand(ServiceId Service, string CollectionId, bool Ignore, string? PartId = null);
 
 /// <summary>Stores the user's ignore of a series or a film of it (logged).</summary>
 /// <param name="collections">Film series.</param>
@@ -686,7 +715,8 @@ public sealed class SetFilmSeriesIgnoreHandler(IFilmCollectionRepository collect
     public async Task<Result> HandleAsync(SetFilmSeriesIgnoreCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var collection = (await collections.GetAllAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(c => c.ExternalId == command.CollectionId);
+        var collection = (await collections.GetAllAsync(cancellationToken).ConfigureAwait(false))
+            .FirstOrDefault(c => c.Service == command.Service && c.ExternalId == command.CollectionId);
         if (collection is null)
         {
             return Result.Failure(new Error("FilmSeries.UnknownSeries", "The series is not known — run Check films first."));
@@ -703,7 +733,7 @@ public sealed class SetFilmSeriesIgnoreHandler(IFilmCollectionRepository collect
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         logger.LogInformation("User {Action} {What} of the series {Series}", command.Ignore ? "ignores" : "shows again",
-            command.PartId is { } id ? $"the film {collection.Parts.FirstOrDefault(p => p.ExternalId == id)?.Title ?? id.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : "all films",
+            command.PartId is { } id ? $"the film {collection.Parts.FirstOrDefault(p => p.Id == id)?.Title ?? id}" : "all films",
             collection.Name);
         return Result.Success();
     }
@@ -732,13 +762,13 @@ public sealed class ExportFilmSeriesCsvHandler(GetFilmSeriesHandler overview, IE
         var rows = 0;
         using (var csv = folder.CreateText(FileName, byteOrderMark: true))
         {
-            await csv.WriteLineAsync(Csv.Line(format, "series", "series_ignored", "film", "release_date", "state", "libraries", "tmdb_id")).ConfigureAwait(false);
+            await csv.WriteLineAsync(Csv.Line(format, "series", "series_ignored", "film", "release_date", "state", "libraries", "service", "service_id")).ConfigureAwait(false);
             foreach (var line in view.Series)
             {
                 foreach (var part in line.Parts)
                 {
                     await csv.WriteLineAsync(Csv.Line(format, line.Name, line.IsIgnored, part.Part.Title, part.Part.ReleaseDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
-                        part.State, string.Join(" | ", part.Libraries), part.Part.ExternalId)).ConfigureAwait(false);
+                        part.State, string.Join(" | ", part.Libraries), line.Service, part.Part.Id)).ConfigureAwait(false);
                     rows++;
                 }
             }

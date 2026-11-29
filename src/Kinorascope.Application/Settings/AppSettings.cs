@@ -33,6 +33,12 @@ public sealed class AppSettings
     /// <summary>Gets or sets the online reference data settings (series completeness).</summary>
     public MetadataSettings Metadata { get; set; } = new();
 
+    /// <summary>Gets or sets the online services turned off and their order per capability.</summary>
+    public ServicesSettings Services { get; set; } = new();
+
+    /// <summary>Gets or sets the Anthropic API — the user's own key and its spending limits.</summary>
+    public AnthropicApiSettings AnthropicApi { get; set; } = new();
+
     /// <summary>Gets or sets the re-encoding settings.</summary>
     public EncodeSettings Encode { get; set; } = new();
 
@@ -306,6 +312,48 @@ public enum CandidateSort
 
     /// <summary>Year.</summary>
     Year = 3,
+}
+
+/// <summary>
+/// The online services as plug-ins: the services the user turned off (every built-in service is on otherwise — Plex has its own
+/// switch, <see cref="MetadataSettings.UsePlexIds"/>) and, per capability, the order in which the services answer.
+/// </summary>
+public sealed class ServicesSettings
+{
+    /// <summary>Gets or sets the ids of the services turned off (<c>tmdb</c>, <c>tvmaze</c> …).</summary>
+    public List<string> Off { get; set; } = [];
+
+    /// <summary>Gets or sets the order of the services per capability (the capability's name → service ids); a service not listed follows
+    /// in the default order.</summary>
+    public Dictionary<string, List<string>> Order { get; set; } = [];
+}
+
+/// <summary>
+/// Claude through the user's own Anthropic API key: the key and the spending limits per local day and month, in dollars or
+/// tokens — never crossed (<c>ApiSpendingPolicy</c>). The models are the ones of Settings → Claude (the families <c>sonnet</c> / <c>opus</c> /
+/// <c>haiku</c>), the consent the same as Claude Code's.
+/// </summary>
+public sealed class AnthropicApiSettings
+{
+    /// <summary>
+    /// Gets or sets the API key, encrypted for the current Windows user (DPAPI, base64). Never stored or logged in plain text.
+    /// </summary>
+    public string? KeyProtected { get; set; }
+
+    /// <summary>Gets or sets what the limits count.</summary>
+    public Usage.SpendingUnit Unit { get; set; } = Usage.SpendingUnit.Dollars;
+
+    /// <summary>Gets or sets the most the API may cost in one local day (USD).</summary>
+    public double DailyLimitUsd { get; set; } = 5;
+
+    /// <summary>Gets or sets the most the API may cost in one local month (USD).</summary>
+    public double MonthlyLimitUsd { get; set; } = 20;
+
+    /// <summary>Gets or sets the most tokens the API may use in one local day.</summary>
+    public long DailyLimitTokens { get; set; } = 2_500_000;
+
+    /// <summary>Gets or sets the most tokens the API may use in one local month.</summary>
+    public long MonthlyLimitTokens { get; set; } = 10_000_000;
 }
 
 /// <summary>Online reference data (TMDB) for series completeness.</summary>

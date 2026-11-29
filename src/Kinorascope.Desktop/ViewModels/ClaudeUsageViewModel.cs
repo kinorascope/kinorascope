@@ -66,6 +66,10 @@ public sealed partial class ClaudeUsageViewModel : PageViewModel
     [ObservableProperty]
     public partial string CapacityText { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets what the Anthropic API used today and this month against its limits.</summary>
+    [ObservableProperty]
+    public partial string ApiSpendingText { get; set; } = string.Empty;
+
     /// <inheritdoc />
     public override Task ActivateAsync() => RefreshAsync();
 
@@ -78,6 +82,8 @@ public sealed partial class ClaudeUsageViewModel : PageViewModel
             var culture = CultureInfo.CurrentCulture;
             var statistics = await _runner.RunAsync<GetUsageStatisticsHandler, UsageStatistics>(h => h.HandleAsync(CancellationToken.None)).ConfigureAwait(true);
             var status = await _runner.RunAsync<GetQuotaStatusHandler, QuotaStatus>(h => h.HandleAsync(CancellationToken.None)).ConfigureAwait(true);
+            var spending = await _runner.RunAsync<GetApiSpendingHandler, ApiSpendingStatus>(h => h.HandleAsync(CancellationToken.None)).ConfigureAwait(true);
+            ApiSpendingText = SettingsViewModel.DescribeSpending(spending);
 
             LastCallText = statistics.LastCall is { } last
                 ? string.Format(culture, Strings.Usage_LastCallLine, last.StartedAtUtc.ToLocalTime().ToString("g", culture), last.Purpose, last.Model,
@@ -120,7 +126,7 @@ public sealed partial class ClaudeUsageViewModel : PageViewModel
     [RelayCommand]
     private async Task RefreshQuotaAsync()
     {
-        if (!_ai.IsAvailable)
+        if (!_ai.HasPlanLimits)
         {
             return;
         }

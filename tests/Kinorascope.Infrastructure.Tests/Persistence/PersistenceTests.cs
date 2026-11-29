@@ -410,6 +410,33 @@ public sealed class PersistenceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Usage_records_keep_their_provider_and_the_api_totals_sum_only_its_calls_since_the_time()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var api = AiUsageRecord.Create(Now, AiCallPurpose.Assessment, "claude-sonnet-5-5", "v1", null, new TokenUsage(1500, 700, 0, 250, 0), 1_000_000, 0.0056,
+            900, 1, true, null, null, null, null, ServiceId.AnthropicApi);
+        var earlier = AiUsageRecord.Create(Now.AddDays(-2), AiCallPurpose.Assessment, "claude-sonnet-5-5", "v1", null, new TokenUsage(1000, 0, 0, 100, 0), 1_000_000,
+            0.0030, 900, 1, true, null, null, null, null, ServiceId.AnthropicApi);
+        var claudeCode = AiUsageRecord.Create(Now, AiCallPurpose.Assessment, "claude-sonnet-5-5", "v1", null, new TokenUsage(2, 2000, 2851, 257, 0), null, 0.0145,
+            900, 1, true, null, null, null);
+
+        await using (var db = CreateContext())
+        {
+            db.AiUsageRecords.AddRange(api, earlier, claudeCode);
+            await db.SaveChangesAsync(ct);
+        }
+
+        await using (var db = CreateContext())
+        {
+            var totals = await new UsageRepository(db).GetTotalsAsync(ServiceId.AnthropicApi, Now.AddHours(-1), ct);
+            totals.Calls.ShouldBe(1, "the earlier call and Claude Code's are not the API's of this period");
+            totals.CostUsd.ShouldBe(0.0056, 1e-12);
+            totals.Tokens.ShouldBe(1500 + 700 + 250);
+            (await db.AiUsageRecords.SingleAsync(r => r.Id == claudeCode.Id, ct)).Provider.ShouldBe(ServiceId.ClaudeCode, "a call without a provider is Claude Code's");
+        }
+    }
+
+    [Fact]
     public async Task Jobs_round_trip_with_stage_progress_and_the_read_model_counts_entries_in_sql()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -762,16 +789,16 @@ public sealed class PersistenceTests : IAsyncLifetime
                 (ShowMatchState.Matched, 7703, 7790, "Brassfield Collection", Now));
             var unsure = films.Single(f => f.Title == "The Tollgate");
             unsure.MatchState.ShouldBe(ShowMatchState.NeedsConfirmation);
-            unsure.Candidates.Select(c => c.ExternalId).ShouldBe([158411, 158412]);
-            (matched.MatchSource, unsure.MatchSource).ShouldBe((FilmMatchSource.Search, FilmMatchSource.Search));
-            (films.Single(f => f.Title == "Hollowmere").MatchSource, films.Single(f => f.Title == "Hollowmere").MediaServerId).ShouldBe((FilmMatchSource.MediaServer, "tmdb:22917"));
+            unsure.Candidates.Select(c => c.Id).ShouldBe(["158411", "158412"]);
+            (matched.MatchSource, unsure.MatchSource).ShouldBe((LinkSource.Search, LinkSource.Search));
+            (films.Single(f => f.Title == "Hollowmere").MatchSource, films.Single(f => f.Title == "Hollowmere").MediaServerId).ShouldBe((LinkSource.MediaServer, "tmdb:22917"));
             var rejected = films.Single(f => f.Title == "Quarrytown");
-            (rejected.MatchState, rejected.MatchSource, rejected.IsOwnerDecision).ShouldBe((ShowMatchState.NeedsConfirmation, FilmMatchSource.Owner, true));
+            (rejected.MatchState, rejected.MatchSource, rejected.IsOwnerDecision).ShouldBe((ShowMatchState.NeedsConfirmation, LinkSource.Owner, true));
 
             var stored = (await new FilmCollectionRepository(db).GetAllAsync(ct)).ShouldHaveSingleItem();
             stored.Parts.Select(p => p.Title).ShouldBe(["Brassfield", "Brassfield 2", "Brassfield 6"]);
             stored.Parts[2].ReleaseDate.ShouldBeNull();
-            stored.IgnoredParts.ShouldBe([7706]);
+            stored.IgnoredParts.ShouldBe(["7706"]);
         }
     }
 

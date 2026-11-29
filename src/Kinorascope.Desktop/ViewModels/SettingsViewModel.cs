@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Application.Collection;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Reports;
 using Kinorascope.Application.Settings;
 using Kinorascope.Application.Transcoding;
@@ -69,6 +70,8 @@ public sealed partial class SettingsViewModel : PageViewModel
     /// <param name="theme">The theme (changes at once).</param>
     /// <param name="logger">Logger.</param>
     /// <param name="bitrateRemoval">The confirmed removal of outdated bitrate graphs.</param>
+    /// <param name="edition">The edition: settings of services it did not build in are hidden.</param>
+    /// <param name="registry">The online services: their switches, order and what works.</param>
     public SettingsViewModel(
         ISettingsStore store,
         IDataFolder dataFolder,
@@ -85,8 +88,14 @@ public sealed partial class SettingsViewModel : PageViewModel
         DataChangeHub changes,
         ThemeService theme,
         ILogger<SettingsViewModel> logger,
-        BitrateRemoval bitrateRemoval)
+        BitrateRemoval bitrateRemoval,
+        EditionInfo edition,
+        OnlineServiceRegistry registry)
     {
+        ArgumentNullException.ThrowIfNull(edition);
+        ShowsClaudeSettings = edition.Offers(AppFeature.AiVerdicts);
+        ShowsTmdbSettings = edition.Has(ServiceId.Tmdb);
+        ShowsClaudeCodeSettings = edition.Has(ServiceId.ClaudeCode);
         _bitrateRemoval = bitrateRemoval;
         _changes = changes;
         _theme = theme;
@@ -116,7 +125,15 @@ public sealed partial class SettingsViewModel : PageViewModel
         Settings = Clone(store.Current);
         DataFolder = dataFolder.Root;
         UpdateTmdbKeyStatus();
+        ResetApi();
+        InitializeServices(registry);
     }
+
+    /// <summary>Gets a value indicating whether the edition can judge pictures with an AI (the Claude &amp; quota tab).</summary>
+    public bool ShowsClaudeSettings { get; }
+
+    /// <summary>Gets a value indicating whether TMDB is built in (its key, language and notice on the Online services tab).</summary>
+    public bool ShowsTmdbSettings { get; }
 
     /// <summary>Gets the theme choices.</summary>
     public IReadOnlyList<ThemeChoice> Themes { get; } = Enum.GetValues<ThemeChoice>();
@@ -211,6 +228,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         await RefreshStorageAsync().ConfigureAwait(true);
         await RefreshToolsAsync().ConfigureAwait(true);
         await RefreshTuningAsync().ConfigureAwait(true);
+        await RefreshApiSpendingAsync().ConfigureAwait(true);
     }
 
     [RelayCommand]
@@ -222,6 +240,8 @@ public sealed partial class SettingsViewModel : PageViewModel
         IsTmdbKeyShown = false;
         TmdbTestText = string.Empty;
         UpdateTmdbKeyStatus();
+        ResetApi();
+        FillServices();
         DetectTools();
     }
 
@@ -306,6 +326,7 @@ public sealed partial class SettingsViewModel : PageViewModel
                 IsTmdbKeyShown = false;
             }
 
+            TakeTypedApiKey();
             Settings.General.Theme = _store.Current.General.Theme;
 
             // The consent is stored at once by its own buttons and the question; the edited copy may be older.
@@ -313,14 +334,20 @@ public sealed partial class SettingsViewModel : PageViewModel
             Settings.Claude.FramesConsentDeclined = _store.Current.Claude.FramesConsentDeclined;
             JsonSettingsStore.Validate(Settings);
             var cliPathChanged = !string.Equals(_store.Current.Claude.CliPathOverride ?? string.Empty, Settings.Claude.CliPathOverride ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+            var aiSwitched = _registry is { } registry &&
+                             (registry.State(AppFeature.AiVerdicts, _store.Current) != registry.State(AppFeature.AiVerdicts, Settings) ||
+                              registry.IsOn(ServiceId.AnthropicApi, _store.Current) != registry.IsOn(ServiceId.AnthropicApi, Settings) ||
+                              registry.IsOn(ServiceId.ClaudeCode, _store.Current) != registry.IsOn(ServiceId.ClaudeCode, Settings));
+            var apiKeyChanged = _store.Current.AnthropicApi.KeyProtected != Settings.AnthropicApi.KeyProtected;
             var previous = _store.Current.Scoring;
             var scoringChanged = !previous.TierBoundsTenths.SequenceEqual(Settings.Scoring.TierBoundsTenths) ||
                                  Math.Abs(previous.CamConfidenceThreshold - Settings.Scoring.CamConfidenceThreshold) > 1e-9;
             await _store.SaveAsync(Clone(Settings)).ConfigureAwait(true);
             UpdateTmdbKeyStatus();
+            UpdateApiKeyStatus();
             LoggingSetup.ChangeMinimumLevel(Settings.General.LogLevel);
             DetectTools();
-            if (cliPathChanged)
+            if (cliPathChanged || aiSwitched || apiKeyChanged)
             {
                 _ = _ai.CheckAgainAsync();
             }

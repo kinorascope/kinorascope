@@ -1,11 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Kinorascope.Application.Analysis;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Usage;
 using Kinorascope.Infrastructure.ClaudeCli.Assessment;
 using Kinorascope.Infrastructure.ClaudeCli.Discovery;
 using Kinorascope.Infrastructure.ClaudeCli.Execution;
 using Kinorascope.Infrastructure.ClaudeCli.Usage;
+using Kinorascope.Domain.Common;
 
 namespace Kinorascope.Infrastructure.ClaudeCli;
 
@@ -13,8 +15,8 @@ namespace Kinorascope.Infrastructure.ClaudeCli;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Adds the CLI implementations of <see cref="IVisionQualityAssessor"/>, <see cref="IAiQuotaProbe"/> and
-    /// <see cref="IAiProviderHealthCheck"/>; they replace the <c>UnavailableAiProvider</c> placeholders.
+    /// Adds the CLI's <see cref="IVisionQualityAssessor"/> beside the other providers' and its <see cref="IAiQuotaProbe"/> and
+    /// <see cref="IAiProviderHealthCheck"/> (they replace the <c>UnavailableAiProvider</c> placeholders).
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The same collection.</returns>
@@ -22,9 +24,10 @@ public static class DependencyInjection
     {
         services.AddSingleton<ClaudeExecutableLocator>();
         services.AddSingleton<ClaudeCliRunner>();
-        services.Replace(ServiceDescriptor.Singleton<IVisionQualityAssessor, ClaudeCliVisionAssessor>());
+        services.AddSingleton<IVisionQualityAssessor, ClaudeCliVisionAssessor>();
         services.Replace(ServiceDescriptor.Singleton<IAiQuotaProbe, ClaudeCliQuotaProbe>());
         services.Replace(ServiceDescriptor.Singleton<IAiProviderHealthCheck, ClaudeCliHealthCheck>());
+        services.AddSingleton(KnownServices.ClaudeCode);
         return services;
     }
 }

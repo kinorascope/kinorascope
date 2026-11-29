@@ -9,9 +9,10 @@ getting the helper tools it needs, adding a library, connecting the optional ser
 - **FFmpeg and FFprobe** — free tools that Kinorascope uses to read your video files. You can download them from inside the app
   (see [Get FFmpeg and FFprobe](#get-ffmpeg-and-ffprobe) below).
 - **MKVToolNix** — only if you want to re-encode films. It can be downloaded from inside the app too.
-- Optional: your own **Claude Code** installation (for the AI verdict on frames), your own **TMDB API key** (for missing episodes and
-  film series) and **Plex Media Server** (to match film series more reliably — off until you turn it on). Kinorascope works without all
-  three.
+- Optional: for the AI verdict on frames, your own **Anthropic API key** (charged to your API account, never above the limits you
+  set) or, in the Full edition, your own **Claude Code** installation with your Claude plan's usage limits; **Plex Media Server** (so
+  the Health page can check the running times of films — off until you turn it on); in the Full edition, your own **TMDB API key**
+  (missing episodes and film series). Kinorascope works without all of them.
 
 ## Install Kinorascope
 
@@ -103,9 +104,16 @@ you can analyse them. Everything about libraries — scanning, *Sync libraries*,
 
 Kinorascope rates every title by its own measurements. If you want a second, visual judgement, it can ask **Claude** to look at a
 few frames of each title and say what kind of copy it is (recorded off a cinema screen, a TV recording, a Blu-ray …) and what defects it
-sees. This uses your own Claude Code installation and your Claude plan's usage limits.
+sees. There are two ways to Claude: **your own Anthropic API key** (both editions — Anthropic charges your API account per
+call, roughly a cent for an SD film and two for an HD one — an estimate, the real cost varies — and never above the limits you
+set), or, in the Full edition, **your own Claude Code installation** with your Claude plan's usage limits. With both, the API
+answers first unless you move Claude Code up in [Settings → Online services](settings.md#online-services).
 
-**Setting it up:**
+**Setting it up with an API key:** create a key in the Anthropic Console (*API keys*), paste it into **Settings → Claude & quota → API
+key**, click **Test key** (it costs nothing), set the daily and monthly limits and click **Save**. Kinorascope then asks **Send frames to
+Claude?** as below.
+
+**Setting it up with Claude Code (the Full edition):**
 
 1. Install Claude Code on this PC — either the Claude Code command-line tool or the Claude Code extension for VS Code.
 2. Sign in to Claude Code with your Claude account — for example open a terminal, run `claude` and follow its sign-in.
@@ -114,7 +122,7 @@ sees. This uses your own Claude Code installation and your Claude plan's usage l
    unless you turn it off, its title and year), that it goes to Anthropic and that it uses your plan's usage limits. Click
    **Turn on Claude**. Nothing is sent to Claude before you agree.
 
-<!-- screenshot: getting-started-claude-consent.png | The question "Send frames to Claude?" with the buttons Turn on Claude and Not now -->
+<!-- screenshot: getting-started-claude-consent.png | The question Send frames to Claude? in the Store edition: what Kinorascope sends through your own Anthropic API key (up to five still frames of the film, its technical facts, its title and year unless you turn that off), that every assessment is charged to your Anthropic API account, never above the limits you set, and the buttons Turn on Claude and Not now -->
 
 **Not now** keeps Claude off, and Kinorascope does not ask again by itself; **Settings → Claude & quota → Turn on Claude…** asks
 at any time, and **Turn off Claude** stops it again. Signing out of Claude Code turns Claude off too: after the next sign-in Kinorascope
@@ -133,30 +141,37 @@ The check runs again when you click **Check again** and after you change the pat
 [Settings → Claude & quota](settings.md#claude--quota) shows the result, for example *Connected — Claude Code …, signed in (…)*, or
 what is missing: Claude Code was not found, it is installed but not signed in, or it is signed in but you have not turned Claude on.
 
-**When Claude is not connected or not turned on**, Kinorascope hides its Claude parts — the **Claude usage** page, the usage widget in the rail and the
-quota card on the dashboard — and greys out actions such as **Assess with Claude**. Everything else works: titles are scored from the
-technical analysis. See [Claude usage](claude-usage.md) for how much of your plan the AI assessment uses and how Kinorascope pauses
-before your limits run out.
+**When Claude is not connected or not turned on**, Kinorascope hides the **Claude usage** page and greys out actions such as
+**Assess with Claude**. The usage widget in the rail and the quota card on the dashboard appear only with Claude Code, never with an
+API key alone. Everything else works: titles are scored from the technical analysis. See [Claude usage](claude-usage.md) for what the
+AI assessment uses and how Kinorascope stays within your limits.
 
-## Optional: TMDB and Plex
+## Optional: TVmaze, Wikidata, TMDB and Plex
 
-- **TMDB** — the [Completeness](completeness.md) page (missing episodes) and the [Film series](film-series.md) page (missing parts of
-  a film series) compare your libraries with TMDB, an online film and TV database. They need your own API key: create one on
-  themoviedb.org under **Settings → API**, then paste the key (or the API Read Access Token) into **Settings → Online data →
+Which feature uses which service, and how to turn each on or off, is on the [Online services](online-services.md) page.
+
+- **TVmaze** — the [Completeness](completeness.md) page (missing episodes) and the length of episodes on [Health](health.md) compare
+  your series with TVmaze. It needs no account or key and is on from the start; only show titles, years and ids are sent.
+- **Wikidata** — the length of films on [Health](health.md) comes from Wikidata, found by the films' ids from Plex (below). No account or
+  key; only the ids are sent.
+- **TMDB** (the Full edition) — the [Completeness](completeness.md) page and the [Film series](film-series.md) page (missing parts of
+  a film series) can compare your libraries with TMDB, an online film and TV database. It needs your own API key: create one on
+  themoviedb.org under **Settings → API**, then paste the key (or the API Read Access Token) into **Settings → Online services →
   TMDB API key**, click **Test** and then **Save**. The key is stored encrypted for your Windows user, and only show and film titles,
   years and ids are sent to TMDB.
 - **Plex** — if you use Plex Media Server on this PC, Kinorascope can read from Plex's library database which film each of your files
-  is, so the film series check needs fewer searches. It is off until you turn on **Use the TMDB ids of my Plex Media Server for the
-  film series** in **Settings → Online data**. The database is found automatically (or you enter its path) and is only read, never
-  changed. Reading it directly is not supported by Plex, so a Plex update can stop it from working; the film series check then searches
-  TMDB as without Plex.
+  is, so the running times of films on [Health](health.md) can be found by their ids (through Wikidata) and, in the Full edition, the
+  film series check needs fewer TMDB searches. It is off until you turn on **Use the film ids of my Plex Media Server** in
+  **Settings → Online services**. The database is found automatically (or you enter its path) and is only read, never changed. Reading
+  it directly is not supported by Plex, so a Plex update can stop it from working; the length check of films then finds nothing (in the
+  Full edition it and the film series check search TMDB as without Plex).
 
-The key and the Plex option are described in [Settings → Online data](settings.md#online-data), the Claude options in
+The key and the Plex option are described in [Settings → Online services](settings.md#online-services), the Claude options in
 [Settings → Claude & quota](settings.md#claude--quota).
 
 ## A tour of the window
 
-<!-- screenshot: getting-started-window.png | The main window: the navigation rail on the left with every page, Settings and About, the theme button and the Claude subscription box at its foot, and the Dashboard on the right -->
+<!-- screenshot: getting-started-window.png | The main window in the Store edition: the navigation rail on the left with every page, Settings, About and the theme button at its foot, and the Dashboard on the right (the Full edition adds Film series to the rail and, with Claude Code, the Claude subscription box) -->
 
 ### The navigation rail
 
@@ -169,13 +184,13 @@ The rail on the left opens the pages:
 | [Review](review.md) | Go through the suspect copies with large frames and record your decision with one key. |
 | [Analysis](analysis.md) | Unattended analysis jobs that run in the background, pause and continue. |
 | [Libraries](libraries.md) | Add and scan libraries, **Sync libraries**, settings per library, storage over time. |
-| [Completeness](completeness.md) | Which seasons and episodes of your series are missing (TMDB). |
+| [Completeness](completeness.md) | Which seasons and episodes of your series are missing (TVmaze; in the Full edition also TMDB). |
 | [Duplicates](duplicates.md) | Films and episodes you have more than once, and which copy is worth keeping. |
-| [Film series](film-series.md) | Which films of a film series you do not have (TMDB). |
+| [Film series](film-series.md) | Which films of a film series you do not have (TMDB — the Full edition only). |
 | [Health](health.md) | Unfinished downloads, cut-off files, missing indexes, damaged pictures and silent sound. |
 | [Bitrate](bitrate.md) | The bitrate and the loudness of a film or an episode from the first to the last frame. |
 | [Encode](encode.md) | Re-encode films to H.265 or AV1 into your encode folder. |
-| [Claude usage](claude-usage.md) | How much of your Claude plan the AI assessment uses — shown only while Claude is connected. |
+| [Claude usage](claude-usage.md) | What the AI assessment uses — your API key's spending against its limits or, in the Full edition, your Claude plan's usage limits; shown only while Claude is connected. |
 | [Settings](settings.md) | Every option, the helper tools and the storage of the data folder (at the foot of the rail). |
 | [About](about.md) | The version, the data folder, what the app does and the notices (at the foot of the rail). |
 
@@ -190,17 +205,18 @@ switches to: **Dark theme** (with a moon) or **Light theme** (with a sun). In **
 
 ### The Claude usage widget
 
-While Claude is connected, the foot of the rail shows a small box **Claude subscription** with two bars:
+In the Full edition, while Claude Code is connected and turned on, the foot of the rail shows a small box **Claude subscription**
+with two bars (with an API key alone there is no box — the [Claude usage](claude-usage.md) page shows what the key used):
 
 - **5h** — how much of the current five-hour window of your Claude plan is used, and when it resets;
 - **Week** — the same for the weekly window.
 
 A bar turns from green to amber and red as the use approaches the limit Kinorascope keeps to (set in
 [Settings → Claude & quota](settings.md#claude--quota)).
-When Kinorascope pauses its AI work to stay below that limit, the box says **AI paused until** and the time. Before the first Claude
+When Kinorascope pauses its AI work to stay below that limit, the box says *AI paused until …* with the time. Before the first Claude
 call it shows *Quota unknown — no Claude call yet*. Hover over the box for the details. See [Usage limits](glossary.md#usage-limits).
 
-<!-- screenshot: getting-started-usage-widget.png | The foot of the navigation rail: the theme button, named after the theme it switches to, and the Claude subscription box with the 5h bar at 0 % and the Week bar at 34 % with its reset time -->
+<!-- screenshot: getting-started-usage-widget.png | The foot of the navigation rail in the Full edition with Claude Code: the theme button, named after the theme it switches to, and the Claude subscription box with the 5h bar at 0 % and the Week bar at 34 % with its reset time -->
 
 ### Toasts
 
@@ -211,8 +227,9 @@ information. They disappear by themselves after a few seconds (error messages st
 
 Kinorascope has an icon in the Windows notification area (the tray). Rest the pointer on it to see a panel of what is running now —
 an encode, *Analyse & suggest*, an analysis job, a library sync, a check, a download … with the film, the progress and the time left —
-or *Nothing is running.* The Claude usage appears only while Claude is being asked. Click the icon, or right-click it and choose
-**Open Kinorascope**, to show the window. **Exit (stops a running job; it resumes at the next start)** ends the app.
+or *Nothing is running.* The usage of your Claude plan (Claude Code, the Full edition) appears only while Claude is being
+asked. Click the icon, or right-click it and choose **Open Kinorascope**, to show the window. **Exit (stops a running job; it
+resumes at the next start)** ends the app.
 
 **Closing the window.** With **Keep running in the notification area when the window is closed** turned on in
 [Settings → General](settings.md#general) (the default), closing the window only hides it: an analysis job, an encode or *Analyse &

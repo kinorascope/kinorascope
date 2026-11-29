@@ -2,7 +2,7 @@
 
 The **Settings** page holds every option of Kinorascope, the helper tools and the storage of the data folder. The settings are
 stored in `settings.json` in your [data folder](glossary.md#data-folder). The page has eight tabs: **General**, **Media tools**,
-**Encode**, **Capture**, **Claude & quota**, **Online data**, **Scoring** and **Storage**.
+**Encode**, **Capture**, **Claude & quota**, **Online services**, **Scoring** and **Storage**.
 
 <!-- screenshot: settings-general.png | The General tab: the data folder with Change…, Log level Info with Open log folder, the switch to keep running in the notification area, the Theme choice, and Cancel and Save at the bottom -->
 
@@ -27,8 +27,9 @@ cleans up storage.
 | **Keep running in the notification area when the window is closed** | On by default. Closing the window then only hides it; a long analysis job goes on in the background. The tray icon's menu brings the window back (**Open Kinorascope**) or quits (**Exit (stops a running job; it resumes at the next start)**). |
 | **Theme** | **Light**, **Dark** or **Follow Windows** (changes with Windows' app mode in *Settings → Personalisation → Colours*). It changes at once. The button at the foot of the navigation bar switches between light and dark with one click. |
 
-While Kinorascope runs in the notification area, the tray icon's tooltip shows what is running: an encode, an analysis job,
-*Analyse & suggest*, and the Claude usage.
+While Kinorascope runs in the notification area, pointing at the tray icon opens a small panel with what is running: an encode,
+*Analyse & suggest*, an analysis job, a bitrate measurement, or a sync, scan, check or download started on a page — and, in the Full
+edition while Claude is being asked, the usage of your Claude plan.
 
 ## Media tools
 
@@ -106,7 +107,7 @@ film is described in [Encode settings](encode-settings.md) and the search for th
 |---|---|
 | **Encode folder** | Where encoded and remuxed files go (**Browse…** picks it). It must be outside your libraries; you replace an original yourself. |
 | **Output name and folder** | Each encode is named after its source plus its encoder — `Example Film (2020) [x265].mkv`, `[AV1]` for AV1, `[HEVC]` for Quick Sync — either *in a folder named like the film's folder* or *directly in the encode folder*. |
-| **Sound and languages of new films** | How a newly added film's sound is handled (**Keep every track as it is** or **Convert lossless, DTS and large tracks**) and the audio and subtitle languages left out (language codes separated by commas, for example `ger, fre`). A film's own tracks and languages are ticked in its editor. |
+| **Sound and languages of new films** | How a newly added film's sound is handled (**Keep every track as it is** or **Convert lossless, DTS and large tracks**) and the audio and subtitle languages left out (**Audio languages left out**, **Subtitle languages left out**: language codes separated by commas, for example `ger, fre`). **Default audio languages** and **Default subtitle languages** choose the track a player starts with: the first language in the list that has a kept track (empty = as the file marks it). **No subtitles shown by default** makes the player start with subtitles off. A film's own tracks and languages are ticked in its editor. |
 | **Defaults for new films** | Three choices for a newly added film: the goal (**Best quality**, **Balanced (recommended)**, **Smaller file**), the codec for converted sound (AC-3, E-AC-3, Opus or AAC, with the bitrates for surround and stereo), and what happens to HDR10+ and Dolby Vision (**Keep HDR10+ / Dolby Vision** or **Fall back to HDR10**). |
 | **Time budget (× film length)** | Guidance for the automatic speed: the slowest [preset](glossary.md#preset) that keeps a film within this many times its length (2 = a two-hour film in at most four hours). |
 | **Required saving (%)** | *Analyse & suggest* never suggests a bigger file: the encode must be at least this much smaller than the original (20 % by default). When the quality target is out of reach, it suggests the best quality that still fits, marked as below the target. |
@@ -150,17 +151,18 @@ How Kinorascope picks and prepares the frames it measures and, with Claude, show
 
 ## Claude & quota
 
-Claude is **optional**: it needs your own Claude Code command-line tool, installed and signed in by you, your agreement to send
-frames to Claude, and uses your Claude plan's usage limits. Without it Kinorascope catalogues, scores (from its own technical
-analysis), checks and re-encodes as usual — only the AI verdict on the frames needs it. See [Claude usage](claude-usage.md).
+Claude is **optional**: it needs your own Anthropic API key (or, in the Full edition, your own Claude Code installation, signed
+in, with your Claude plan's usage limits) and your agreement to send frames to Claude. Without it Kinorascope catalogues, scores
+(from its own technical analysis), checks and re-encodes as usual — only the AI verdict on the frames needs it. See
+[Claude usage](claude-usage.md).
 
-**Claude CLI and models**
+**Claude and its models** — the rows marked *(Full edition)* are about Claude Code and are shown only in the Full edition.
 
 | Option | What it does |
 |---|---|
-| **Status** | Whether Claude is connected, for example *Connected — Claude Code …, signed in (…)*, or why not (not found, not signed in, not turned on). **Check again** checks it after you installed or signed in. |
-| **Sending frames to Claude** | *On — you agreed on …* or *Off — nothing is sent to Claude.* **Turn on Claude…** shows the question with everything that is sent; **Turn off Claude** stops every call to Claude (verdicts already stored stay). Takes effect at once, without **Save**. Signing out of Claude Code turns it off too, and the next sign-in asks again. |
-| **claude.exe path** | Leave empty to find Claude Code automatically; type a path to use a particular copy. |
+| **Status** *(Full edition)* | Whether Claude Code is connected, for example *Connected — Claude Code …, signed in (…)*, or why not (not found, not signed in, not turned on). **Check again** checks it after you installed or signed in. |
+| **Sending frames to Claude** | *On — you agreed on …* or *Off — nothing is sent to Claude.* **Turn on Claude…** shows the question with everything that is sent; **Turn off Claude** asks first (*Turn off Claude?*), then stops every call to Claude (verdicts already stored stay). Takes effect at once, without **Save**. In the Full edition, signing out of Claude Code turns it off too, and the next sign-in asks again. |
+| **claude.exe path** *(Full edition)* | Leave empty to find Claude Code automatically; type a path to use a particular copy. |
 | **Default model** | The model that judges the frames (*sonnet* by default). |
 | **Precise / second-opinion model** | The model asked for a second look (*opus* by default). With precise mode — an option of an [analysis job](analysis.md) — it re-checks every screen-recording verdict and every verdict less sure than the threshold below. |
 | **Effort** | How much effort the model spends (*low*, *medium*, *high*; *low* by default). |
@@ -168,30 +170,52 @@ analysis), checks and re-encodes as usual — only the AI verdict on the frames 
 | **Timeout per call (s)** | How long one call may take (180 by default). |
 | **Send title and year with the frames** | Whether the title and year go to Claude together with the frames (on by default). |
 | **Precise mode: re-check below confidence** | In precise mode, a verdict less sure than this (0.45 by default) gets the second opinion. |
-| **Image transport** | How the frames are handed to Claude Code: **In the message (default)** or **As files Claude Code reads**. Leave the default unless asked otherwise. |
-| **Check Claude CLI** | Runs a short self-test and shows *Available*, the *Path* where Claude Code was found, its *Version*, whether it is *Signed in* and the *Self-test* result. |
+| **Image transport** *(Full edition)* | How the frames are handed to Claude Code: **In the message (default)** or **As files Claude Code reads**. Leave the default unless asked otherwise. |
+| **Check Claude CLI** *(Full edition)* | Runs a short self-test and shows *Available*, the *Path* where Claude Code was found, its *Version*, whether it is *Signed in* and the *Self-test* result. |
 
-**Quota guard** — the usage limits are shared with your own Claude use; these ceilings keep room for it.
+**Anthropic API — your own key** — Claude through your own Anthropic API key: Anthropic charges your API account per call (roughly a
+cent for an SD film and two for an HD one with Sonnet — an estimate, the real cost varies), and Kinorascope never goes over the limits you
+set here.
 
 | Option | What it does |
 |---|---|
-| **Stop at 5-hour utilization (%)** | AI work pauses when the five-hour window reaches this share (70 by default). |
-| **Stop at weekly utilization (%)** | AI work pauses when the week reaches this share (80 by default). |
-| **Analyzer allowance per week (pp)** | How many percentage points of the week Kinorascope may use itself (25 by default). |
+| **API key** | Your key from the Anthropic Console (*API keys*). Type or paste it; it is stored when you click **Save**, encrypted so that only your Windows account can read it. The eye button shows or hides it. **Test key** asks Anthropic for its list of models, which costs nothing. **Remove key** removes it when you click **Save**. |
+| **Limits in** | **US dollars** or **Tokens**. |
+| **Daily limit**, **Monthly limit** | The most the API may use in a day and in a month of this PC's calendar ($5 and $20, or 2,500,000 and 10,000,000 tokens, by default). A call is made only when the most it could use still fits within both. |
+
+Below them the card says what was used, for example *Used today: $0.42 of $5.00 · this month: $3.10 of $20.00 · 12 calls today, 85
+this month*. The models, the effort and the other options above are the same for the API and Claude Code. In the Full edition the
+rows about Claude Code and the **Quota guard** below are shown too; which way answers first is set in
+[Settings → Online services](#online-services) (the API by default).
+
+<!-- screenshot: settings-claude-api.png | Settings → Claude & quota in the Store edition: the card Claude and its models (Sending frames to Claude on, the models, the effort, the workers, the timeout, title and year, the precise mode) and the card Anthropic API — your own key with a key stored, Limits in US dollars, Daily limit 5 and Monthly limit 20, and the line with what was used today and this month -->
+
+**Quota guard** (Claude Code, Full edition) — the usage limits are shared with your own Claude use; these ceilings keep room for it.
+
+| Option | What it does |
+|---|---|
+| **Pause at 5-hour utilization (%)** | AI work pauses when the five-hour window reaches this share (70 by default). |
+| **Pause at weekly utilization (%)** | AI work pauses when the week reaches this share (80 by default). |
 | **Resume delay after reset (min)** | How long it waits after a window resets before it goes on (2 by default). |
 
-## Online data
+## Online services
 
-TMDB (The Movie Database) supplies the episode lists for [Completeness](completeness.md) and the film collections for
-[Film series](film-series.md).
+The tab starts with **Services**: a switch for every online service the app can use, with what it is used for and what it sends;
+in the Full edition **Which service answers first** when several services know the same thing; and **What works with these
+services** — each feature with *Works* or *Off — turn on …*. A switch and a new order count when you click **Save**; a service
+turned off keeps what it found. See [Online services](online-services.md).
+
+Below them come the options. **Film ids from Plex** is in both editions; the TMDB rows, the note on how long TMDB data is kept and
+the TMDB logo are only in the Full edition, where TMDB (The Movie Database) supplies episode lists for [Completeness](completeness.md),
+the film collections for [Film series](film-series.md) and running times:
 
 | Option | What it does |
 |---|---|
 | **TMDB API key** | Your own API key or *API Read Access Token* from themoviedb.org → *Settings → API*. Type or paste it; it is stored when you click **Save**, encrypted so that only your Windows account can read it. The eye button shows or hides it. **Test** tries the typed key (or the stored one) with one small call. **Remove key** removes it when you click **Save**. The line below says *A key is stored.*, *No key stored.*, *The new key is stored when you click Save.* or *The key will be removed when you click Save.* |
 | **Language of names** | The TMDB language code for show and episode names, for example `en-US`. |
-| **Film ids from Plex** | **Use the TMDB ids of my Plex Media Server for the film series** — off by default. When you turn it on and Plex Media Server runs on this PC, Kinorascope reads its library database directly and read-only (it never changes it) and takes each film's TMDB id by its file path, so the film series check needs no search for it. Reading the database is not supported by Plex: a Plex update can change it so that nothing is found, and the check then searches as without Plex. Your own decisions always win. The box holds the database path; leave it empty to find it automatically. **Test** reads it and says what it found, for example *Read …: 5,900 film files, 5,850 with a TMDB id.*, or that it was not found. |
+| **Film ids from Plex** | Turn **Plex Media Server** on under **Services** (it is off by default). When Plex Media Server runs on this PC, Kinorascope then reads its library database directly and read-only (it never changes it) and takes each film's TMDB and IMDb ids by its file path: with them the films' running times can be found on Wikidata, and in the Full edition the film series check needs no search for the film. Reading the database is not supported by Plex: a Plex update can change it so that nothing is found, and the check then goes on as without Plex. Your own decisions always win. The box holds the database path; leave it empty to find it automatically (*Plex database — empty: found automatically*). **Test** reads it and says what it found, for example *Read …: 5,900 film files, 5,850 with a TMDB id.*, or that it was not found. |
 
-Only titles, years and ids are sent to TMDB.
+Only titles, years and ids are sent to TMDB. TVmaze and Wikidata need no options: they are switched on and off under **Services**.
 
 **How long TMDB data is kept.** Below the options the tab says: *TMDB data is kept for less than six months: after five and a half
 months it is refreshed automatically in the background, with your key. When that is not possible — no key, TMDB cannot be reached, or the show or film is
@@ -203,7 +227,7 @@ Removing the key does not remove TMDB data at once — it goes when it can no lo
 The tab ends with the TMDB logo and the notice *This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise
 approved by TMDB.*
 
-<!-- screenshot: settings-online-data.png | The Online data tab with no key stored yet: the TMDB API key box with Test and Remove key, Language of names en-US, Film ids from Plex unticked with the Plex database box and Test, the note on how long TMDB data is kept, and the TMDB logo with its notice -->
+<!-- screenshot: settings-online-services.png | The Online services tab in the Store edition: the switches of Anthropic API, TVmaze and Wikidata (on) and Plex Media Server (off by default), each with what it is used for and what it sends, What works with these services (Length of films off until Plex Media Server is on), and the start of Film ids from Plex -->
 
 ## Scoring
 
@@ -254,4 +278,5 @@ The line above the button shows how many graphs there are, their size, and how m
 
 - Every removal in **Storage** and **Media tools** asks first, and the lists show exactly what will go; your libraries are never
   touched.
-- The TMDB key is never stored as plain text. Another Windows account on the same PC cannot read it.
+- Your Anthropic API key and, in the Full edition, the TMDB key are never stored as plain text. Another Windows account on the same PC
+  cannot read them.

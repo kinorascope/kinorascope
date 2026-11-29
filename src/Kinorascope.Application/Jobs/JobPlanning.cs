@@ -64,6 +64,7 @@ public sealed record JobRequest(
 /// <param name="EstimatedDuration">Rough wall-clock estimate (capture + AI time, quota pauses included).</param>
 /// <param name="CostIsMeasured"><see langword="true"/> when the per-item cost was learned from real calls.</param>
 /// <param name="WithoutFrames">Items without frames in a job without the capture stage (they are skipped, not assessed).</param>
+/// <param name="ApiCostEstimateUsd">What the AI part would cost through the Anthropic API (an upper estimate from the measured tokens).</param>
 public sealed record JobPlan(
     IReadOnlyList<(MediaItemId ItemId, int Priority)> Items,
     int NotSampled,
@@ -78,7 +79,8 @@ public sealed record JobPlan(
     double WeeklyHeadroom,
     TimeSpan EstimatedDuration,
     bool CostIsMeasured,
-    int WithoutFrames = 0);
+    int WithoutFrames = 0,
+    double ApiCostEstimateUsd = 0);
 
 /// <summary>
 /// Builds the queue of a job and its pre-flight summary: scope, series sampling, AI candidates by library AI
@@ -88,6 +90,7 @@ public sealed class PlanJobHandler(
     ILibraryRepository libraries,
     IMediaItemRepository items,
     QuotaGuardService quotaGuard,
+    AiProviders providers,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -157,6 +160,7 @@ public sealed class PlanJobHandler(
         var withAi = request.Stages.HasFlag(JobStages.Ai);
         var withCapture = request.Stages.HasFlag(JobStages.Capture) || request.Stages.HasFlag(JobStages.Probe);
         int needCapture = 0, aiCandidates = 0, alreadyAssessed = 0, withoutFrames = 0;
+        var apiCost = 0.0;
         long frameBytes = 0;
         var queue = new List<(MediaItemId, int)>(candidates.Count);
         var captureTime = TimeSpan.Zero;
@@ -189,6 +193,8 @@ public sealed class PlanJobHandler(
                 else if (library.AnalysisPolicy.AiMode == AiMode.AllItems || IsLikelySuspect(item))
                 {
                     aiCandidates++;
+                    apiCost += Usage.ApiModels.EstimatedCost(request.Options.ModelOverride ?? library.AnalysisPolicy.ModelAlias,
+                        item.MainFile.TechnicalProfile?.Video.Height >= 720);
                 }
             }
 
@@ -206,16 +212,18 @@ public sealed class PlanJobHandler(
         var weeklyNeeded = aiCandidates * weeklyCost;
         var headroom = status.WeeklyHeadroom(clock.UtcNow);
 
-        // Time: capture + AI calls, plus 5-hour pauses between windows and waiting for the weekly reset (each week up to the
-        // ceiling — an optimistic bound: the user's own use shares it).
+        // Time: capture + AI calls, plus — only when a Claude plan answers first (Claude Code) — 5-hour pauses between windows and
+        // waiting for the weekly reset (each week up to the ceiling — an optimistic bound: the user's own use shares it). The API's
+        // daily and monthly limits are money the user sets, not a window that refills by itself.
         var aiTime = AiTimePerItem * aiCandidates;
-        var pauses = TimeSpan.FromHours(5) * Math.Max(0, Math.Ceiling(windows) - 1);
-        var weeks = policy.WeeklyCeiling <= 0 ? 0 : Math.Max(0, Math.Ceiling((weeklyNeeded - headroom) / policy.WeeklyCeiling));
+        var planLimited = providers.Ready().FirstOrDefault()?.Service == ServiceId.ClaudeCode;
+        var pauses = planLimited ? TimeSpan.FromHours(5) * Math.Max(0, Math.Ceiling(windows) - 1) : TimeSpan.Zero;
+        var weeks = !planLimited || policy.WeeklyCeiling <= 0 ? 0 : Math.Max(0, Math.Ceiling((weeklyNeeded - headroom) / policy.WeeklyCeiling));
         var duration = captureTime + aiTime + (pauses > TimeSpan.FromDays(7) * weeks ? pauses : TimeSpan.FromDays(7) * weeks);
 
         return new JobPlan(
             queue, notSampled, needCapture, aiCandidates, alreadyAssessed, frameBytes, fiveHourCost, weeklyCost, windows, weeklyNeeded,
-            headroom, duration, measured, withoutFrames);
+            headroom, duration, measured, withoutFrames, apiCost);
     }
 
     /// <summary>Estimated frame-store bytes per item (5 frames + thumbnails, AI copies and a native crop for HD).</summary>

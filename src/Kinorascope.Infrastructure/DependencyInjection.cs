@@ -4,12 +4,10 @@ using Kinorascope.Application.Jobs;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Application.Analysis.Dataset;
 using Kinorascope.Application.Catalog;
-using Kinorascope.Application.Collection;
 using Kinorascope.Application.Settings;
 using Kinorascope.Application.Transcoding;
 using Kinorascope.Infrastructure.Configuration;
 using Kinorascope.Infrastructure.FileSystem;
-using Kinorascope.Infrastructure.Metadata;
 using Kinorascope.Infrastructure.Processes;
 using Kinorascope.Infrastructure.Security;
 using Kinorascope.Infrastructure.Storage;
@@ -52,9 +50,6 @@ public static class DependencyInjection
         services.AddSingleton<IExportWriter, ExportWriter>();
         services.AddSingleton<ExternalProcessRunner>();
         services.AddSingleton<ISecretProtector, DpapiSecretProtector>();
-        services.AddSingleton<TmdbMetadataSource>();
-        services.AddSingleton<ISeriesMetadataSource>(provider => provider.GetRequiredService<TmdbMetadataSource>());
-        services.AddSingleton<IFilmMetadataSource>(provider => provider.GetRequiredService<TmdbMetadataSource>());
         return services;
     }
 

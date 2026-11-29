@@ -18,17 +18,33 @@
         <Grid>
             <StackPanel>
                 <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static res:Strings.Usage_Title}" />
-                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Usage_Description}" />
+                <!-- What the page shows: the API's tokens and cost, and with Claude Code also the plan's windows. -->
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Usage_Description}"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static res:Strings.Usage_DescriptionPlan}"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <ui:Button Padding="14,8" Icon="{ui:SymbolIcon ArrowSync24}" Content="{x:Static res:Strings.Usage_RefreshQuota}"
-                           Command="{Binding RefreshQuotaCommand}" IsEnabled="{Binding Ai.IsAvailable}" />
+                           Command="{Binding RefreshQuotaCommand}" IsEnabled="{Binding Ai.HasPlanLimits}"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}}" />
                 <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}" />
             </StackPanel>
         </Grid>
 
-        <!-- Gauges -->
-        <UniformGrid Grid.Row="1" Columns="2" Margin="0,16,0,0" DataContext="{Binding Quota}">
+        <StackPanel Grid.Row="1">
+        <!-- The Anthropic API: what the user's own key used against its limits -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding Ai.IsApiReady, Converter={StaticResource Visibility}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_ApiTitle}" />
+                <TextBlock Margin="0,4,0,0" Text="{Binding ApiSpendingText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{x:Static res:Strings.Usage_ApiSubtitle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Gauges of the Claude plan (Claude Code) -->
+        <UniformGrid Columns="2" Margin="0,16,0,0" DataContext="{Binding Quota}"
+                     Visibility="{Binding DataContext.Ai.HasPlanLimits, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visibility}}">
             <Border Style="{StaticResource Card}" Margin="0,0,12,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_FiveHourWindow}" />
@@ -46,6 +62,7 @@
                 </StackPanel>
             </Border>
         </UniformGrid>
+        </StackPanel>
 
         <!-- Context & tokens -->
         <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0">
@@ -70,14 +87,21 @@
                 <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WeekText}" Margin="0,4,0,0" />
                 <TextBlock Grid.Row="3" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_PerModel}" Margin="0,4,0,0" />
                 <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PerModelText}" Margin="0,4,0,0" />
-                <TextBlock Grid.Row="4" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Capacity}" Margin="0,4,0,0" />
-                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CapacityText}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                <TextBlock Grid.Row="5" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Guard}" Margin="0,4,0,0" />
-                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Quota.Details}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <!-- The capacity and the quota guard measure a Claude plan's windows: only with Claude Code. -->
+                <TextBlock Grid.Row="4" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Capacity}" Margin="0,4,0,0"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}}" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CapacityText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}}" />
+                <TextBlock Grid.Row="5" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Usage_Guard}" Margin="0,4,0,0"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}}" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Quota.Details}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Visibility="{Binding Ai.HasPlanLimits, Converter={StaticResource Visibility}}" />
             </Grid>
         </Border>
 
         <!-- Recent calls -->
+        <!-- A column is no element of the tree: its visibility binds through this element, which shares the page's data. -->
+        <FrameworkElement x:Name="PlanColumns" Grid.Row="3" Visibility="Collapsed" />
         <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="0" ClipToBounds="True">
             <DataGrid ItemsSource="{Binding RecentCalls}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                       GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0">
@@ -86,8 +110,10 @@
                     <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColPurpose}" Binding="{Binding Record.Purpose, Converter={StaticResource EnumDisplay}, ConverterParameter=Purpose}" Width="110" />
                     <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColModel}" Binding="{Binding Record.Model}" Width="190" />
                     <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColTokens}" Binding="{Binding Tokens}" Width="150" />
-                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColFiveHour}" Binding="{Binding FiveHour}" Width="60" />
-                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColWeek}" Binding="{Binding Weekly}" Width="60" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColFiveHour}" Binding="{Binding FiveHour}" Width="60"
+                                        Visibility="{Binding DataContext.Ai.HasPlanLimits, Source={x:Reference PlanColumns}, Converter={StaticResource Visibility}}" />
+                    <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColWeek}" Binding="{Binding Weekly}" Width="60"
+                                        Visibility="{Binding DataContext.Ai.HasPlanLimits, Source={x:Reference PlanColumns}, Converter={StaticResource Visibility}}" />
                     <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColDuration}" Binding="{Binding Duration}" Width="80" />
                     <DataGridTextColumn Header="{x:Static res:Strings.Usage_ColStatus}" Binding="{Binding Status}" Width="*" />
                 </DataGrid.Columns>

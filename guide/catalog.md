@@ -29,15 +29,15 @@ its own [film page](film-page.md).
 | **AI** | The score of the AI verdict, when Claude has assessed the title. |
 | **Final** | The final score from 0.0 to 10.0 with its [tier](glossary.md#score-and-tier) as a coloured badge. |
 | **Source** | The [source type](glossary.md#source-type) of the AI verdict. |
-| **State** | **Not analysed**, **Provisional** (scored without an AI verdict), **AI assessed**, or **Fewer than 5 frames**. |
+| **State** | **Not analysed**, **Provisional** (scored without an AI verdict) or **AI assessed**. |
 | **Verdict** | Your decision from the [Review](review.md) or the film page: **Confirmed bad**, **Confirmed OK**, **To replace** or **Ignore**. |
 
 How the scores are made is explained on the [film page](film-page.md#how-the-score-is-built).
 
 ## Search, filter and sort
 
-**Search** — type into the box *Search title, episode or collection…*. The list follows a moment after you stop typing. It finds the
-text anywhere in a title, an episode title or a collection name.
+**Search** — type into the box *Search title, episode or collection…*. The list follows a moment after you stop typing. It finds
+the text anywhere in a title, an episode title or a collection name.
 
 **Filters** — each drop-down starts at **Any** (the library filter at **All**) and narrows the list as soon as you change it:
 
@@ -48,12 +48,12 @@ text anywhere in a title, an episode title or a collection name.
 | **Source** | One source type of the AI verdict. |
 | **Resolution** | One resolution class, from below SD to 4K. |
 | **HDR** | SDR or one HDR kind (HDR10, HDR10+, Dolby Vision, HLG). |
-| **State** | One analysis state (see the **State** column). |
+| **State** | One analysis state (see the **State** column). The filter also offers **Fewer than 5 frames**: titles analysed with fewer than five frames, worth capturing again (in a library set to fewer frames per title, that is every analysed title). |
 | **Verdict** | Titles with one of your decisions. |
 | **Screen-recording suspects only** | Suspected screen recordings — not the ones you marked **Confirmed OK** or **Ignore**. |
 | **Include missing** | Also titles whose files are no longer on disk. After a sync these are hidden, never deleted; see [Libraries](libraries.md). |
 
-**Presets** set several filters at once (they clear the others first):
+**Presets** set several filters at once (they first reset the search and the other filters; the library choice stays):
 
 | Preset | Shows |
 |---|---|
@@ -82,13 +82,14 @@ the selected rows; **Analyse filter as job…** works on the whole filter.
 | **Analyse filter as job…** | Opens the [Analysis](analysis.md) page with a new job for every title of the current filter, with the series sampling of each library. Nothing runs before you have seen the job's pre-flight check and started it. |
 | **Capture frames** | Captures frames of the selected titles now and scores them. Titles that already have frames keep them. |
 | **Assess with Claude** | Captures frames where needed and asks Claude for a verdict on the selected titles. Titles that already have an AI verdict are skipped. Greyed out while Claude is not connected. |
-| Export (arrow icon) | **Export CSV**: writes the rows of the current filter to a CSV file — see [Export](#export). |
+| Export (arrow icon) | Writes the rows of the current filter to a CSV file — see [Export](#export). |
 | ↻ | Reloads the list. |
 
 **Capture frames** and **Assess with Claude** run one title after another, right here on the page. The bar at the bottom shows how far
 they are; **Stop** ends the batch (the titles already done keep their results). When the batch ends, a message sums it up:
 processed, captured, assessed and failed. For many titles, an [analysis job](analysis.md) is the better choice: it runs unattended,
-survives closing the app and pauses before your Claude usage limits.
+survives closing the app and pauses before your spending limits (API key) or your Claude plan's usage limits (Claude Code, the Full
+edition).
 
 ### Right-click menu
 
@@ -116,10 +117,10 @@ the titles of the list in the order you see them, and `Esc` brings you back to t
 
 The export button (tooltip: *Writes the rows of the current filter to a CSV file in the exports folder.*) writes `catalog.csv` into
 a new folder named with the date and time in the `exports` folder of your [data folder](glossary.md#data-folder), and shows it in
-Explorer. It contains the rows of the current filter and search with the library, title, year, episode, edition, collection, format,
-resolution, HDR, codec, picture size, bitrate, bits per pixel, duration, size, parts, all scores, tier, source type, the screen-recording suspect
-flag, the AI's flags, the analysis state, your decision, whether the files are present, and the folder. The file uses the list format
-of your Windows region, so a spreadsheet program opens it in columns.
+Explorer. It contains the rows of the current filter and search with the library, title, year, episode, edition, collection,
+format, resolution, HDR, codec, picture size, bitrate, bits per pixel, duration, size, parts, all scores, tier, source type, the
+screen-recording suspect flag, the AI's flags, the analysis state, your decision, whether the files are present, and the folder.
+The file uses the list format of your Windows region, so a spreadsheet program opens it in columns.
 
 The HTML report of titles to replace is on the [Dashboard](dashboard.md#reports); the labelled set of your decisions is exported
 from the [Review](review.md) page.
@@ -132,4 +133,5 @@ from the [Review](review.md) page.
   data folder.
 - An empty list says *No items match the filters. Add a library and scan it on the Libraries page.* — clear the filters, or scan a
   library first.
-- The list reloads by itself when the data changes, for example after **Sync libraries** or when an analysis job finishes titles.
+- The list reloads by itself when the data changes, for example after **Sync libraries** or when an analysis job stops (finishes,
+  pauses or is cancelled).

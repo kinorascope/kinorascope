@@ -8,32 +8,42 @@
   <data name="About_DataFolder" xml:space="preserve"><value>Data folder: {0}</value></data>
   <data name="About_DataSources" xml:space="preserve"><value>Data and tools</value></data>
   <data name="About_Description" xml:space="preserve"><value>Catalogues your film and series libraries and rates the picture quality of every title from 0 to 10.</value></data>
+  <data name="About_EditionFull" xml:space="preserve"><value>Full edition — built from the source for personal use, with TMDB and Claude Code</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Store edition</value></data>
   <data name="About_FeatureBackground" xml:space="preserve"><value>Long jobs run in the background, pause and continue; a tray icon shows what runs.</value></data>
   <data name="About_FeatureCatalogue" xml:space="preserve"><value>Catalogue — reads your film and series folders, keeps them in sync and finds duplicates.</value></data>
-  <data name="About_FeatureCollections" xml:space="preserve"><value>Collections — the missing films of a film series and the missing episodes of a series (TMDB; film ids from Plex optional).</value></data>
+  <data name="About_FeatureCollections" xml:space="preserve"><value>Collections — the missing films of a film series and the missing episodes of a series (TMDB or TVmaze; film ids from Plex optional).</value></data>
   <data name="About_FeatureDashboard" xml:space="preserve"><value>Dashboard — cards of your own choice; the storage of your libraries over time on the Libraries page.</value></data>
   <data name="About_FeatureEncode" xml:space="preserve"><value>Re-encode — H.265 or AV1 to a quality target (VMAF): a suggestion, test segments, a side-by-side compare and a check after every encode.</value></data>
+  <data name="About_FeatureEpisodes" xml:space="preserve"><value>Collections — the missing episodes of a series (TVmaze).</value></data>
   <data name="About_FeatureHealth" xml:space="preserve"><value>File health — damaged, cut-off or mislabelled files; a remux to MKV.</value></data>
   <data name="About_FeatureQuality" xml:space="preserve"><value>Quality — a technical analysis and a score from 0 to 10 for every title; optionally an AI verdict on frames (Claude) that spots screen recordings, old tape copies and upscaled copies.</value></data>
   <data name="About_FeatureReview" xml:space="preserve"><value>Review — your own decisions on the suspects, reports and CSV exports.</value></data>
   <data name="About_Features" xml:space="preserve"><value>What it does</value></data>
-  <data name="About_NoticeClaude" xml:space="preserve"><value>The AI verdict uses your own Claude Code installation and your own Claude plan; Anthropic's terms apply to that use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</value></data>
+  <data name="About_NoticeAnthropicApi" xml:space="preserve"><value>The AI verdict uses your own Anthropic API key; Anthropic charges your API account, and its terms apply to that use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</value></data>
+  <data name="About_NoticeClaude" xml:space="preserve"><value>The AI verdict uses your own Anthropic API key, or your own Claude Code installation and your own Claude plan; Anthropic's terms apply to that use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</value></data>
   <data name="About_Notices" xml:space="preserve"><value>Notices</value></data>
   <data name="About_Patents" xml:space="preserve"><value>Video formats such as H.265 (HEVC) may be covered by patents in some countries. Kinorascope includes no encoder and grants no patent licence; the tools you download come with their own terms.</value></data>
   <data name="About_ReadOnly" xml:space="preserve"><value>Your libraries are only read — nothing is moved or deleted; a wrong file extension is fixed only when you confirm it.</value></data>
   <data name="About_Title" xml:space="preserve"><value>About</value></data>
-  <data name="About_Tools" xml:space="preserve"><value>Tools, downloaded on your request and not included: FFmpeg (the gyan.dev build, GPLv3, with x265, SVT-AV1 and Netflix's VMAF), MKVToolNix (GPLv2), dovi_tool and hdr10plus_tool (MIT). Claude Code is your own installation (optional).</value></data>
+  <data name="About_Tools" xml:space="preserve"><value>Tools, downloaded on your request and not included: FFmpeg (the gyan.dev build, GPLv3, with x265, SVT-AV1 and Netflix's VMAF), MKVToolNix (GPLv2), dovi_tool and hdr10plus_tool (MIT).</value></data>
+  <data name="About_ToolsClaudeCode" xml:space="preserve"><value>Claude Code is your own installation (optional).</value></data>
   <data name="About_Trademarks" xml:space="preserve"><value>Kinorascope is an independent program, not affiliated with, sponsored or endorsed by any company named here. Plex and Plex Media Server are trademarks of Plex and used under a license. GoPro and HERO are trademarks or registered trademarks of GoPro, Inc. Dolby and Dolby Vision are trademarks of Dolby Laboratories Licensing Corporation. HDR10+ is a trademark of HDR10+ Technologies, LLC. IMDb is a trademark of IMDb.com, Inc. x265 is a registered trademark of MulticoreWare, Inc. FFmpeg is a trademark of Fabrice Bellard. Blu-ray is a trademark of the Blu-ray Disc Association. Microsoft, Microsoft Store and Windows are trademarks of the Microsoft group of companies. These names only describe the files, formats and services Kinorascope works with.</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AiFailure_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
   <data name="AiFailure_InvalidOutput" xml:space="preserve"><value>Unreadable answer</value></data>
-  <data name="AiFailure_ProviderError" xml:space="preserve"><value>Claude Code reported an error</value></data>
-  <data name="AiFailure_ProviderUnavailable" xml:space="preserve"><value>Claude Code not available</value></data>
+  <data name="AiFailure_ProviderError" xml:space="preserve"><value>Claude reported an error</value></data>
+  <data name="AiFailure_ProviderUnavailable" xml:space="preserve"><value>Claude not available</value></data>
   <data name="AiFailure_QuotaLimitReached" xml:space="preserve"><value>Usage limit reached</value></data>
   <data name="AiFailure_Timeout" xml:space="preserve"><value>No answer in time</value></data>
   <data name="AiMode_AllItems" xml:space="preserve"><value>All items</value></data>
   <data name="AiMode_Off" xml:space="preserve"><value>Off</value></data>
   <data name="AiMode_SuspectsOnly" xml:space="preserve"><value>Suspects only</value></data>
+  <data name="AnalysisStatus_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="AnalysisStatus_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="AnalysisStatus_FramesCaptured" xml:space="preserve"><value>Frames captured</value></data>
+  <data name="AnalysisStatus_Pending" xml:space="preserve"><value>Waiting</value></data>
+  <data name="AnalysisStatus_Superseded" xml:space="preserve"><value>Replaced by a newer one</value></data>
   <data name="Analysis_AiUnavailable" xml:space="preserve"><value>Claude is not connected — the AI stage is off (Settings → Claude &amp; quota).</value></data>
   <data name="Analysis_AnotherJobOpen" xml:space="preserve"><value>Another job (“{0}”) is still open — running or paused. Let it finish or cancel it first: one job at a time.</value></data>
   <data name="Analysis_CancelJob" xml:space="preserve"><value>Cancel job</value></data>
@@ -79,6 +89,7 @@
   <data name="Analysis_Plan" xml:space="preserve"><value>Pre-flight check</value></data>
   <data name="Analysis_PlanAi" xml:space="preserve"><value>AI candidates</value></data>
   <data name="Analysis_PlanAiLine" xml:space="preserve"><value>≈ {0:N0} items ({1:N0} already assessed are skipped) — decided again after the capture</value></data>
+  <data name="Analysis_PlanApiLine" xml:space="preserve"><value>Through the Anthropic API: about {0} at most — never above the daily and monthly limits in Settings → Claude &amp; quota.</value></data>
   <data name="Analysis_PlanCapture" xml:space="preserve"><value>Need capture</value></data>
   <data name="Analysis_PlanCaptureLine" xml:space="preserve"><value>{0:N0} items · ≈ {1} of frames</value></data>
   <data name="Analysis_PlanDefault" xml:space="preserve"><value>cost not measured yet — default estimate</value></data>
@@ -125,6 +136,25 @@
   <data name="Analysis_ToastRetry" xml:space="preserve"><value>{0:N0} failed items re-queued.</value></data>
   <data name="Analysis_ToastStarted" xml:space="preserve"><value>Job started</value></data>
   <data name="Analysis_ToastStopped" xml:space="preserve"><value>Job stopped by an error</value></data>
+  <data name="Api_Calls" xml:space="preserve"><value>{0} calls today, {1} this month</value></data>
+  <data name="Api_DailyLimit" xml:space="preserve"><value>Daily limit</value></data>
+  <data name="Api_Hint" xml:space="preserve"><value>Claude can judge the frames through your own Anthropic API key. Anthropic charges your API account per call — roughly a cent for an SD film and two for an HD one with Sonnet, an estimate that varies from film to film — and Kinorascope never goes over the limits below. Create a key in the Anthropic Console under API keys.</value></data>
+  <data name="Api_Key" xml:space="preserve"><value>API key</value></data>
+  <data name="Api_KeyHint" xml:space="preserve"><value>Stored when you click Save, encrypted so that only your Windows account can read it. Test key asks Anthropic for its list of models, which costs nothing.</value></data>
+  <data name="Api_KeyNew" xml:space="preserve"><value>The new key is stored when you click Save.</value></data>
+  <data name="Api_KeyNone" xml:space="preserve"><value>No key stored.</value></data>
+  <data name="Api_KeyRemoved" xml:space="preserve"><value>The key will be removed when you click Save.</value></data>
+  <data name="Api_KeyShowHint" xml:space="preserve"><value>Show or hide the key</value></data>
+  <data name="Api_KeyStored" xml:space="preserve"><value>A key is stored.</value></data>
+  <data name="Api_LimitHint" xml:space="preserve"><value>A call is made only when the most it could use still fits within both limits. A day and a month follow this PC's calendar; when a limit is reached, the API waits for the next day or month and another way to Claude, if one is on, answers meanwhile.</value></data>
+  <data name="Api_LimitUnit" xml:space="preserve"><value>Limits in</value></data>
+  <data name="Api_MonthlyLimit" xml:space="preserve"><value>Monthly limit</value></data>
+  <data name="Api_Remove" xml:space="preserve"><value>Remove key</value></data>
+  <data name="Api_Section" xml:space="preserve"><value>Anthropic API — your own key</value></data>
+  <data name="Api_Spending" xml:space="preserve"><value>Used today: {0} of {1} · this month: {2} of {3}</value></data>
+  <data name="Api_Test" xml:space="preserve"><value>Test key</value></data>
+  <data name="Api_UnitDollars" xml:space="preserve"><value>US dollars</value></data>
+  <data name="Api_UnitTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="App_Subtitle" xml:space="preserve"><value>Picture-quality analyzer</value></data>
   <data name="App_Title" xml:space="preserve"><value>Kinorascope</value></data>
   <data name="AudioCodec_Aac" xml:space="preserve"><value>AAC 448k / 192k</value></data>
@@ -300,6 +330,18 @@
   <data name="Bitrate_TrackNotMeasured" xml:space="preserve"><value>not measured</value></data>
   <data name="Bitrate_Waiting" xml:space="preserve"><value>Waiting in the measurement line ({0:N0} before it).</value></data>
   <data name="Bitrate_WholeLoudness" xml:space="preserve"><value>whole file {0}</value></data>
+  <data name="Capability_EpisodeRuntime" xml:space="preserve"><value>Running time of episodes</value></data>
+  <data name="Capability_FilmIdCrosswalk" xml:space="preserve"><value>A film's ids at the other services</value></data>
+  <data name="Capability_FilmIdentityFromFiles" xml:space="preserve"><value>Film ids from your files</value></data>
+  <data name="Capability_FilmRuntime" xml:space="preserve"><value>Running time of films</value></data>
+  <data name="Capability_FilmSearch" xml:space="preserve"><value>Finding films</value></data>
+  <data name="Capability_FilmSeries" xml:space="preserve"><value>Film series</value></data>
+  <data name="Capability_ShowEpisodes" xml:space="preserve"><value>Episodes of shows</value></data>
+  <data name="Capability_ShowIdCrosswalk" xml:space="preserve"><value>A show's ids at the other services</value></data>
+  <data name="Capability_ShowSearch" xml:space="preserve"><value>Finding shows</value></data>
+  <data name="Capability_UsageCost" xml:space="preserve"><value>Cost of the calls</value></data>
+  <data name="Capability_UsagePlanLimits" xml:space="preserve"><value>Usage limits of your plan</value></data>
+  <data name="Capability_VisionAssessment" xml:space="preserve"><value>AI verdict on the picture</value></data>
   <data name="Catalog_AddToEncodeQueue" xml:space="preserve"><value>Add to encode queue</value></data>
   <data name="Catalog_AnalyseAsJob" xml:space="preserve"><value>Analyse filter as job…</value></data>
   <data name="Catalog_AnalyseAsJobHint" xml:space="preserve"><value>Creates an unattended, resumable job for every item of the current filter (series sampling applies).</value></data>
@@ -349,11 +391,14 @@
   <data name="Catalog_Title" xml:space="preserve"><value>Catalog</value></data>
   <data name="Catalog_Verdict" xml:space="preserve"><value>Verdict</value></data>
   <data name="Claude_CheckAgain" xml:space="preserve"><value>Check again</value></data>
-  <data name="Claude_NeededHint" xml:space="preserve"><value>Uses Claude — needs the Claude Code CLI, signed in (Settings → Claude &amp; quota).</value></data>
+  <data name="Claude_NeededHint" xml:space="preserve"><value>Uses Claude — needs Claude set up and turned on (Settings → Claude &amp; quota).</value></data>
   <data name="Claude_NotConnected" xml:space="preserve"><value>Claude is not connected</value></data>
-  <data name="Claude_NotConnectedHint" xml:space="preserve"><value>Claude's actions are off until Claude Code is installed and signed in — Settings → Claude &amp; quota → Check again. Everything else works without it.</value></data>
+  <data name="Claude_NotConnectedHint" xml:space="preserve"><value>Claude's actions are off until Claude is set up and turned on in Settings → Claude &amp; quota. Everything else works without it.</value></data>
   <data name="Claude_OptionalHint" xml:space="preserve"><value>Claude is optional: without it the app catalogues, scores (from the technical analysis), checks and re-encodes as usual — only the AI verdict on the frames needs it.</value></data>
   <data name="Claude_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Claude_StatusApiNoConsent" xml:space="preserve"><value>An Anthropic API key is stored — Claude is off until you turn it on below.</value></data>
+  <data name="Claude_StatusApiNoKey" xml:space="preserve"><value>Not connected — no Anthropic API key is stored. Enter one below.</value></data>
+  <data name="Claude_StatusApiReady" xml:space="preserve"><value>Ready — an Anthropic API key is stored.</value></data>
   <data name="Claude_StatusChecking" xml:space="preserve"><value>Checking…</value></data>
   <data name="Claude_StatusConnected" xml:space="preserve"><value>Connected — Claude Code {0}, signed in ({1}).</value></data>
   <data name="Claude_StatusLost" xml:space="preserve"><value>Not connected — the last call found Claude Code missing or signed out. Check again after signing in.</value></data>
@@ -361,6 +406,7 @@
   <data name="Claude_StatusNotSignedIn" xml:space="preserve"><value>Not connected — Claude Code {0} is installed but not signed in. Run 'claude' in a terminal and sign in, then Check again.</value></data>
   <data name="Claude_StatusNotWorking" xml:space="preserve"><value>Not connected — {0}</value></data>
   <data name="Claude_StatusOffNoConsent" xml:space="preserve"><value>Claude Code {0} is signed in — Claude is off until you turn it on below.</value></data>
+  <data name="Claude_StatusTurnedOff" xml:space="preserve"><value>Off: Claude Code is turned off in Settings → Online services.</value></data>
   <data name="Common_Add" xml:space="preserve"><value>Add</value></data>
   <data name="Common_All" xml:space="preserve"><value>All</value></data>
   <data name="Common_Any" xml:space="preserve"><value>Any</value></data>
@@ -412,17 +458,18 @@
   <data name="Compare_WorstHint" xml:space="preserve"><value>Jump to the frame with the lowest VMAF; click again for the next worst place.</value></data>
   <data name="Compare_ZoomHint" xml:space="preserve"><value>Mouse wheel: zoom at the pointer · double-click: fit</value></data>
   <data name="Compare_ZoomValue" xml:space="preserve"><value>{0:0} %</value></data>
+  <data name="Completeness_AnyService" xml:space="preserve"><value>the online service</value></data>
   <data name="Completeness_Attribution" xml:space="preserve"><value>This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</value></data>
   <data name="Completeness_Cancel" xml:space="preserve"><value>Cancel check</value></data>
   <data name="Completeness_CandidateLine" xml:space="preserve"><value>{0} ({1}) — title match {2:P0}</value></data>
   <data name="Completeness_Candidates" xml:space="preserve"><value>Which show is it?</value></data>
-  <data name="Completeness_CandidatesHint" xml:space="preserve"><value>TMDB found several possible shows or the title differs — choose the right one, paste a TMDB or IMDb link, or mark the show as not on TMDB.</value></data>
+  <data name="Completeness_CandidatesHint" xml:space="preserve"><value>{0} found several possible shows or the title differs — choose the right one, paste a {0} or IMDb link, or mark the show as not on {0}.</value></data>
   <data name="Completeness_Check" xml:space="preserve"><value>Check series</value></data>
   <data name="Completeness_CheckAll" xml:space="preserve"><value>Check all again</value></data>
   <data name="Completeness_CheckAllHint" xml:space="preserve"><value>Downloads the data of every show again (a few minutes).</value></data>
   <data name="Completeness_CheckCancelled" xml:space="preserve"><value>Check cancelled; the shows checked so far are saved.</value></data>
   <data name="Completeness_CheckDone" xml:space="preserve"><value>Checked: {0:N0} · updated: {1:N0} · to confirm: {2:N0} · not found: {3:N0} · failed: {4:N0}</value></data>
-  <data name="Completeness_CheckHint" xml:space="preserve"><value>Downloads TMDB data for new and running shows and for finished shows not checked for six months.</value></data>
+  <data name="Completeness_CheckHint" xml:space="preserve"><value>Downloads the online data of new and running shows and of finished shows not checked for six months.</value></data>
   <data name="Completeness_Checking" xml:space="preserve"><value>Checking series…</value></data>
   <data name="Completeness_ColAired" xml:space="preserve"><value>Aired</value></data>
   <data name="Completeness_ColHave" xml:space="preserve"><value>Have</value></data>
@@ -433,7 +480,7 @@
   <data name="Completeness_DetailAnnounced" xml:space="preserve"><value>Announced episodes without a date or with a future date: {0:N0}</value></data>
   <data name="Completeness_DetailChecked" xml:space="preserve"><value>Checked {0}</value></data>
   <data name="Completeness_DetailError" xml:space="preserve"><value>Last check failed: {0}</value></data>
-  <data name="Completeness_DetailLocal" xml:space="preserve"><value>No TMDB data — only gaps between your own seasons and episodes are shown.</value></data>
+  <data name="Completeness_DetailLocal" xml:space="preserve"><value>No online data — only gaps between your own seasons and episodes are shown.</value></data>
   <data name="Completeness_DetailNever" xml:space="preserve"><value>Not checked yet</value></data>
   <data name="Completeness_DetailStatus" xml:space="preserve"><value>{0} · first aired {1} · last aired {2}</value></data>
   <data name="Completeness_EpisodeLine" xml:space="preserve"><value>{0}  {1}</value></data>
@@ -444,7 +491,7 @@
   <data name="Completeness_FilterGaps" xml:space="preserve"><value>With gaps</value></data>
   <data name="Completeness_FilterIgnored" xml:space="preserve"><value>Ignored</value></data>
   <data name="Completeness_FilterNew" xml:space="preserve"><value>New seasons</value></data>
-  <data name="Completeness_FilterNotListed" xml:space="preserve"><value>Not on TMDB</value></data>
+  <data name="Completeness_FilterNotListed" xml:space="preserve"><value>Not listed</value></data>
   <data name="Completeness_FilterRunning" xml:space="preserve"><value>Running</value></data>
   <data name="Completeness_FilterUnchecked" xml:space="preserve"><value>Not checked</value></data>
   <data name="Completeness_GapComplete" xml:space="preserve"><value>complete</value></data>
@@ -458,29 +505,28 @@
   <data name="Completeness_IgnoredSeason" xml:space="preserve"><value>Season {0}</value></data>
   <data name="Completeness_InDouble" xml:space="preserve"><value>Probably inside a double-length file</value></data>
   <data name="Completeness_InDoubleHint" xml:space="preserve"><value>The previous file is about twice as long as an episode — it most likely contains this one too.</value></data>
-  <data name="Completeness_LinkHeader" xml:space="preserve"><value>Wrong show, or not found? Paste its TMDB or IMDb link, or mark it as not on TMDB.</value></data>
-  <data name="Completeness_LinkPlaceholder" xml:space="preserve"><value>TMDB or IMDb link of the show</value></data>
+  <data name="Completeness_LinkHeader" xml:space="preserve"><value>Wrong show, or not found? Paste its {0} or IMDb link, or mark it as not on {0}.</value></data>
+  <data name="Completeness_LinkPlaceholder" xml:space="preserve"><value>{0} or IMDb link of the show</value></data>
   <data name="Completeness_MissingEpisodes" xml:space="preserve"><value>Missing episodes</value></data>
   <data name="Completeness_MissingSeasons" xml:space="preserve"><value>Missing seasons</value></data>
   <data name="Completeness_NewSeasons" xml:space="preserve"><value>New seasons</value></data>
   <data name="Completeness_NextNoDate" xml:space="preserve"><value>{0}, date not announced</value></data>
   <data name="Completeness_NextOn" xml:space="preserve"><value>{0} on {1}</value></data>
-  <data name="Completeness_NoKey" xml:space="preserve"><value>Enter your TMDB API key in Settings → Online data to compare with TMDB. Until then only gaps between the seasons and episodes you have are shown.</value></data>
+  <data name="Completeness_NoKey" xml:space="preserve"><value>No online service for shows is ready — turn one on in Settings → Online services (and enter its key, if it needs one). Until then only gaps between the seasons and episodes you have are shown.</value></data>
   <data name="Completeness_NoSelection" xml:space="preserve"><value>Select a show to see its seasons and what is missing.</value></data>
-  <data name="Completeness_NotListed" xml:space="preserve"><value>Not on TMDB</value></data>
+  <data name="Completeness_NotListed" xml:space="preserve"><value>Not on {0}</value></data>
   <data name="Completeness_Numbering" xml:space="preserve"><value>Episode numbering</value></data>
-  <data name="Completeness_NumberingDetail" xml:space="preserve"><value>You have at least as many episodes as have aired — your files are probably numbered differently from TMDB (another season split or episode order). Choose another way under Episode numbering below.</value></data>
-  <data name="Completeness_NumberingHint" xml:space="preserve"><value>How your files are compared with TMDB: by the season and episode numbers in the file names, by the episode titles in the file names, in order (all episodes one after another) or by your season table. The counts show what each way finds.</value></data>
+  <data name="Completeness_NumberingDetail" xml:space="preserve"><value>You have at least as many episodes as have aired — your files are probably numbered differently from {0} (another season split or episode order). Choose another way under Episode numbering below.</value></data>
+  <data name="Completeness_NumberingHint" xml:space="preserve"><value>How your files are compared with {0}: by the season and episode numbers in the file names, by the episode titles in the file names, in order (all episodes one after another) or by your season table. The counts show what each way finds.</value></data>
   <data name="Completeness_NumberingShort" xml:space="preserve"><value>numbering differs?</value></data>
   <data name="Completeness_OpenImdb" xml:space="preserve"><value>IMDb</value></data>
-  <data name="Completeness_OpenTmdb" xml:space="preserve"><value>TMDB</value></data>
   <data name="Completeness_OptionBest" xml:space="preserve"><value>best match</value></data>
   <data name="Completeness_OptionInUse" xml:space="preserve"><value>in use</value></data>
   <data name="Completeness_OptionLine" xml:space="preserve"><value>{0} — {1:N0} of {2:N0}</value></data>
   <data name="Completeness_OptionUnplaced" xml:space="preserve"><value>{0:N0} files not placed</value></data>
   <data name="Completeness_OptionUse" xml:space="preserve"><value>Use</value></data>
   <data name="Completeness_OwnImdb" xml:space="preserve"><value>IMDb id (yours)</value></data>
-  <data name="Completeness_OwnImdbHint" xml:space="preserve"><value>Used by the IMDb button instead of TMDB's — e.g. when TMDB lists the show as a season of another show. Leave empty to use TMDB's.</value></data>
+  <data name="Completeness_OwnImdbHint" xml:space="preserve"><value>Used by the IMDb button instead of the one {0} gives — e.g. when {0} lists the show as a season of another show. Leave empty to use {0}'s.</value></data>
   <data name="Completeness_OwnImdbPlaceholder" xml:space="preserve"><value>tt… or IMDb link</value></data>
   <data name="Completeness_Progress" xml:space="preserve"><value>{0} of {1} — {2}</value></data>
   <data name="Completeness_RefreshShow" xml:space="preserve"><value>Check this show</value></data>
@@ -493,18 +539,18 @@
   <data name="Completeness_SeasonLine" xml:space="preserve"><value>Season {0}: {1} of {2}</value></data>
   <data name="Completeness_SeasonLineLocal" xml:space="preserve"><value>Season {0}: {1} episodes</value></data>
   <data name="Completeness_Seasons" xml:space="preserve"><value>Seasons</value></data>
-  <data name="Completeness_Shared" xml:space="preserve"><value>TMDB seasons {0} are counted in your folder {1}.</value></data>
-  <data name="Completeness_SharedOverlap" xml:space="preserve"><value>Your folder {0} is linked to the same TMDB show — set the episode numbering so that each folder has its own seasons.</value></data>
-  <data name="Completeness_Subtitle" xml:space="preserve"><value>Which seasons and episodes of your series are missing — compared with TMDB. The libraries are only read.</value></data>
-  <data name="Completeness_Summary" xml:space="preserve"><value>{0:N0} shows · {1:N0} checked · {2:N0} running · {3:N0} complete · {4:N0} with new seasons · {5:N0} with gaps ({6:N0} episodes) · {7:N0} to confirm · {8:N0} not on TMDB · {9:N0} not checked · {10:N0} ignored</value></data>
+  <data name="Completeness_Shared" xml:space="preserve"><value>{2} seasons {0} are counted in your folder {1}.</value></data>
+  <data name="Completeness_SharedOverlap" xml:space="preserve"><value>Your folder {0} is linked to the same {1} show — set the episode numbering so that each folder has its own seasons.</value></data>
+  <data name="Completeness_Subtitle" xml:space="preserve"><value>Which seasons and episodes of your series are missing — compared with an online service (Settings → Online services). The libraries are only read.</value></data>
+  <data name="Completeness_Summary" xml:space="preserve"><value>{0:N0} shows · {1:N0} checked · {2:N0} running · {3:N0} complete · {4:N0} with new seasons · {5:N0} with gaps ({6:N0} episodes) · {7:N0} to confirm · {8:N0} not listed · {9:N0} not checked · {10:N0} ignored</value></data>
   <data name="Completeness_Table" xml:space="preserve"><value>Season table</value></data>
   <data name="Completeness_TableAdd" xml:space="preserve"><value>Add row</value></data>
   <data name="Completeness_TableEpisode" xml:space="preserve"><value>ep.</value></data>
-  <data name="Completeness_TableHint" xml:space="preserve"><value>When a folder holds another TMDB season or a season is split differently: "your season 1 from episode 1 = TMDB season 2 from episode 1". Files no row covers keep their numbers.</value></data>
+  <data name="Completeness_TableHint" xml:space="preserve"><value>When a folder holds another {0} season or a season is split differently: "your season 1 from episode 1 = {0} season 2 from episode 1". Files no row covers keep their numbers.</value></data>
   <data name="Completeness_TableInvalid" xml:space="preserve"><value>Every field of the season table needs a whole number (seasons from 1, episodes from 1).</value></data>
   <data name="Completeness_TableRemove" xml:space="preserve"><value>Remove row</value></data>
   <data name="Completeness_TableSave" xml:space="preserve"><value>Save and use</value></data>
-  <data name="Completeness_TableTmdbSeason" xml:space="preserve"><value>= TMDB season</value></data>
+  <data name="Completeness_TableTmdbSeason" xml:space="preserve"><value>= {0} season</value></data>
   <data name="Completeness_TableYourSeason" xml:space="preserve"><value>Your season</value></data>
   <data name="Completeness_Title" xml:space="preserve"><value>Completeness</value></data>
   <data name="Completeness_UnignoreShow" xml:space="preserve"><value>Stop ignoring</value></data>
@@ -512,19 +558,22 @@
   <data name="Completeness_UseCandidate" xml:space="preserve"><value>This one</value></data>
   <data name="Completeness_UseLink" xml:space="preserve"><value>Use link</value></data>
   <data name="Consent_Agree" xml:space="preserve"><value>Turn on Claude</value></data>
+  <data name="Consent_CostApi" xml:space="preserve"><value>Every assessment is charged to your Anthropic API account, never above the limits you set.</value></data>
+  <data name="Consent_CostBoth" xml:space="preserve"><value>Through the API key every assessment is charged to your Anthropic API account, never above the limits you set; through Claude Code it uses part of your Claude plan's usage limits, below the ceilings you set.</value></data>
+  <data name="Consent_CostClaudeCode" xml:space="preserve"><value>Every assessment uses part of your Claude plan's usage limits; the Quota Guard keeps the app below the limits you set.</value></data>
   <data name="Consent_Given" xml:space="preserve"><value>On — you agreed on {0}.</value></data>
   <data name="Consent_HealthOff" xml:space="preserve"><value>Claude is off: you have not agreed to send frames to Claude (the self-test does not run either).</value></data>
   <data name="Consent_Hint" xml:space="preserve"><value>Signing out of Claude Code turns this off too; the app asks again after the next sign-in.</value></data>
   <data name="Consent_Label" xml:space="preserve"><value>Sending frames to Claude</value></data>
   <data name="Consent_None" xml:space="preserve"><value>Off — nothing is sent to Claude.</value></data>
   <data name="Consent_NotNow" xml:space="preserve"><value>Not now</value></data>
-  <data name="Consent_Text" xml:space="preserve"><value>Kinorascope can ask Claude to judge the picture of a film or an episode. For that it sends, through your own Claude Code:
+  <data name="Consent_Text" xml:space="preserve"><value>Kinorascope can ask Claude to judge the picture of a film or an episode. For that it sends, through {0}:
 
 •  up to five still frames of the film (JPEG pictures),
 •  its technical facts (resolution, codec, bitrate …),
 •  its title and year — unless you turn that off in Settings → Claude &amp; quota.
 
-They go to Anthropic, the maker of Claude. Every assessment uses part of your Claude plan's usage limits; the Quota Guard keeps the app below the limits you set. Anthropic's terms and privacy policy apply to what is sent.
+They go to Anthropic, the maker of Claude. {1} Anthropic's terms and privacy policy apply to what is sent.
 
 Nothing is sent until you agree. You can turn Claude off at any time in Settings → Claude &amp; quota; without Claude the app catalogues, scores from the technical analysis, checks and re-encodes as usual.</value></data>
   <data name="Consent_Title" xml:space="preserve"><value>Send frames to Claude?</value></data>
@@ -532,6 +581,9 @@ Nothing is sent until you agree. You can turn Claude off at any time in Settings
   <data name="Consent_TurnOffQuestion" xml:space="preserve"><value>No frames, titles or questions will be sent to Claude any more. Verdicts already stored stay. You can turn it on again at any time.</value></data>
   <data name="Consent_TurnOffTitle" xml:space="preserve"><value>Turn off Claude?</value></data>
   <data name="Consent_TurnOn" xml:space="preserve"><value>Turn on Claude…</value></data>
+  <data name="Consent_WayApi" xml:space="preserve"><value>your own Anthropic API key</value></data>
+  <data name="Consent_WayBoth" xml:space="preserve"><value>your own Anthropic API key or your own Claude Code</value></data>
+  <data name="Consent_WayClaudeCode" xml:space="preserve"><value>your own Claude Code</value></data>
   <data name="DashboardCardKind_Analysed" xml:space="preserve"><value>Analysed (share)</value></data>
   <data name="DashboardCardKind_BestTitles" xml:space="preserve"><value>Highest scores (top list)</value></data>
   <data name="DashboardCardKind_CamSuspects" xml:space="preserve"><value>Screen-recording suspects (number)</value></data>
@@ -1237,6 +1289,12 @@ If you close Kinorascope, the encode stops. Nothing is lost: the finished parts 
   <data name="Export_ReportHint" xml:space="preserve"><value>Writes a static HTML report with thumbnails: titles to replace, confirmed bad and unreviewed suspects.</value></data>
   <data name="Export_SeriesRollup" xml:space="preserve"><value>Series roll-up CSV</value></data>
   <data name="Export_Title" xml:space="preserve"><value>Export</value></data>
+  <data name="Feature_AiVerdicts" xml:space="preserve"><value>AI verdict on the picture</value></data>
+  <data name="Feature_ClaudeUsage" xml:space="preserve"><value>Claude usage page</value></data>
+  <data name="Feature_EpisodeLengthCheck" xml:space="preserve"><value>Length of episodes (Health)</value></data>
+  <data name="Feature_FilmLengthCheck" xml:space="preserve"><value>Length of films (Health)</value></data>
+  <data name="Feature_FilmSeries" xml:space="preserve"><value>Missing films of a film series (Film series)</value></data>
+  <data name="Feature_SeriesCompleteness" xml:space="preserve"><value>Missing episodes (Completeness)</value></data>
   <data name="FilmSeries_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="FilmSeries_Candidates" xml:space="preserve"><value>TMDB candidates</value></data>
   <data name="FilmSeries_Check" xml:space="preserve"><value>Check films</value></data>
@@ -1271,7 +1329,7 @@ If you close Kinorascope, the encode stops. Nothing is lost: the finished parts 
   <data name="FilmSeries_IgnoreFilm" xml:space="preserve"><value>Ignore</value></data>
   <data name="FilmSeries_IgnoreSeries" xml:space="preserve"><value>Ignore series</value></data>
   <data name="FilmSeries_LinkLabel" xml:space="preserve"><value>Or paste a TMDB or IMDb link of the film</value></data>
-  <data name="FilmSeries_NoKey" xml:space="preserve"><value>Enter your TMDB key in Settings → Online data to check the film series.</value></data>
+  <data name="FilmSeries_NoKey" xml:space="preserve"><value>Enter your TMDB key in Settings → Online services to check the film series.</value></data>
   <data name="FilmSeries_None" xml:space="preserve"><value>Nothing here.</value></data>
   <data name="FilmSeries_NotListed" xml:space="preserve"><value>Not on TMDB</value></data>
   <data name="FilmSeries_NotThisFilm" xml:space="preserve"><value>Not this film</value></data>
@@ -1302,7 +1360,7 @@ If you close Kinorascope, the encode stops. Nothing is lost: the finished parts 
   <data name="FilmSeries_StateToConfirm" xml:space="preserve"><value>to confirm</value></data>
   <data name="FilmSeries_StateUpcoming" xml:space="preserve"><value>upcoming</value></data>
   <data name="FilmSeries_Subtitle" xml:space="preserve"><value>Which films of a series you do not have — from the TMDB collections, with your key</value></data>
-  <data name="FilmSeries_Summary" xml:space="preserve"><value>{0:N0} of {1:N0} films checked · {2:N0} series · {3:N0} with gaps · {4:N0} missing films · {5:N0} films to confirm</value></data>
+  <data name="FilmSeries_Summary" xml:space="preserve"><value>{0:N0} of {1:N0} films checked · {2:N0} series · {3:N0} with gaps · {4:N0} missing · {5:N0} to confirm</value></data>
   <data name="FilmSeries_SummaryPlex" xml:space="preserve"><value> · {0:N0} matched from Plex</value></data>
   <data name="FilmSeries_Title" xml:space="preserve"><value>Film series</value></data>
   <data name="FilmSeries_UseLink" xml:space="preserve"><value>Use link</value></data>
@@ -1362,7 +1420,7 @@ If you close Kinorascope, the encode stops. Nothing is lost: the finished parts 
   <data name="Guide_RowResolution" xml:space="preserve"><value>Resolution / HDR (4K)</value></data>
   <data name="Guide_RowResolutionRule" xml:space="preserve"><value>2160p encodes about 3.5× slower than 1080p at the same preset (6 vs 21 fps at slow); HDR is kept as is.</value></data>
   <data name="Guide_RowTarget" xml:space="preserve"><value>Target size (2-pass)</value></data>
-  <data name="Guide_RowTargetRule" xml:space="preserve"><value>You choose the size, the quality follows (lower on hard films); about 1.4× the time and it cannot continue later after a stop.</value></data>
+  <data name="Guide_RowTargetRule" xml:space="preserve"><value>You choose the size, the quality follows (lower on hard films); with x265 two passes — about 1.4× the time, and it cannot continue later after a stop.</value></data>
   <data name="Guide_Title" xml:space="preserve"><value>How the settings affect the result</value></data>
   <data name="Health_AllLibraries" xml:space="preserve"><value>All libraries</value></data>
   <data name="Health_Cancel" xml:space="preserve"><value>Cancel</value></data>
@@ -1403,8 +1461,8 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Health_FindingDecodeFull" xml:space="preserve"><value>{0:N0} damaged frames in the whole file, the first at {1}: {2}</value></data>
   <data name="Health_FindingDualMono" xml:space="preserve"><value>Both sound channels are the same (mono in stereo).</value></data>
   <data name="Health_FindingIndexTail" xml:space="preserve"><value>Only the end of the index is missing ({0:N0} bytes) — the picture is whole, it plays fine.</value></data>
-  <data name="Health_FindingLength" xml:space="preserve"><value>{0:N0} min — TMDB says {1:N0} min.</value></data>
-  <data name="Health_FindingLengthParts" xml:space="preserve"><value>The {2} parts together: {0:N0} min — TMDB says {1:N0} min.</value></data>
+  <data name="Health_FindingLength" xml:space="preserve"><value>{0:N0} min — its known running time is {1:N0} min.</value></data>
+  <data name="Health_FindingLengthParts" xml:space="preserve"><value>The {2} parts together: {0:N0} min — its known running time is {1:N0} min.</value></data>
   <data name="Health_FindingMono" xml:space="preserve"><value>Mono sound.</value></data>
   <data name="Health_FindingNoIndex" xml:space="preserve"><value>No seek index — seeking is slow. Remux to MKV builds one.</value></data>
   <data name="Health_FindingNoVideo" xml:space="preserve"><value>No readable picture.</value></data>
@@ -1437,6 +1495,7 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Health_Problem" xml:space="preserve"><value>problem</value></data>
   <data name="Health_ProgressStarting" xml:space="preserve"><value>{0:N0} of {1:N0} · {2} — {3}</value></data>
   <data name="Health_ProgressTimed" xml:space="preserve"><value>{0:N0} of {1:N0} · running {2} · about {3} left · {4:0.0} s per file — {5}</value></data>
+  <data name="Health_ReadingRuntimes" xml:space="preserve"><value>Reading the films' running times…</value></data>
   <data name="Health_Remux" xml:space="preserve"><value>Remux to MKV</value></data>
   <data name="Health_RemuxDone" xml:space="preserve"><value>Written {0} ({1:N1} GB). Replace the original yourself when you are happy with it.</value></data>
   <data name="Health_RemuxHint" xml:space="preserve"><value>Copy the picture and sound into a new MKV with a fresh index, in your encode folder — the original is only read; you replace it yourself</value></data>
@@ -1520,7 +1579,8 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Libraries_SyncCancelled" xml:space="preserve"><value>Sync cancelled; the libraries scanned so far are up to date.</value></data>
   <data name="Libraries_SyncDecisions" xml:space="preserve"><value>Replaced films whose earlier decision was cleared: {0:N0} — they are analysed anew and start without a decision.</value></data>
   <data name="Libraries_SyncDriveWarning" xml:space="preserve"><value>A library lost more than 20 % of its items at once — check that its drive is connected before removing anything.</value></data>
-  <data name="Libraries_SyncFollowUps" xml:space="preserve"><value>The {0:N0} new and replaced titles are checked now in the background — Film series, Completeness, then Health (each page shows its progress).</value></data>
+  <data name="Libraries_SyncFollowUps" xml:space="preserve"><value>The {0:N0} new and replaced titles are checked now in the background — {1} (each page shows its progress).</value></data>
+  <data name="Libraries_SyncFollowUpsThen" xml:space="preserve"><value>{0}, then {1}</value></data>
   <data name="Libraries_SyncHint" xml:space="preserve"><value>Scan every library for new, replaced and deleted files and analyse what changed. The media folders are only read; nothing is deleted.</value></data>
   <data name="Libraries_SyncJobAdded" xml:space="preserve"><value>Added to the open job “{1}”: {0:N0}.</value></data>
   <data name="Libraries_SyncJobAddedPaused" xml:space="preserve"><value>Added to the open job “{1}”: {0:N0}. The job is paused — resume it on the Analysis page.</value></data>
@@ -1553,8 +1613,8 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="MatchState_Confirmed" xml:space="preserve"><value>Confirmed by you</value></data>
   <data name="MatchState_Matched" xml:space="preserve"><value>Matched</value></data>
   <data name="MatchState_NeedsConfirmation" xml:space="preserve"><value>Please confirm</value></data>
-  <data name="MatchState_NotFound" xml:space="preserve"><value>Not found on TMDB</value></data>
-  <data name="MatchState_NotListed" xml:space="preserve"><value>Not on TMDB</value></data>
+  <data name="MatchState_NotFound" xml:space="preserve"><value>Not found</value></data>
+  <data name="MatchState_NotListed" xml:space="preserve"><value>Not listed</value></data>
   <data name="MatchState_Unchecked" xml:space="preserve"><value>Not checked</value></data>
   <data name="Monitor_Commands" xml:space="preserve"><value>Commands</value></data>
   <data name="Monitor_CopyLog" xml:space="preserve"><value>Copy</value></data>
@@ -1697,6 +1757,31 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="SeriesSampling_EveryEpisode" xml:space="preserve"><value>Every episode</value></data>
   <data name="SeriesSampling_OnePerEncodeGroup" xml:space="preserve"><value>1 episode per encode group per season</value></data>
   <data name="SeriesSampling_OnePerSeason" xml:space="preserve"><value>1 episode per season</value></data>
+  <data name="Service_AnthropicApi" xml:space="preserve"><value>Anthropic API</value></data>
+  <data name="Service_ClaudeCode" xml:space="preserve"><value>Claude Code</value></data>
+  <data name="Service_Plex" xml:space="preserve"><value>Plex Media Server</value></data>
+  <data name="Service_Sends_AnthropicApi" xml:space="preserve"><value>Sends up to five frames of a film, its technical facts and its title and year to Anthropic, with your own API key.</value></data>
+  <data name="Service_Sends_ClaudeCode" xml:space="preserve"><value>Sends up to five frames of a film, its technical facts and its title and year to Anthropic, through your own Claude Code and plan.</value></data>
+  <data name="Service_Sends_Plex" xml:space="preserve"><value>Sends nothing: reads the database of Plex Media Server on this PC, without changing it.</value></data>
+  <data name="Service_Sends_Tmdb" xml:space="preserve"><value>Sends film and show titles with their years, and TMDB or IMDb ids, to TMDB, with your own TMDB key.</value></data>
+  <data name="Service_Sends_TvMaze" xml:space="preserve"><value>Sends show titles with their years, and IMDb ids, to TVmaze. No account or key.</value></data>
+  <data name="Service_Sends_Wikidata" xml:space="preserve"><value>Sends film ids (TMDB or IMDb) to Wikidata. No account or key.</value></data>
+  <data name="Service_Tmdb" xml:space="preserve"><value>TMDB</value></data>
+  <data name="Service_TvMaze" xml:space="preserve"><value>TVmaze</value></data>
+  <data name="Service_Wikidata" xml:space="preserve"><value>Wikidata</value></data>
+  <data name="Services_FeatureOff" xml:space="preserve"><value>Off — turn on {0}</value></data>
+  <data name="Services_FeatureServices" xml:space="preserve"><value>Uses: {0}</value></data>
+  <data name="Services_FeatureWorks" xml:space="preserve"><value>Works</value></data>
+  <data name="Services_FeaturesTitle" xml:space="preserve"><value>What works with these services</value></data>
+  <data name="Services_Intro" xml:space="preserve"><value>Turn a service off and the app stops using it; what it found is kept and comes back when you turn it on again. The features further down work with the services that are on.</value></data>
+  <data name="Services_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Services_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Services_OrderHint" xml:space="preserve"><value>When several services know the same thing, the first one in the list that has the film or show answers; the next one is asked only when the first has nothing for it.</value></data>
+  <data name="Services_OrderTitle" xml:space="preserve"><value>Which service answers first</value></data>
+  <data name="Services_PageOff" xml:space="preserve"><value>{0} is off: none of the services it needs is turned on. Turn on {1} in Settings → Online services.</value></data>
+  <data name="Services_Title" xml:space="preserve"><value>Services</value></data>
+  <data name="Services_UsedFor" xml:space="preserve"><value>Used for: {0}</value></data>
+  <data name="Services_UsedForNothing" xml:space="preserve"><value>Used for nothing yet</value></data>
   <data name="Settings_AiMaxEdge" xml:space="preserve"><value>Max long edge of AI images (px)</value></data>
   <data name="Settings_AutoFind" xml:space="preserve"><value>found automatically</value></data>
   <data name="Settings_BitrateAfterEncode" xml:space="preserve"><value>Measure the original and the encode when an encode finishes</value></data>
@@ -1806,8 +1891,8 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Settings_PlexFailed" xml:space="preserve"><value>{0} could not be read: {1}</value></data>
   <data name="Settings_PlexFound" xml:space="preserve"><value>Read {0}: {1:N0} film files, {2:N0} with a TMDB id.</value></data>
   <data name="Settings_PlexIds" xml:space="preserve"><value>Film ids from Plex</value></data>
-  <data name="Settings_PlexIdsHint" xml:space="preserve"><value>Off by default. Kinorascope reads the Plex Media Server database on this PC directly and read-only (it never changes it) — this is not supported by Plex, and a Plex update can change the database so that nothing is found. Each film's TMDB id is taken by its file path, so the film series check needs no search for it. Your own decisions always win.</value></data>
-  <data name="Settings_PlexIdsUse" xml:space="preserve"><value>Use the TMDB ids of my Plex Media Server for the film series</value></data>
+  <data name="Settings_PlexIdsHint" xml:space="preserve"><value>Off by default. Kinorascope reads the Plex Media Server database on this PC directly and read-only (it never changes it) — this is not supported by Plex, and a Plex update can change the database so that nothing is found. Each film's TMDB and IMDb ids are taken by its file path, so the film series check needs no search for it and the films' running times can be found by them. Your own decisions always win.</value></data>
+  <data name="Settings_PlexIdsUse" xml:space="preserve"><value>Use the film ids of my Plex Media Server</value></data>
   <data name="Settings_PlexNotFound" xml:space="preserve"><value>Plex's database was not found on this PC{0}.</value></data>
   <data name="Settings_PlexPathPlaceholder" xml:space="preserve"><value>Plex database — empty: found automatically</value></data>
   <data name="Settings_PlexTest" xml:space="preserve"><value>Test</value></data>
@@ -1828,7 +1913,7 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Settings_RescoreTitle" xml:space="preserve"><value>Rescore with the new settings?</value></data>
   <data name="Settings_ResumeDelay" xml:space="preserve"><value>Resume delay after reset (min)</value></data>
   <data name="Settings_Saved" xml:space="preserve"><value>Settings saved.</value></data>
-  <data name="Settings_SectionClaude" xml:space="preserve"><value>Claude CLI and models</value></data>
+  <data name="Settings_SectionClaude" xml:space="preserve"><value>Claude and its models</value></data>
   <data name="Settings_StorageFrames" xml:space="preserve"><value>Frames</value></data>
   <data name="Settings_StorageHint" xml:space="preserve"><value>Frames live only in the data folder. Purging never touches the media libraries; analysis records stay as history.</value></data>
   <data name="Settings_StorageLibrary" xml:space="preserve"><value>Library</value></data>
@@ -1842,7 +1927,7 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Settings_TabEncode" xml:space="preserve"><value>Encode</value></data>
   <data name="Settings_TabGeneral" xml:space="preserve"><value>General</value></data>
   <data name="Settings_TabMedia" xml:space="preserve"><value>Media tools</value></data>
-  <data name="Settings_TabOnline" xml:space="preserve"><value>Online data</value></data>
+  <data name="Settings_TabOnline" xml:space="preserve"><value>Online services</value></data>
   <data name="Settings_TabQuota" xml:space="preserve"><value>Quota guard</value></data>
   <data name="Settings_TabScoring" xml:space="preserve"><value>Scoring</value></data>
   <data name="Settings_TabStorage" xml:space="preserve"><value>Storage</value></data>
@@ -2106,6 +2191,9 @@ Open the official download page, install MKVToolNix from there, then come back t
   <data name="Tray_SuggestTitle" xml:space="preserve"><value>Analyse &amp; suggest</value></data>
   <data name="Tray_SuggestWaitsForEncode" xml:space="preserve"><value>Waits until the film being encoded is finished</value></data>
   <data name="Tray_Tooltip" xml:space="preserve"><value>Kinorascope — picture-quality analyzer</value></data>
+  <data name="TvMaze_Attribution" xml:space="preserve"><value>Show and episode data from TVmaze (tvmaze.com), licensed under CC BY-SA 4.0.</value></data>
+  <data name="Usage_ApiSubtitle" xml:space="preserve"><value>What your own API key used, against the limits in Settings → Claude &amp; quota.</value></data>
+  <data name="Usage_ApiTitle" xml:space="preserve"><value>Anthropic API</value></data>
   <data name="Usage_CallFailed" xml:space="preserve"><value>failed</value></data>
   <data name="Usage_CallOk" xml:space="preserve"><value>OK</value></data>
   <data name="Usage_Capacity" xml:space="preserve"><value>Capacity</value></data>
@@ -2120,7 +2208,8 @@ Open the official download page, install MKVToolNix from there, then come back t
   <data name="Usage_ColWeek" xml:space="preserve"><value>Week</value></data>
   <data name="Usage_ColWhen" xml:space="preserve"><value>When</value></data>
   <data name="Usage_ContextOfWindow" xml:space="preserve"><value> / {0:N0} ({1:P1})</value></data>
-  <data name="Usage_Description" xml:space="preserve"><value>5-hour and weekly utilization, context and token accounting per call.</value></data>
+  <data name="Usage_Description" xml:space="preserve"><value>What the AI assessment used — tokens and cost per call.</value></data>
+  <data name="Usage_DescriptionPlan" xml:space="preserve"><value>What the AI assessment used — tokens and cost per call, and your Claude plan's 5-hour and weekly utilization.</value></data>
   <data name="Usage_FiveHourWindow" xml:space="preserve"><value>5-hour window</value></data>
   <data name="Usage_Guard" xml:space="preserve"><value>Quota guard</value></data>
   <data name="Usage_LastCall" xml:space="preserve"><value>Last call</value></data>
@@ -2145,4 +2234,5 @@ Open the official download page, install MKVToolNix from there, then come back t
   <data name="VisibleDifference_SmallOnCloseLook" xml:space="preserve"><value>small differences on a close look</value></data>
   <data name="VisibleDifference_VeryHardToSee" xml:space="preserve"><value>very hard to see</value></data>
   <data name="VisibleDifference_Visible" xml:space="preserve"><value>visible loss</value></data>
+  <data name="Wikidata_Attribution" xml:space="preserve"><value>Running times of films from Wikidata (wikidata.org), available under CC0.</value></data>
 </root>

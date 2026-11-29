@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Claude through the user's own API key (official Anthropic C# SDK) — both editions. -->
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
+    <RootNamespace>Kinorascope.Infrastructure.AnthropicApi</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kinorascope.Infrastructure.Vision\Kinorascope.Infrastructure.Vision.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinorascope.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

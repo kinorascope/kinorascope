@@ -7,7 +7,11 @@ using Kinorascope.Infrastructure.Persistence.Conversions;
 
 namespace Kinorascope.Infrastructure.Persistence.Configurations;
 
-/// <summary>Maps <see cref="TrackedShow"/> (series completeness): reference episodes, candidates and ignores as JSON columns.</summary>
+/// <summary>
+/// Maps <see cref="TrackedShow"/> (series completeness) to <c>tracked_shows</c> — the user's ignores, numbering and season table as JSON —
+/// and its links to the services to <c>tracked_show_links</c>: one row per show and service, the match, the candidates and the
+/// service's facts (status, dates, episodes) as JSON.
+/// </summary>
 internal sealed class TrackedShowConfiguration : IEntityTypeConfiguration<TrackedShow>
 {
     /// <inheritdoc />
@@ -16,24 +20,23 @@ internal sealed class TrackedShowConfiguration : IEntityTypeConfiguration<Tracke
         builder.ToTable("tracked_shows");
         builder.HasKey(s => s.Id);
         builder.Ignore(s => s.DomainEvents);
-        builder.Ignore(s => s.IsLinked);
-        builder.Ignore(s => s.IsOwnerDecision);
-        builder.Ignore(s => s.HoldsTmdbData);
-        builder.Ignore(s => s.TmdbDataObtainedAtUtc);
         builder.HasOne<Library>().WithMany().HasForeignKey(s => s.LibraryId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(s => new { s.LibraryId, s.ShowTitle, s.ShowYear }).IsUnique();
         builder.Property(s => s.ShowTitle).IsRequired().HasMaxLength(500);
-        builder.Property(s => s.ExternalName).HasMaxLength(500);
-        builder.Property(s => s.ImdbId).HasMaxLength(20);
-        builder.Property(s => s.LastError).HasMaxLength(2000);
         builder.Property(s => s.IgnoreNote).HasMaxLength(2000);
-        builder.Property(s => s.NextEpisode)
-            .HasConversion((ValueConverter)new JsonValueConverter<NextEpisodeInfo>(), JsonValueConverter<NextEpisodeInfo>.Comparer)
-            .HasColumnName("next_episode");
-        Json<ReferenceEpisode>(builder, "_episodes", "episodes");
-        builder.Ignore(s => s.Episodes);
-        Json<ShowCandidate>(builder, "_candidates", "candidates");
-        builder.Ignore(s => s.Candidates);
+        builder.OwnsMany(s => s.Links, link =>
+        {
+            link.ToTable("tracked_show_links");
+            link.WithOwner().HasForeignKey("tracked_show_id");
+            link.HasKey("tracked_show_id", nameof(ShowLink.Service));
+            ServiceLinkMapping.Map(link);
+            link.Property(l => l.Facts)
+                .HasConversion((ValueConverter)new JsonValueConverter<ShowFacts>(), JsonValueConverter<ShowFacts>.Comparer)
+                .HasColumnName("facts");
+            link.Ignore(l => l.Episodes);
+            link.Ignore(l => l.Status);
+        });
+        builder.Navigation(s => s.Links).UsePropertyAccessMode(PropertyAccessMode.Field);
         Json<GapIgnore>(builder, "_ignores", "ignores");
         builder.Ignore(s => s.Ignores);
 

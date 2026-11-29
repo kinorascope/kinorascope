@@ -145,6 +145,7 @@
                     <TextBlock Text="{x:Static res:Strings.App_Title}" FontSize="22" FontWeight="SemiBold" />
                     <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.App_Subtitle}" />
                     <TextBlock Margin="0,12,0,0" Text="{Binding VersionText}" />
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{Binding EditionText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding DataFolderText}" />
                     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{x:Static res:Strings.About_Description}" />
                     <TextBlock Margin="0,16,0,6" FontWeight="SemiBold" Text="{x:Static res:Strings.About_Features}" />
@@ -164,14 +165,18 @@
                     </ItemsControl>
                     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{x:Static res:Strings.About_ReadOnly}" FontWeight="SemiBold" />
                     <TextBlock Margin="0,16,0,6" FontWeight="SemiBold" Text="{x:Static res:Strings.About_DataSources}" />
-                    <StackPanel Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding ShowsTmdb, Converter={StaticResource Visibility}}">
                         <Path Data="{StaticResource TmdbLogoGeometry}" Fill="{StaticResource TmdbLogoBrush}" Stretch="Uniform" Height="12" Margin="0,0,10,0"
                               VerticalAlignment="Center" />
                         <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_Attribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.About_Tools}" TextWrapping="Wrap" />
+                    <TextBlock Margin="0,6,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.TvMaze_Attribution}" TextWrapping="Wrap"
+                               Visibility="{Binding ShowsTvMaze, Converter={StaticResource Visibility}}" />
+                    <TextBlock Margin="0,6,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Wikidata_Attribution}" TextWrapping="Wrap"
+                               Visibility="{Binding ShowsWikidata, Converter={StaticResource Visibility}}" />
+                    <TextBlock Margin="0,8,0,0" Style="{StaticResource CardCaption}" Text="{Binding ToolsText}" TextWrapping="Wrap" />
                     <TextBlock Margin="0,16,0,6" FontWeight="SemiBold" Text="{x:Static res:Strings.About_Notices}" />
-                    <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.About_NoticeClaude}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource CardCaption}" Text="{Binding ClaudeNoticeText}" TextWrapping="Wrap" />
                     <TextBlock Margin="0,6,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.About_Trademarks}" TextWrapping="Wrap" />
                     <TextBlock Margin="0,6,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.About_Patents}" TextWrapping="Wrap" />
                     <TextBlock Margin="0,12,0,0" Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.About_Copyright}" TextWrapping="Wrap" />

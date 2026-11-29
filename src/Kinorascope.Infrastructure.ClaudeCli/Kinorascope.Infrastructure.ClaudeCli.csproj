@@ -6,9 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Kinorascope.Infrastructure\Kinorascope.Infrastructure.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Prompts\**\*.md;Prompts\**\*.json" />
+    <ProjectReference Include="..\Kinorascope.Infrastructure.Vision\Kinorascope.Infrastructure.Vision.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Kinorascope.Infrastructure.Tests" />

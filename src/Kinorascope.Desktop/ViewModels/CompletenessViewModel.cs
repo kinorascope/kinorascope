@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Analysis.Dataset;
 using Kinorascope.Application.Collection;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Reports;
 using Kinorascope.Desktop.Converters;
 using Kinorascope.Desktop.Resources;
@@ -57,6 +58,7 @@ public sealed partial class CompletenessViewModel : PageViewModel
     private readonly ActivityBoard _activities;
     private readonly DataChangeHub _changes;
     private readonly ILogger<CompletenessViewModel> _logger;
+    private readonly OnlineServiceRegistry _services;
     private List<ShowRowViewModel> _all = [];
     private CancellationTokenSource? _checkCancellation;
 
@@ -67,7 +69,10 @@ public sealed partial class CompletenessViewModel : PageViewModel
     /// <param name="activities">What runs now (the notification-area panel).</param>
     /// <param name="logger">Logger.</param>
     /// <param name="changes">Tells the other pages when a check changed the data.</param>
-    public CompletenessViewModel(UseCaseRunner runner, DialogService dialogs, ToastService toasts, ActivityBoard activities, DataChangeHub changes, ILogger<CompletenessViewModel> logger)
+    /// <param name="services">The online services: whether the ones the page needs are turned on.</param>
+    public CompletenessViewModel(
+        UseCaseRunner runner, DialogService dialogs, ToastService toasts, ActivityBoard activities, DataChangeHub changes, ILogger<CompletenessViewModel> logger,
+        OnlineServiceRegistry services)
     {
         _runner = runner;
         _dialogs = dialogs;
@@ -75,7 +80,15 @@ public sealed partial class CompletenessViewModel : PageViewModel
         _activities = activities;
         _changes = changes;
         _logger = logger;
+        _services = services;
         SelectedFilter = Filters[1];
+    }
+
+    private void ShowFeatureState()
+    {
+        IsFeatureOn = _services.State(AppFeature.SeriesCompleteness) == FeatureState.Available;
+        FeatureOffText = IsFeatureOn ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Services_PageOff,
+            ServiceTexts.Feature(AppFeature.SeriesCompleteness), ServiceTexts.Names(_services.Contributors(AppFeature.SeriesCompleteness), " / "));
     }
 
     /// <summary>Gets the filter options.</summary>
@@ -115,6 +128,20 @@ public sealed partial class CompletenessViewModel : PageViewModel
     [ObservableProperty]
     public partial bool IsSourceConfigured { get; set; } = true;
 
+    /// <summary>Gets a value indicating whether TMDB is built in (its logo, notice and the six-month note at the foot of the page).</summary>
+    public bool ShowsTmdb => _services.Edition.Has(ServiceId.Tmdb);
+
+    /// <summary>Gets a value indicating whether TVmaze is built in (its credit — its data is CC BY-SA 4.0).</summary>
+    public bool ShowsTvMaze => _services.Edition.Has(ServiceId.TvMaze);
+
+    /// <summary>Gets or sets a value indicating whether the services the page needs are turned on (otherwise it says which to turn on).</summary>
+    [ObservableProperty]
+    public partial bool IsFeatureOn { get; set; } = true;
+
+    /// <summary>Gets or sets why the page is off and which service to turn on.</summary>
+    [ObservableProperty]
+    public partial string FeatureOffText { get; set; } = string.Empty;
+
     /// <summary>Gets or sets a value indicating whether a check runs.</summary>
     [ObservableProperty]
     public partial bool IsChecking { get; set; }
@@ -147,9 +174,10 @@ public sealed partial class CompletenessViewModel : PageViewModel
             SummaryText = string.Format(CultureInfo.CurrentCulture, Strings.Completeness_Summary, s.Shows, s.Checked, s.Running, s.Complete, s.WithNewSeasons,
                 s.WithGaps, s.MissingEpisodes, s.NeedsConfirmation, s.NotListed, s.Unchecked, s.Ignored) +
                 (s.ToCheckAgain > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.TmdbAge_SummaryShows, s.ToCheckAgain) : string.Empty);
-            IsSourceConfigured = overview.SourceConfigured;
+            ShowFeatureState();
+            IsSourceConfigured = !IsFeatureOn || overview.SourceConfigured;
             var selectedKey = SelectedShow?.Row.Key;
-            _all = overview.Shows.Select(r => new ShowRowViewModel(r)).ToList();
+            _all = overview.Shows.Select(r => new ShowRowViewModel(r, overview.SourceName)).ToList();
             ApplyFilter(selectedKey);
         }
         catch (Exception ex)
@@ -251,7 +279,7 @@ public sealed partial class CompletenessViewModel : PageViewModel
                 Task.Run(() => h.HandleAsync(command, progress, token), token)).ConfigureAwait(true);
             if (result.IsFailure)
             {
-                if (automatic && result.Error!.Code == CheckSeriesHandler.NoKeyCode)
+                if (automatic && result.Error!.Code is CheckSeriesHandler.NoKeyCode or MetadataSources.NoServiceCode)
                 {
                     _logger.LogInformation("The series check after the sync is skipped: {Error}", result.Error.Message);
                 }
@@ -327,8 +355,8 @@ public sealed partial class CompletenessViewModel : PageViewModel
     }
 
     [RelayCommand]
-    private Task UseCandidateAsync(ShowCandidate? candidate) =>
-        candidate is null ? Task.CompletedTask : DecideAsync(ShowMatchChoice.UseId, candidate.ExternalId, null);
+    private Task UseCandidateAsync(LinkCandidate? candidate) =>
+        candidate is null ? Task.CompletedTask : DecideAsync(ShowMatchChoice.UseId, candidate.Id, null);
 
     [RelayCommand]
     private Task UseLinkAsync() => DecideAsync(ShowMatchChoice.UseLink, null, LinkText);
@@ -339,14 +367,14 @@ public sealed partial class CompletenessViewModel : PageViewModel
     [RelayCommand]
     private Task ResetMatchAsync() => DecideAsync(ShowMatchChoice.Reset, null, null);
 
-    private async Task DecideAsync(ShowMatchChoice choice, int? externalId, string? link)
+    private async Task DecideAsync(ShowMatchChoice choice, string? externalId, string? link)
     {
         if (SelectedShow is not { } show)
         {
             return;
         }
 
-        var command = new DecideShowMatchCommand(show.Row.Key, choice, externalId, link);
+        var command = new DecideShowMatchCommand(show.Row.Key, choice, externalId, link, show.Row.Source);
         var result = await _runner.RunAsync<DecideShowMatchHandler, Result>(h => Task.Run(() => h.HandleAsync(command, CancellationToken.None))).ConfigureAwait(true);
         if (result.IsFailure)
         {
@@ -465,11 +493,22 @@ public sealed class ShowRowViewModel
 {
     /// <summary>Initializes a new instance of the <see cref="ShowRowViewModel"/> class.</summary>
     /// <param name="row">The row.</param>
-    public ShowRowViewModel(ShowCompletenessRow row)
+    /// <param name="firstService">The name of the service asked first — named for a show no service answers yet.</param>
+    public ShowRowViewModel(ShowCompletenessRow row, string? firstService = null)
     {
         ArgumentNullException.ThrowIfNull(row);
         Row = row;
         var culture = CultureInfo.CurrentCulture;
+        // The texts name the service that answers for this show (TVmaze, TMDB …), never a fixed one.
+        ServiceName = row.Source is { } source ? ServiceTexts.Name(source) : firstService ?? Strings.Completeness_AnyService;
+        CandidatesHint = string.Format(culture, Strings.Completeness_CandidatesHint, ServiceName);
+        LinkHeader = string.Format(culture, Strings.Completeness_LinkHeader, ServiceName);
+        LinkPlaceholder = string.Format(culture, Strings.Completeness_LinkPlaceholder, ServiceName);
+        NotListedText = string.Format(culture, Strings.Completeness_NotListed, ServiceName);
+        OwnImdbHint = string.Format(culture, Strings.Completeness_OwnImdbHint, ServiceName);
+        NumberingHint = string.Format(culture, Strings.Completeness_NumberingHint, ServiceName);
+        TableHint = string.Format(culture, Strings.Completeness_TableHint, ServiceName);
+        TableServiceSeason = string.Format(culture, Strings.Completeness_TableTmdbSeason, ServiceName);
         var g = row.Gaps;
         StatusText = row.HasReference ? DisplayFormat.Enum("ShowStatus", row.Status)
             : row.NeedsNewCheck ? Strings.TmdbAge_StatusCheckAgain
@@ -479,7 +518,7 @@ public sealed class ShowRowViewModel
         MissingText = row.NumberingMayDiffer
             ? $"{BuildMissingText(g, culture)} · {Strings.Completeness_NumberingShort}"
             : BuildMissingText(g, culture);
-        DetailNumbering = row.NumberingMayDiffer ? Strings.Completeness_NumberingDetail : null;
+        DetailNumbering = row.NumberingMayDiffer ? string.Format(culture, Strings.Completeness_NumberingDetail, ServiceName) : null;
         NextText = row.Next is { } next ? NextEpisodeText(next, culture) : string.Empty;
         NeedsAttention = row.MatchState is ShowMatchState.NeedsConfirmation || !g.IsComplete || row.NeedsNewCheck;
 
@@ -488,7 +527,7 @@ public sealed class ShowRowViewModel
             : row.MatchState == ShowMatchState.Unchecked ? string.Empty : DisplayFormat.Enum("MatchState", row.MatchState);
         DetailChecked = row.CheckedAtUtc is { } checkedAt
             ? string.Format(culture, Strings.Completeness_DetailChecked, checkedAt.ToLocalTime().ToString("g", culture))
-            : row.TmdbDataRemovedAtUtc is { } removedAt
+            : row.DataRemovedAtUtc is { } removedAt
                 ? string.Format(culture, Strings.TmdbAge_DetailRemoved, removedAt.ToLocalTime().ToString("d", culture))
                 : Strings.Completeness_DetailNever;
         DetailError = row.LastError is null ? null : string.Format(culture, Strings.Completeness_DetailError, row.LastError);
@@ -521,8 +560,8 @@ public sealed class ShowRowViewModel
         SharedText = row.SharedWith.Count == 0
             ? null
             : string.Join(Environment.NewLine, row.SharedWith.Select(f => f.Seasons.Where(s => !ownSeasons.Contains(s)).ToList() is { Count: > 0 } theirs
-                ? string.Format(culture, Strings.Completeness_Shared, SeasonList(theirs), f.DisplayTitle)
-                : string.Format(culture, Strings.Completeness_SharedOverlap, f.DisplayTitle)));
+                ? string.Format(culture, Strings.Completeness_Shared, SeasonList(theirs), f.DisplayTitle, ServiceName)
+                : string.Format(culture, Strings.Completeness_SharedOverlap, f.DisplayTitle, ServiceName)));
         var firstSeason = row.Seasons.Count > 0 ? row.Seasons[0].Season : 1;
         TableRows = row.SeasonTable.Count > 0
             ? new ObservableCollection<SeasonTableRowViewModel>(row.SeasonTable.Select(r => new SeasonTableRowViewModel(r)))
@@ -532,6 +571,33 @@ public sealed class ShowRowViewModel
 
     /// <summary>Gets the row.</summary>
     public ShowCompletenessRow Row { get; }
+
+    /// <summary>Gets the name of the service that answers for the show (its page button, the link box, *Not on …*).</summary>
+    public string ServiceName { get; }
+
+    /// <summary>Gets the hint above the candidates, naming the service.</summary>
+    public string CandidatesHint { get; }
+
+    /// <summary>Gets the line above the link box, naming the service.</summary>
+    public string LinkHeader { get; }
+
+    /// <summary>Gets the link box's placeholder, naming the service.</summary>
+    public string LinkPlaceholder { get; }
+
+    /// <summary>Gets the text of the button that marks the show as not listed at the service.</summary>
+    public string NotListedText { get; }
+
+    /// <summary>Gets the hint of the user's own IMDb id, naming the service.</summary>
+    public string OwnImdbHint { get; }
+
+    /// <summary>Gets the hint of the episode numbering, naming the service.</summary>
+    public string NumberingHint { get; }
+
+    /// <summary>Gets the hint of the season table, naming the service.</summary>
+    public string TableHint { get; }
+
+    /// <summary>Gets the season table's "= … season" label, naming the service.</summary>
+    public string TableServiceSeason { get; }
 
     /// <summary>Gets the title (with the TMDB name when it differs).</summary>
     public string Title { get; }
@@ -837,12 +903,12 @@ public sealed class SeasonTableRowViewModel
 }
 
 /// <summary>A candidate of the detail panel.</summary>
-public sealed class CandidateItem(ShowCandidate candidate, CultureInfo culture)
+public sealed class CandidateItem(LinkCandidate candidate, CultureInfo culture)
 {
     /// <summary>Gets the candidate.</summary>
-    public ShowCandidate Candidate { get; } = candidate;
+    public LinkCandidate Candidate { get; } = candidate;
 
     /// <summary>Gets the line text.</summary>
     public string Text { get; } = string.Format(culture, Strings.Completeness_CandidateLine, candidate.Name,
-        candidate.FirstAirYear?.ToString(culture) ?? Strings.Common_None, candidate.Similarity);
+        candidate.Year?.ToString(culture) ?? Strings.Common_None, candidate.Similarity);
 }

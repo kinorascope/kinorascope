@@ -44,6 +44,12 @@ public partial class ItemDetailView
             return;
         }
 
+        // The bitrate graph moves its view with ← → once it has the keys (a click on it): the frames stay where they are.
+        if (e.Key is System.Windows.Input.Key.Left or System.Windows.Input.Key.Right && System.Windows.Input.Keyboard.FocusedElement is Controls.BitrateChart)
+        {
+            return;
+        }
+
         e.Handled = e.Key switch
         {
             System.Windows.Input.Key.Left => model.StepFrame(-1),

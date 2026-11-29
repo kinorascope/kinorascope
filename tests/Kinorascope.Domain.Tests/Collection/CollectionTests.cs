@@ -244,14 +244,14 @@ public sealed class CollectionTests
         var waiting = TrackedShow.Track(LibraryId.New(), "XRQ", 2009, Now);
         waiting.ApplyAutomaticMatch(new ShowMatchDecision(ShowMatchState.NeedsConfirmation, null, []), Now);
 
-        ShowRefreshPolicy.IsDue(TrackedShow.Track(LibraryId.New(), "New", 2020, Now), false, Now).ShouldBeTrue();
-        ShowRefreshPolicy.IsDue(running, false, Now).ShouldBeTrue();
-        ShowRefreshPolicy.IsDue(ended, false, Now).ShouldBeFalse();
-        ShowRefreshPolicy.IsDue(ended, true, Now).ShouldBeTrue();
-        ShowRefreshPolicy.IsDue(oldEnded, false, Now).ShouldBeTrue();
-        ShowRefreshPolicy.IsDue(waiting, true, Now).ShouldBeFalse("it waits for the user");
+        ShowRefreshPolicy.IsDue(TrackedShow.Track(LibraryId.New(), "New", 2020, Now), null, false, Now).ShouldBeTrue();
+        ShowRefreshPolicy.IsDue(running, running.Tmdb, false, Now).ShouldBeTrue();
+        ShowRefreshPolicy.IsDue(ended, ended.Tmdb, false, Now).ShouldBeFalse();
+        ShowRefreshPolicy.IsDue(ended, ended.Tmdb, true, Now).ShouldBeTrue();
+        ShowRefreshPolicy.IsDue(oldEnded, oldEnded.Tmdb, false, Now).ShouldBeTrue();
+        ShowRefreshPolicy.IsDue(waiting, waiting.Tmdb, true, Now).ShouldBeFalse("it waits for the user");
         running.SetIgnored(true, null, Now);
-        ShowRefreshPolicy.IsDue(running, true, Now).ShouldBeFalse();
+        ShowRefreshPolicy.IsDue(running, running.Tmdb, true, Now).ShouldBeFalse();
     }
 
     private static TrackedShow Linked(ShowStatus status, DateTime checkedAt)

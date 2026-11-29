@@ -2,10 +2,11 @@ using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Application.Settings;
+using Kinorascope.Domain.Common;
 using Kinorascope.Domain.Usage;
 using Kinorascope.Infrastructure.ClaudeCli.Execution;
-using Kinorascope.Infrastructure.ClaudeCli.Prompts;
-using Kinorascope.Infrastructure.Imaging;
+using Kinorascope.Infrastructure.Vision;
+using Kinorascope.Infrastructure.Vision.Prompts;
 
 namespace Kinorascope.Infrastructure.ClaudeCli.Assessment;
 
@@ -23,6 +24,13 @@ public sealed class ClaudeCliVisionAssessor(
     IDataFolder dataFolder,
     ILogger<ClaudeCliVisionAssessor> logger) : IVisionQualityAssessor
 {
+    /// <inheritdoc />
+    public ServiceId Service => ServiceId.ClaudeCode;
+
+    /// <inheritdoc />
+    /// <remarks>Claude Code's readiness shows only when it is called (the runner refuses without the consent).</remarks>
+    public bool IsConfigured => true;
+
     /// <inheritdoc />
     public string PromptVersion => PromptLibrary.CurrentVersion;
 
@@ -42,11 +50,11 @@ public sealed class ClaudeCliVisionAssessor(
         try
         {
             call = transport == ImageTransport.FilePathReadTool
-                ? CreateCall(request, claude, prompt: VisionMessageBuilder.BuildText(request, includePaths: true), stdin: null, tools: "Read",
+                ? CreateCall(request, claude, prompt: VisionText.Build(request, includePaths: true), stdin: null, tools: "Read",
                     directories: [dataFolder.FramesRoot])
                 : CreateCall(request, claude, prompt: null, stdin: VisionMessageBuilder.BuildStreamJsonMessage(request, File.ReadAllBytes), tools: string.Empty,
                     directories: []);
-            imageTraces = DescribeImages(request.Images);
+            imageTraces = ImageTraces.Describe(request.Images);
         }
         catch (IOException ex)
         {
@@ -70,7 +78,7 @@ public sealed class ClaudeCliVisionAssessor(
             transport.ToString(),
             request.Metadata.Title is not null,
             request.AnalysisId?.Value,
-            VisionMessageBuilder.BuildText(request, includePaths: transport == ImageTransport.FilePathReadTool),
+            VisionText.Build(request, includePaths: transport == ImageTransport.FilePathReadTool),
             imageTraces,
             run.Transcript.Result?.StructuredOutput ?? run.Transcript.Result?.ResultText ?? run.ErrorMessage);
         var report = run.ToReport() is { } callReport ? callReport with { Trace = trace } : null;
@@ -90,28 +98,6 @@ public sealed class ClaudeCliVisionAssessor(
 
         return VisionAssessmentOutcome.Success(verdict, report!);
     }
-
-    /// <summary>Describes the images as sent: kind, index, position, pixel size and bytes.</summary>
-    /// <param name="images">The images of the request.</param>
-    /// <returns>The image traces.</returns>
-    internal static IReadOnlyList<AiImageTrace> DescribeImages(IReadOnlyList<VisionImage> images) =>
-        images.Select(image =>
-            {
-                // The trace is informational: an unreadable header must never block the AI call itself.
-                (int Width, int Height)? size;
-                try
-                {
-                    size = JpegDimensions.Read(image.AbsolutePath);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    size = null;
-                }
-
-                var file = new FileInfo(image.AbsolutePath);
-                return new AiImageTrace(image.Kind, image.Index, image.Timestamp.TotalSeconds, size?.Width, size?.Height, file.Exists ? file.Length : 0);
-            })
-            .ToList();
 
     private static ClaudeCliCall CreateCall(
         VisionAssessmentRequest request, ClaudeSettings claude, string? prompt, string? stdin, string tools, IReadOnlyList<string> directories) =>

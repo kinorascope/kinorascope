@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What every AI provider shares (both editions): the rubric and the schema, the verdict parser, the message text, the image traces. -->
+  <PropertyGroup>
+    <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
+    <RootNamespace>Kinorascope.Infrastructure.Vision</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kinorascope.Infrastructure\Kinorascope.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Prompts\**\*.md;Prompts\**\*.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinorascope.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

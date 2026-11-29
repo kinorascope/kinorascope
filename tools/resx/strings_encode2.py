@@ -115,7 +115,7 @@ STRINGS = {
     "Guide_RowAudio": "Audio conversion",
     "Guide_RowAudioRule": "Only size: DTS-HD MA / TrueHD (3–5 Mbit/s) → AC-3 640k saves 2–3 GB on a 2-hour film; copied tracks stay bit-identical. Atmos / DTS:X objects are lost by a conversion.",
     "Guide_RowTarget": "Target size (2-pass)",
-    "Guide_RowTargetRule": "You choose the size, the quality follows (lower on hard films); about 1.4× the time and it cannot continue later after a stop.",
+    "Guide_RowTargetRule": "You choose the size, the quality follows (lower on hard films); with x265 two passes — about 1.4× the time, and it cannot continue later after a stop.",
     "Guide_RowExtras": "Tune / extra x265 parameters",
     "Guide_RowExtrasRule": "Fine-tuning for special cases: tune grain keeps grain (bigger file), aq-mode 3 (default here) protects dark scenes.",
     "Guide_QualityHeader": "How quality is measured",

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Shared infrastructure: file system (read-only guard), settings, secrets, frame store, process runner, logging setup, TMDB client. -->
+  <!-- Shared infrastructure: file system (read-only guard), settings, secrets, frame store, process runner, logging setup (both editions). -->
   <PropertyGroup>
     <TargetFramework>$(KinorascopeWindowsTfm)</TargetFramework>
     <RootNamespace>Kinorascope.Infrastructure</RootNamespace>

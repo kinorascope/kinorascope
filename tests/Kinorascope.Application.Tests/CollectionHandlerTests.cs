@@ -17,6 +17,7 @@ public sealed class CollectionHandlerTests
     private readonly FakeOwnedEpisodes _owned = new();
     private readonly FakeTrackedShows _shows = new();
     private readonly TmdbCheckGate _gate = new();
+    private readonly FakeSettings _settings = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -28,9 +29,18 @@ public sealed class CollectionHandlerTests
         new(id, name, $"tt{id:0000000}", status, new DateOnly(2020, 1, 1), null, next,
             [.. Enumerable.Range(1, seasons).SelectMany(s => Enumerable.Range(1, episodes).Select(e => new ReferenceEpisode(s, e, new DateOnly(2020 + s, 1, e), 45, $"E{e}")))]);
 
-    private CheckSeriesHandler Check() => new(_source, _owned, _shows, _shows, _clock, _gate, NullLogger<CheckSeriesHandler>.Instance);
+    private MetadataSources Sources() => TestServices.Sources(_source, settings: _settings);
 
-    private GetSeriesCompletenessHandler Overview() => new(_owned, _shows, _source, _clock);
+    private MetadataSources Sources(FakeSeriesSource tvmaze) =>
+        new([_source, tvmaze], [], TestServices.Registry(_settings));
+
+    private CheckSeriesHandler Check(FakeSeriesSource tvmaze) => new(Sources(tvmaze), _owned, _shows, _shows, _clock, _gate, NullLogger<CheckSeriesHandler>.Instance);
+
+    private GetSeriesCompletenessHandler Overview(FakeSeriesSource tvmaze) => new(_owned, _shows, Sources(tvmaze), _clock);
+
+    private CheckSeriesHandler Check() => new(Sources(), _owned, _shows, _shows, _clock, _gate, NullLogger<CheckSeriesHandler>.Instance);
+
+    private GetSeriesCompletenessHandler Overview() => new(_owned, _shows, Sources(), _clock);
 
     [Fact]
     public async Task First_check_matches_clear_shows_downloads_them_and_leaves_ambiguous_ones_to_the_user()
@@ -60,6 +70,90 @@ public sealed class CollectionHandlerTests
     }
 
     [Fact]
+    public async Task With_the_series_services_turned_off_nothing_is_called_and_the_data_comes_back_when_they_are_on_again()
+    {
+        _owned.Add(Key("Quillon", 2002), Episodes(1, 1, 2, 4));
+        _source.Hits["Quillon"] = [new ShowSearchHit(5, "Quillon", null, new DateOnly(2002, 7, 12))];
+        _source.Shows[5] = Reference(5, "Quillon", ShowStatus.Ended, 1, 4);
+        await Check().HandleAsync(new CheckSeriesCommand(), null, Ct);
+        _source.ShowCalls.Clear();
+        _source.SearchCalls = 0;
+
+        _settings.Current.Services.Off.AddRange(["tmdb", "tvmaze"]);
+        (await Check().HandleAsync(new CheckSeriesCommand(CheckAll: true), null, Ct)).Error!.Code.ShouldBe(MetadataSources.NoServiceCode);
+        _source.ShowCalls.ShouldBeEmpty();
+        _source.SearchCalls.ShouldBe(0);
+        (await Overview().HandleAsync(Ct)).SourceConfigured.ShouldBeFalse("the page says the services are off");
+        _shows.Items.Single().LinkAt(ServiceId.Tmdb)!.Episodes.Count.ShouldBe(4, "a service turned off keeps what it found");
+
+        _settings.Current.Services.Off.Clear();
+        (await Overview().HandleAsync(Ct)).Shows.Single().Gaps.MissingEpisodes.Select(e => e.Code).ShouldBe(["S01E03"]);
+    }
+
+    [Fact]
+    public async Task A_show_tmdb_does_not_find_is_answered_by_tvmaze_found_by_its_imdb_id()
+    {
+        var tvmaze = new FakeSeriesSource { Service = ServiceId.TvMaze, SplitsTwoPartEpisodes = true };
+        _owned.Add(Key("Quillon", 2002), Episodes(1, 1, 2, 4));
+        _owned.Add(Key("Vael", 2022), Episodes(1, 1));
+        _source.Hits["Vael"] = [new ShowSearchHit(1, "VAEL", null, new DateOnly(2022, 2, 20))];
+        _source.Shows[1] = Reference(1, "VAEL", ShowStatus.Running, 1, 1);
+        tvmaze.ImdbHits["tt0000042"] = new ShowSearchHit(77, "Quillon", null, new DateOnly(2002, 7, 12));
+        tvmaze.Shows[77] = Reference(77, "Quillon", ShowStatus.Ended, 1, 4);
+        var show = TrackedShow.Track(Key("Quillon", 2002).LibraryId, "Quillon", 2002, _clock.UtcNow);
+        show.SetOwnerImdbId("tt0000042", _clock.UtcNow);
+        _shows.Add(show);
+
+        var report = (await Check(tvmaze).HandleAsync(new CheckSeriesCommand(), null, Ct)).Value;
+
+        report.Updated.ShouldBe(2);
+        tvmaze.SearchCalls.ShouldBe(0, "found by the IMDb id, no title search");
+        tvmaze.ShowCalls.ShouldBe([77], "TVmaze is not asked for the show TMDB has");
+        var quillon = _shows.Items.Single(s => s.ShowTitle == "Quillon");
+        quillon.LinkAt(ServiceId.Tmdb)!.State.ShouldBe(ShowMatchState.NotFound);
+        quillon.LinkAt(ServiceId.TvMaze)!.Source.ShouldBe(LinkSource.Crosswalk);
+        var row = (await Overview(tvmaze).HandleAsync(Ct)).Shows.Single(s => s.Key.ShowTitle == "Quillon");
+        row.Source.ShouldBe(ServiceId.TvMaze);
+        row.Gaps.MissingEpisodes.Select(e => e.Code).ShouldBe(["S01E03"]);
+        row.ReferencePage!.ToString().ShouldContain("tvmaze");
+    }
+
+    [Fact]
+    public async Task Without_a_tmdb_key_tvmaze_answers_and_tmdb_turned_off_is_not_asked()
+    {
+        var tvmaze = new FakeSeriesSource { Service = ServiceId.TvMaze };
+        _owned.Add(Key("Vael", 2022), Episodes(1, 1));
+        tvmaze.Hits["Vael"] = [new ShowSearchHit(5, "VAEL", null, new DateOnly(2022, 2, 20))];
+        tvmaze.Shows[5] = Reference(5, "VAEL", ShowStatus.Running, 1, 2);
+        _source.Configured = false;
+
+        (await Check(tvmaze).HandleAsync(new CheckSeriesCommand(), null, Ct)).IsSuccess.ShouldBeTrue();
+        _source.SearchCalls.ShouldBe(0);
+        tvmaze.ShowCalls.ShouldBe([5]);
+
+        _source.Configured = true;
+        _settings.Current.Services.Off.Add("tmdb");
+        (await Check(tvmaze).HandleAsync(new CheckSeriesCommand(CheckAll: true), null, Ct)).IsSuccess.ShouldBeTrue();
+        _source.SearchCalls.ShouldBe(0, "a service turned off is never called");
+    }
+
+    [Fact]
+    public async Task A_double_length_file_covers_the_two_numbers_tvmaze_gives_a_two_part_episode()
+    {
+        var tvmaze = new FakeSeriesSource { Service = ServiceId.TvMaze, SplitsTwoPartEpisodes = true };
+        _settings.Current.Services.Off.Add("tmdb");
+        // The user's files: S01E01 of double length (the two-part pilot) and E02–E05; TVmaze numbers the pilot E01 + E02.
+        _owned.Add(Key("Quillon", 2002), [
+            new OwnedEpisode(1, 1, 1, 88 * 60), new OwnedEpisode(1, 2, 2, 44 * 60), new OwnedEpisode(1, 3, 3, 44 * 60),
+            new OwnedEpisode(1, 4, 4, 44 * 60), new OwnedEpisode(1, 5, 5, 44 * 60)]);
+        tvmaze.Hits["Quillon"] = [new ShowSearchHit(9, "Quillon", null, new DateOnly(2002, 7, 12))];
+        tvmaze.Shows[9] = Reference(9, "Quillon", ShowStatus.Ended, 1, 6);
+        await Check(tvmaze).HandleAsync(new CheckSeriesCommand(), null, Ct);
+
+        (await Overview(tvmaze).HandleAsync(Ct)).Shows.Single().Gaps.IsComplete.ShouldBeTrue("the double file holds E01 and E02, E06 is the fifth file");
+    }
+
+    [Fact]
     public async Task An_added_episode_leaves_the_list_without_a_new_check()
     {
         _owned.Add(Key("Quillon", 2002), Episodes(1, 1, 2, 4));
@@ -85,8 +179,8 @@ public sealed class CollectionHandlerTests
         _source.Shows[11] = Reference(11, "Starlane Frontier", ShowStatus.Ended, 2, 2);
         await Check().HandleAsync(new CheckSeriesCommand(), null, Ct);
 
-        var decide = new DecideShowMatchHandler(_source, _shows, _shows, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
-        (await decide.HandleAsync(new DecideShowMatchCommand(Key("QSF Starlane Frontier", 2009), ShowMatchChoice.UseId, 11), Ct)).IsSuccess.ShouldBeTrue();
+        var decide = new DecideShowMatchHandler(Sources(), _shows, _shows, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
+        (await decide.HandleAsync(new DecideShowMatchCommand(Key("QSF Starlane Frontier", 2009), ShowMatchChoice.UseId, "11"), Ct)).IsSuccess.ShouldBeTrue();
         _source.SearchCalls = 0;
         await Check().HandleAsync(new CheckSeriesCommand(CheckAll: true), null, Ct);
 
@@ -103,7 +197,7 @@ public sealed class CollectionHandlerTests
         _owned.Add(Key("Crown Of Embers", 2011), Episodes(1, 1));
         _source.ImdbHits["tt7700001"] = new ShowSearchHit(71399, "Crown of Embers", null, new DateOnly(2011, 4, 17));
         _source.Shows[71399] = Reference(71399, "Crown of Embers", ShowStatus.Ended, 1, 1);
-        var decide = new DecideShowMatchHandler(_source, _shows, _shows, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
+        var decide = new DecideShowMatchHandler(Sources(), _shows, _shows, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
 
         (await decide.HandleAsync(new DecideShowMatchCommand(Key("Crown Of Embers", 2011), ShowMatchChoice.UseLink, Link: "https://www.imdb.com/title/tt7700001/"), Ct))
             .IsSuccess.ShouldBeTrue();
@@ -196,7 +290,7 @@ public sealed class CollectionHandlerTests
         _source.Shows[88474] = new ShowReference(88474, "Lumenarc", "tt7395695", ShowStatus.Ended, new DateOnly(2014, 3, 9), new DateOnly(2020, 4, 20), null,
             [.. Enumerable.Range(1, 13).SelectMany(n => new[] { new ReferenceEpisode(1, n, new DateOnly(2014, 3, 9), 45, $"Voyage {n}"), new ReferenceEpisode(2, n, new DateOnly(2020, 3, 9), 43, $"Shores {n}") })]);
         await Check().HandleAsync(new CheckSeriesCommand(), null, Ct);
-        var decide = new DecideShowMatchHandler(_source, _shows, _shows, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
+        var decide = new DecideShowMatchHandler(Sources(), _shows, _shows, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
         (await decide.HandleAsync(new DecideShowMatchCommand(shores, ShowMatchChoice.UseLink, Link: "https://www.themoviedb.org/tv/88474-lumenarc"), Ct)).IsSuccess.ShouldBeTrue();
 
         var rows = (await Overview().HandleAsync(Ct)).Shows;
@@ -312,7 +406,11 @@ public sealed class CollectionHandlerTests
 
         public bool IsConfigured => Configured;
 
-        public string Name => "TMDB";
+        public ServiceId Service { get; init; } = ServiceId.Tmdb;
+
+        public string Name => Service == ServiceId.Tmdb ? "TMDB" : "TVmaze";
+
+        public bool SplitsTwoPartEpisodes { get; init; }
 
         public Task<IReadOnlyList<ShowSearchHit>> SearchShowsAsync(string title, int? year, CancellationToken cancellationToken)
         {
@@ -331,7 +429,7 @@ public sealed class CollectionHandlerTests
 
         public Task<string> TestConnectionAsync(string? candidateKey, CancellationToken cancellationToken) => Task.FromResult("ok");
 
-        public Uri ShowPage(int externalId) => new($"https://www.themoviedb.org/tv/{externalId}");
+        public Uri ShowPage(int externalId) => Service == ServiceId.Tmdb ? new($"https://www.themoviedb.org/tv/{externalId}") : new($"https://www.tvmaze.com/shows/{externalId}");
     }
 
     internal sealed class FakeOwnedEpisodes : IOwnedEpisodeReadModel

@@ -42,7 +42,7 @@ public sealed record TmdbAgeRunReport(TmdbLaneRun Series, TmdbLaneRun Films, int
     public bool Changed => HealthRevised > 0 || Changes(Series) || Changes(Films);
 
     private static bool Finished(TmdbLaneRun lane) =>
-        lane.Outcome == TmdbLaneOutcome.Done && lane.Refresh?.Stop is null or TmdbRefreshStop.None or TmdbRefreshStop.NoKey;
+        lane.Outcome == TmdbLaneOutcome.Done && lane.Refresh?.Stop is null or TmdbRefreshStop.None or TmdbRefreshStop.NoKey or TmdbRefreshStop.TurnedOff;
 
     private static bool Changes(TmdbLaneRun lane) => lane.Removed > 0 || (lane.Refresh is { } refresh && refresh.Refreshed + refresh.Failed > 0);
 }

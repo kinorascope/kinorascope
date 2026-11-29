@@ -214,7 +214,7 @@
                           GridLinesVisibility="Horizontal" Background="Transparent">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{x:Static res:Strings.Detail_HistoryCreated}" Binding="{Binding CreatedAtUtc, Converter={StaticResource LocalTime}}" Width="160" />
-                        <DataGridTextColumn Header="{x:Static res:Strings.Detail_HistoryStatus}" Binding="{Binding Status}" Width="120" />
+                        <DataGridTextColumn Header="{x:Static res:Strings.Detail_HistoryStatus}" Binding="{Binding Status, Converter={StaticResource EnumDisplay}, ConverterParameter=AnalysisStatus}" Width="140" />
                         <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColFinal}" Binding="{Binding FinalScore, Converter={StaticResource Score}}" Width="70" />
                         <DataGridTextColumn Header="{x:Static res:Strings.Catalog_ColTier}" Binding="{Binding Tier, Converter={StaticResource EnumDisplay}, ConverterParameter=Tier}" Width="120" />
                         <DataGridTextColumn Header="{x:Static res:Strings.Detail_HistoryVerdicts}" Binding="{Binding VerdictCount}" Width="90" />

@@ -5,6 +5,7 @@ using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Analysis.Dataset;
 using Kinorascope.Application.Catalog;
 using Kinorascope.Application.Reports;
@@ -367,7 +368,7 @@ public sealed partial class DashboardViewModel(
             _followsAi = true;
             ai.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(AiCapability.IsAvailable))
+                if (e.PropertyName == nameof(AiCapability.HasPlanLimits))
                 {
                     OnPropertyChanged(nameof(KindOptions));
                     Build();
@@ -388,7 +389,7 @@ public sealed partial class DashboardViewModel(
         }
     }
 
-    private bool Shown(DashboardCardKind kind) => kind != DashboardCardKind.Quota || ai.IsAvailable;
+    private bool Shown(DashboardCardKind kind) => kind != DashboardCardKind.Quota || ai.HasPlanLimits;
 
     private string? Name(string? libraryId) => libraryId is null ? null : _stats?.Libraries.FirstOrDefault(library => library.Id.ToString() == libraryId)?.Name ?? "?";
 
@@ -747,22 +748,42 @@ public sealed record DistributionView(string LibraryName, IReadOnlyList<BarView>
 
 /// <summary>The About page.</summary>
 /// <param name="dataFolder">Data folder.</param>
-public sealed class AboutViewModel(Kinorascope.Application.Abstractions.IDataFolder dataFolder) : PageViewModel
+/// <param name="edition">The edition (named under the version; the notices of the services it built in).</param>
+public sealed class AboutViewModel(Kinorascope.Application.Abstractions.IDataFolder dataFolder, EditionInfo edition) : PageViewModel
 {
     /// <summary>Gets the version text.</summary>
     public string VersionText { get; } = string.Format(CultureInfo.CurrentCulture, Strings.About_Version,
         typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
 
+    /// <summary>Gets the edition's name.</summary>
+    public string EditionText { get; } = edition.Edition == AppEdition.Full ? Strings.About_EditionFull : Strings.About_EditionStore;
+
     /// <summary>Gets the data folder text.</summary>
     public string DataFolderText { get; } = string.Format(CultureInfo.CurrentCulture, Strings.About_DataFolder, dataFolder.Root);
 
-    /// <summary>Gets what the app does, one short line each.</summary>
+    /// <summary>Gets a value indicating whether TMDB is built in (its logo and notice are shown).</summary>
+    public bool ShowsTmdb { get; } = edition.Has(ServiceId.Tmdb);
+
+    /// <summary>Gets a value indicating whether TVmaze is built in (its credit is shown — its data is CC BY-SA 4.0).</summary>
+    public bool ShowsTvMaze { get; } = edition.Has(ServiceId.TvMaze);
+
+    /// <summary>Gets a value indicating whether Wikidata is built in (its credit is shown — its data is CC0).</summary>
+    public bool ShowsWikidata { get; } = edition.Has(ServiceId.Wikidata);
+
+    /// <summary>Gets the tools line — Claude Code named only where it is built in.</summary>
+    public string ToolsText { get; } = edition.Has(ServiceId.ClaudeCode) ? Strings.About_Tools + " " + Strings.About_ToolsClaudeCode : Strings.About_Tools;
+
+    /// <summary>Gets the AI verdict's notice — the ways to Claude the edition has (the API in both, Claude Code in the Full one).</summary>
+    public string ClaudeNoticeText { get; } = edition.Has(ServiceId.ClaudeCode) ? Strings.About_NoticeClaude : Strings.About_NoticeAnthropicApi;
+
+    /// <summary>Gets what the app does, one short line each — only what the edition offers.</summary>
     public IReadOnlyList<string> Features { get; } =
     [
         Strings.About_FeatureCatalogue,
         Strings.About_FeatureQuality,
         Strings.About_FeatureReview,
-        Strings.About_FeatureCollections,
+        .. edition.Offers(AppFeature.FilmSeries) ? [Strings.About_FeatureCollections]
+            : edition.Offers(AppFeature.SeriesCompleteness) ? [Strings.About_FeatureEpisodes] : Array.Empty<string>(),
         Strings.About_FeatureHealth,
         Strings.About_FeatureEncode,
         Strings.About_FeatureDashboard,

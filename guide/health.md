@@ -20,12 +20,19 @@ For every file, the quick check reads a few small pieces instead of the whole fi
 - **Decode samples.** It decodes six short pieces (4 seconds each) spread over the file and notes damaged pictures. In the same pieces
   it measures the first sound track: its [loudness](glossary.md#loudness) and the difference between the left and the right channel,
   to find silent, very quiet or mono sound.
-- **The length against TMDB.** A film whose length differs by more than 10 % from TMDB's runtime, and an episode shorter than 70 % of
-  it, get a warning. For films, the runtime comes from the [Film series](film-series.md) check; for episodes, from the
-  [Completeness](completeness.md) check of a show that uses the numbering *Numbers in the file names*. Without them this step is
-  skipped. The warning follows TMDB's data: when TMDB's runtime changes at the six-monthly refresh, it is judged again with the new
-  runtime, and when the film's or show's TMDB data is removed (see [How long TMDB data is kept](completeness.md#how-long-tmdb-data-is-kept)),
-  the warning goes with it — no file is read for that.
+- **The length against the known running time.** A film whose length differs by more than 10 % from its known running time, and
+  an episode shorter than 70 % of it, get a warning. The running time comes from the [online services](online-services.md) that
+  are on, the first in their order that has one:
+  - for films, TMDB (the Full edition, read by the [Film series](film-series.md) check) or Wikidata, read at the start of this
+    check by the films' ids from Plex Media Server — turn on **Film ids from Plex** in
+    [Settings → Online services](settings.md#online-services) for it (it is off by default); in the Full edition Wikidata also
+    uses the films' TMDB ids;
+  - for episodes, TVmaze or TMDB (the Full edition), from the [Completeness](completeness.md) check of a show that uses the
+    numbering *Numbers in the file names*.
+
+  Without a running time this step is skipped. The warning follows the data: when a running time changes, it is judged again with
+  the new one, and when a film's or show's TMDB data is removed (the Full edition, see
+  [How long TMDB data is kept](completeness.md#how-long-tmdb-data-is-kept)), the warning goes with it — no file is read for that.
 
 A **Full check** decodes the whole file instead of the six samples and reports every damaged frame with its position. It takes
 minutes per file.
@@ -37,9 +44,9 @@ leaves those out, so a finding means real damage.
 
 - **The buttons at the top right:** **Check files**, **Check all** (both replaced by **Cancel** while a check runs), **Export CSV**
   and a refresh button.
-- **The progress card** while a check runs, for example
-  *120 of 6,800 · running 4:10 · about 3 h 50 min left · 2.1 s per file — Example Film (2020) · Sintel (2010)*. The files after the
-  dash are the ones being read right now.
+- **The progress card** while a check runs: first *Reading the films' running times…*, then for example
+  *120 of 6,800 · running 4:10 · about 3 h 50 min left · 2.1 s per file — Example Film (2020) · Sintel (2010)*. The files
+  after the dash are the ones being read right now.
 - **The summary line**, for example *6,800 of 6,800 files checked · 14 problems · 37 warnings · 120 notes*.
 - **Search**, a library choice (**All libraries** or one library) and **the filter**.
 - **The list of files** on the left and **the detail panel** of the selected file on the right.
@@ -104,8 +111,8 @@ The texts below are the app's own; `…` stands for the numbers and times of the
 | *Zeros at the very end (from …) — the index was never written, the picture is whole. Remux to MKV makes a good file of it.* | Click **Remux to MKV**. |
 | *No seek index — seeking is slow. Remux to MKV builds one.* | Click **Remux to MKV** (only offered for a file that is otherwise complete). |
 | *The sound ends at …, the picture at ….* | The sound stops more than a minute (and more than 5 %) before the picture. Watch the end. |
-| *… min — TMDB says … min.* | Perhaps a different cut, a sample, or a wrong match; check the film. |
-| *The … parts together: … min — TMDB says … min.* | The same for a film in several files. |
+| *… min — its known running time is … min.* | Perhaps a different cut, a sample, or a wrong match; check the film. |
+| *The … parts together: … min — its known running time is … min.* | The same for a film in several files. |
 | *The file names count to part …, but part … is not in the folder.* | A part (CD1, CD2 …) is missing. |
 | *The file is named as part … — no other part is in the folder.* | For example a lone `CD2` file. |
 | *The sound is silent in every sample.* | Play it; the sound track may be empty. |
@@ -134,7 +141,7 @@ The texts below are the app's own; `…` stands for the numbers and times of the
 
 Later, **Check files** checks only the files never checked, changed since (another size or last write time) or whose last check
 failed. **Check all** checks every file again. After **Sync libraries** (see [Libraries](libraries.md)), Kinorascope checks the new
-and replaced titles by itself, after the film series and completeness checks.
+and replaced titles by itself, after the film series check (the Full edition) and the completeness check.
 
 **Cancel** stops the check; what was checked until then is kept.
 
@@ -143,8 +150,8 @@ and replaced titles by itself, after the film series and completeness checks.
 - **Play** opens the file in your default player, so you can see for yourself.
 - **Open folder** shows the file in Explorer — for example to delete a broken file yourself. Kinorascope never deletes a file; after
   you delete or replace one, run **Sync libraries**.
-- **Ignore** hides one finding of one file (for example a film that really is longer than TMDB says). The file then leaves the
-  filter of that finding; the finding stays under **Ignored** in the detail panel, and a later check keeps it ignored.
+- **Ignore** hides one finding of one file (for example a film that really is longer than its known running time). The file then
+  leaves the filter of that finding; the finding stays under **Ignored** in the detail panel, and a later check keeps it ignored.
   **Show again** undoes it.
 
 ## Buttons and options
@@ -191,8 +198,10 @@ library**, and it asks for every file:
   and score.
 - **Cancel** leaves the file as it is.
 
-The change is refused when the library does not scan files with the new extension (the file would vanish from the catalogue); add
-the extension to the library's video extensions first (see [Libraries](libraries.md)).
+The change is refused when the library does not scan files with the new extension — for example `.ogm` — because the renamed
+file would vanish from the catalogue: *The library '…' does not scan '.ogm' files, so the renamed file would vanish from the
+catalogue — the extension stays as it is.* (The extensions a library scans are listed in
+[Libraries](libraries.md#how-the-scanner-reads-your-folders).)
 
 ## Export
 
@@ -204,8 +213,8 @@ and the part (for example `2/2`) of a film in several files. The columns are sep
 ## Films in several parts
 
 A film split into several files (`CD1`, `CD2`, `Part 1` …) is checked as one: when one part is due, all its parts are checked, one
-after another. What belongs to the whole film is told on its last part — the length of all parts together against TMDB, and a part
-that is missing from the numbering. A **Full check** of one part also decodes the other parts of the film.
+after another. What belongs to the whole film is told on its last part — the length of all parts together against its known
+running time, and a part that is missing from the numbering. A **Full check** of one part also decodes the other parts of the film.
 
 ## The film page's Health tab
 

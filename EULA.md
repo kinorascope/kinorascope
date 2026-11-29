@@ -12,9 +12,13 @@ personal or business use. The Software is licensed, not sold.
 
 ## 2. Restrictions
 
-You may not sell, rent, lend or redistribute the Software; decompile, disassemble or reverse-engineer it, except where applicable law
-expressly allows it despite this restriction; or remove or change its copyright notices. The source code is governed by the separate
-licence in `LICENSE`.
+You may not:
+
+- sell, rent, lend or redistribute the Software;
+- decompile, disassemble or reverse-engineer it, except where applicable law expressly allows it despite this restriction;
+- remove or change its copyright notices.
+
+The source code is governed by the separate licence in `LICENSE`.
 
 ## 3. Your media and your files
 
@@ -26,13 +30,15 @@ licence in `LICENSE`.
 
 ## 4. Services and tools of others
 
-- **Claude** (AI assessment) is used through the Claude Code command-line tool installed and signed in by you, with your own Anthropic
-  account and under Anthropic's terms. The Software works without it.
-- **TMDB** (series and film series data) is used with your own API key, under TMDB's terms. This product uses the TMDB API but is not
-  endorsed or certified by TMDB.
+- **Claude** (AI assessment) is used only with your own Anthropic API key: Anthropic charges your API account, never above the daily and
+  monthly limits you set in the Software, under Anthropic's terms. The Software works without it.
+- **TVmaze** (shows and episodes) and **Wikidata** (films' running times) are used without an account or a key, under their terms. Show
+  and episode data from TVmaze is licensed under CC BY-SA 4.0; Wikidata's data is available under CC0.
 - **Plex Media Server**: when you turn it on, the Software reads your Plex database read-only.
 - **FFmpeg, MKVToolNix, dovi_tool and hdr10plus_tool** are downloaded only when you click *Download*, from their publishers, under their
   own licences. See `THIRD-PARTY-NOTICES.md`.
+
+Every online service can be turned off in the Software's settings.
 
 ## 5. Privacy
 

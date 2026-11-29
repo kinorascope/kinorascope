@@ -18,6 +18,7 @@ public sealed class FilmSeriesHandlerTests
     private readonly FakeFilmSource _source = new();
     private readonly FakeMediaServer _server = new();
     private readonly TmdbCheckGate _gate = new();
+    private readonly FakeSettings _settings = new();
     private readonly FakeCatalog _catalog;
 
     public FilmSeriesHandlerTests()
@@ -65,11 +66,61 @@ public sealed class FilmSeriesHandlerTests
     private static FilmSearchHit Hit(int id, string title, int year) => new(id, title, title, new DateOnly(year, 6, 1));
 
     private CheckFilmSeriesHandler Check() =>
-        new(_source, _server, _catalog, _films, _collections, _store, _clock, _gate, NullLogger<CheckFilmSeriesHandler>.Instance);
+        new(Sources(), _server, _catalog, _films, _collections, _store, _clock, _gate, NullLogger<CheckFilmSeriesHandler>.Instance);
 
-    private DecideFilmMatchHandler Decide() => new(_source, _films, _collections, _store, _clock, _gate, NullLogger<DecideFilmMatchHandler>.Instance);
+    private DecideFilmMatchHandler Decide() => new(Sources(), _films, _collections, _store, _clock, _gate, NullLogger<DecideFilmMatchHandler>.Instance);
 
-    private GetFilmSeriesHandler Overview() => new(_catalog, _films, _collections, _source, _clock);
+    private GetFilmSeriesHandler Overview() => new(_catalog, _films, _collections, Sources(), _clock);
+
+    private CheckFilmRuntimesHandler Runtimes(FakeCrosswalk wikidata) =>
+        new([wikidata], TestServices.Registry(_settings), _server, _catalog, _films, _store, _clock, NullLogger<CheckFilmRuntimesHandler>.Instance);
+
+    [Fact]
+    public async Task The_films_running_times_come_from_wikidata_by_plexs_ids_and_only_ids_are_sent()
+    {
+        _settings.Current.Metadata.UsePlexIds = true;
+        _settings.Current.Services.Off.Add("tmdb");
+        _server.Read = new MediaServerRead(MediaServerReadStatus.Read, "x.db",
+            [Plex("Movies DivX", "Kestrel Point", 1988, 640101), Plex("Movies HD", "Kestrel Point 2", 1990, null, "tt7700002"), Plex("Movies DivX", "Wolvenmoor", 2008, 731008)]);
+        var wikidata = new FakeCrosswalk();
+        wikidata.Answers["kestrel point|1988"] = new FilmCrosswalkAnswer("kestrel point|1988", "Q900001", 98);
+        wikidata.Answers["kestrel point 2|1990"] = new FilmCrosswalkAnswer("kestrel point 2|1990", "Q900002", null);
+
+        var report = await Runtimes(wikidata).HandleAsync(checkAll: false, Ct);
+
+        report.ShouldBe(new FilmRuntimeReport(Films: 5, Asked: 3, Found: 2, WithRuntime: 1));
+        wikidata.Asked.Select(ids => (ids.TmdbId, ids.ImdbId)).ShouldBe([(640101, (string?)null), (null, "tt7700002"), (731008, null)], ignoreOrder: true);
+        var kestrel = _films.Records.Single(f => f.FilmKey == "kestrel point|1988");
+        kestrel.LinkAt(ServiceId.Wikidata)!.RuntimeMinutes.ShouldBe(98);
+        kestrel.LinkAt(ServiceId.Wikidata)!.Source.ShouldBe(LinkSource.Crosswalk);
+        _films.Records.Single(f => f.FilmKey == "wolvenmoor|2008").LinkAt(ServiceId.Wikidata)!.State.ShouldBe(ShowMatchState.NotFound);
+
+        wikidata.Asked.Clear();
+        (await Runtimes(wikidata).HandleAsync(checkAll: false, Ct)).Asked.ShouldBe(0, "found and missed films wait for their time");
+        _clock.UtcNow = _clock.UtcNow.AddDays(CheckFilmRuntimesHandler.RetryMissDays);
+        (await Runtimes(wikidata).HandleAsync(checkAll: false, Ct)).Asked.ShouldBe(2, "the miss and the film without a runtime are asked again after 30 days");
+    }
+
+    [Fact]
+    public async Task A_film_an_earlier_service_has_a_runtime_of_is_not_asked_and_wikidata_turned_off_asks_nothing()
+    {
+        _settings.Current.Metadata.UsePlexIds = true;
+        _server.Read = new MediaServerRead(MediaServerReadStatus.Read, "x.db", [Plex("Movies DivX", "Wolvenmoor", 2008, 731008)]);
+        _source.Films[731008] = new FilmReference(731008, "Wolvenmoor", new DateOnly(2008, 6, 19), null, null, 104);
+        await Check().HandleAsync(new CheckFilmSeriesCommand(), null, Ct); // TMDB reads its runtime
+        var wikidata = new FakeCrosswalk();
+
+        await Runtimes(wikidata).HandleAsync(checkAll: false, Ct);
+        wikidata.Asked.ShouldNotContain(ids => ids.Key == "wolvenmoor|2008", "TMDB answers first and has its runtime");
+        wikidata.Asked.ShouldContain(ids => ids.Key == "kestrel point|1988", "TMDB has no runtime of it: Wikidata is asked by TMDB's id");
+        wikidata.Asked.Clear();
+
+        _settings.Current.Services.Off.Add("wikidata");
+        (await Runtimes(wikidata).HandleAsync(checkAll: true, Ct)).ShouldBe(FilmRuntimeReport.Nothing);
+        wikidata.Asked.ShouldBeEmpty();
+    }
+
+    private MetadataSources Sources() => TestServices.Sources(films: _source, settings: _settings);
 
     [Fact]
     public async Task The_check_matches_the_films_reads_their_series_and_the_page_shows_owned_missing_and_upcoming_films()
@@ -127,7 +178,7 @@ public sealed class FilmSeriesHandlerTests
         await Check().HandleAsync(new CheckFilmSeriesCommand(), null, Ct);
 
         var decide = Decide();
-        (await decide.HandleAsync(new DecideFilmMatchCommand(FilmSeriesPolicy.Key("The Ninth Bell", 2013), FilmMatchChoice.Confirm, ExternalId: 752011), Ct)).IsSuccess.ShouldBeTrue();
+        (await decide.HandleAsync(new DecideFilmMatchCommand(FilmSeriesPolicy.Key("The Ninth Bell", 2013), FilmMatchChoice.Confirm, ExternalId: "752011"), Ct)).IsSuccess.ShouldBeTrue();
         _films.Records.Single(film => film.Title == "The Ninth Bell").MatchState.ShouldBe(ShowMatchState.Confirmed);
 
         _source.Films[777] = new FilmReference(777, "Unknown Film", new DateOnly(2001, 1, 1), 640100, "Kestrel Point Collection");
@@ -135,13 +186,13 @@ public sealed class FilmSeriesHandlerTests
         (await decide.HandleAsync(new DecideFilmMatchCommand(FilmSeriesPolicy.Key("Wolvenmoor", 2008), FilmMatchChoice.UseLink, Link: "no link"), Ct)).IsFailure.ShouldBeTrue();
 
         var ignore = new SetFilmSeriesIgnoreHandler(_collections, _store, NullLogger<SetFilmSeriesIgnoreHandler>.Instance);
-        (await ignore.HandleAsync(new SetFilmSeriesIgnoreCommand(640100, true, PartId: 640103), Ct)).IsSuccess.ShouldBeTrue();
+        (await ignore.HandleAsync(new SetFilmSeriesIgnoreCommand(ServiceId.Tmdb, "640100", true, PartId: "640103"), Ct)).IsSuccess.ShouldBeTrue();
         var overview = await Overview().HandleAsync(Ct);
         overview.Summary.MissingFilms.ShouldBe(0);
         overview.Unresolved.ShouldBeEmpty();
-        overview.Series.Single().Parts.Single(part => part.Part.ExternalId == 640103).State.ShouldBe(FilmPartState.Ignored);
+        overview.Series.Single().Parts.Single(part => part.Part.Id == "640103").State.ShouldBe(FilmPartState.Ignored);
 
-        (await ignore.HandleAsync(new SetFilmSeriesIgnoreCommand(640100, true), Ct)).IsSuccess.ShouldBeTrue();
+        (await ignore.HandleAsync(new SetFilmSeriesIgnoreCommand(ServiceId.Tmdb, "640100", true), Ct)).IsSuccess.ShouldBeTrue();
         (await Overview().HandleAsync(Ct)).Summary.Series.ShouldBe(0);
 
         _source.Configured = false;
@@ -176,7 +227,7 @@ public sealed class FilmSeriesHandlerTests
         var overview = await Overview().HandleAsync(Ct);
         overview.Summary.FromServer.ShouldBe(4);
         var owned = overview.Series.Single().Parts[0].Films.ShouldHaveSingleItem();
-        (owned.Title, owned.Libraries.Count, owned.Source).ShouldBe(("Kestrel Point", 2, FilmMatchSource.MediaServer));
+        (owned.Title, owned.Libraries.Count, owned.Source).ShouldBe(("Kestrel Point", 2, LinkSource.MediaServer));
         overview.Films.ShouldNotBeNull().Count.ShouldBe(5);
 
         // Not this film (the user): never matched again, neither by Plex nor by the search.
@@ -202,15 +253,15 @@ public sealed class FilmSeriesHandlerTests
 
         (report.Checked, report.FromServer).ShouldBe((1, 2)); // Kestrel Point only recorded, Wolvenmoor re-linked
         _source.Calls.ShouldBe(["movie/731009"]);
-        _films.Records.Single(film => film.Title == "Kestrel Point").MatchSource.ShouldBe(FilmMatchSource.MediaServer);
+        _films.Records.Single(film => film.Title == "Kestrel Point").MatchSource.ShouldBe(LinkSource.MediaServer);
 
         // I have it: the user says their Unknown Film is Kestrel Point: Last Light (the series is known — no collection call).
         _source.Films[640103] = new FilmReference(640103, "Kestrel Point: Last Light", new DateOnly(1995, 5, 19), 640100, "Kestrel Point Collection");
         _source.Calls.Clear();
-        (await Decide().HandleAsync(new DecideFilmMatchCommand(FilmSeriesPolicy.Key("Unknown Film", 2001), FilmMatchChoice.Confirm, ExternalId: 640103), Ct)).IsSuccess.ShouldBeTrue();
+        (await Decide().HandleAsync(new DecideFilmMatchCommand(FilmSeriesPolicy.Key("Unknown Film", 2001), FilmMatchChoice.Confirm, ExternalId: "640103"), Ct)).IsSuccess.ShouldBeTrue();
         _source.Calls.ShouldBe(["movie/640103"]);
-        var lastLight = (await Overview().HandleAsync(Ct)).Series.Single().Parts.Single(part => part.Part.ExternalId == 640103);
-        (lastLight.State, lastLight.Films.Single().Title, lastLight.Films.Single().Source).ShouldBe((FilmPartState.Owned, "Unknown Film", FilmMatchSource.Owner));
+        var lastLight = (await Overview().HandleAsync(Ct)).Series.Single().Parts.Single(part => part.Part.Id == "640103");
+        (lastLight.State, lastLight.Films.Single().Title, lastLight.Films.Single().Source).ShouldBe((FilmPartState.Owned, "Unknown Film", LinkSource.Owner));
 
         // The user's choice stays when Plex says otherwise.
         _server.Read = _server.Read with { Films = [.. _server.Read.Films, Plex("Movies DivX", "Unknown Film", 2001, 640101)] };
@@ -239,7 +290,7 @@ public sealed class FilmSeriesHandlerTests
     public void I_have_it_offers_the_nearest_title_and_year_first_and_filters_by_the_user_s_words()
     {
         static FilmChoice Choice(string title, int year, ShowMatchState state = ShowMatchState.NeedsConfirmation) =>
-            new(FilmSeriesPolicy.Key(title, year), title, year, ["Movies DivX"], state, null, FilmMatchSource.Search);
+            new(FilmSeriesPolicy.Key(title, year), title, year, ["Movies DivX"], state, null, LinkSource.Search);
         FilmChoice[] films =
         [
             Choice("[Vek] 2", 2009, ShowMatchState.Matched), Choice("[VEK]3 Embrium", 2012), Choice("[Vek] 1", 2007), Choice("Vek Room", 2012),
@@ -288,6 +339,8 @@ public sealed class FilmSeriesHandlerTests
 
         public bool Configured { get; set; } = true;
 
+        public ServiceId Service => ServiceId.Tmdb;
+
         public string Name => "TMDB";
 
         public bool IsConfigured => Configured;
@@ -322,6 +375,23 @@ public sealed class FilmSeriesHandlerTests
             var result = answer();
             AfterCall?.Invoke(call);
             return Task.FromResult(result);
+        }
+    }
+
+    internal sealed class FakeCrosswalk : IFilmCrosswalkSource
+    {
+        public Dictionary<string, FilmCrosswalkAnswer> Answers { get; } = [];
+
+        public List<FilmIds> Asked { get; } = [];
+
+        public ServiceId Service => ServiceId.Wikidata;
+
+        public string Name => "Wikidata";
+
+        public Task<IReadOnlyList<FilmCrosswalkAnswer>> LookUpAsync(IReadOnlyList<FilmIds> films, CancellationToken cancellationToken)
+        {
+            Asked.AddRange(films);
+            return Task.FromResult<IReadOnlyList<FilmCrosswalkAnswer>>([.. films.Select(film => Answers.GetValueOrDefault(film.Key)).OfType<FilmCrosswalkAnswer>()]);
         }
     }
 

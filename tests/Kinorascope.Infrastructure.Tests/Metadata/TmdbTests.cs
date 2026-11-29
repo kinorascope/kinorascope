@@ -7,7 +7,7 @@ using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Collection;
 using Kinorascope.Application.Settings;
 using Kinorascope.Domain.Collection;
-using Kinorascope.Infrastructure.Metadata;
+using Kinorascope.Infrastructure.Tmdb;
 using Kinorascope.Infrastructure.Security;
 using Shouldly;
 using Xunit;

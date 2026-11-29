@@ -4,8 +4,8 @@ others. Merged into Strings.resx by strings.py."""
 STRINGS = {
     # The app without Claude: Claude's own parts hide, its actions grey out.
     "Claude_NotConnected": "Claude is not connected",
-    "Claude_NotConnectedHint": "Claude's actions are off until Claude Code is installed and signed in — Settings → Claude & quota → Check again. Everything else works without it.",
-    "Claude_NeededHint": "Uses Claude — needs the Claude Code CLI, signed in (Settings → Claude & quota).",
+    "Claude_NotConnectedHint": "Claude's actions are off until Claude is set up and turned on in Settings → Claude & quota. Everything else works without it.",
+    "Claude_NeededHint": "Uses Claude — needs Claude set up and turned on (Settings → Claude & quota).",
     "Claude_OptionalHint": "Claude is optional: without it the app catalogues, scores (from the technical analysis), checks and re-encodes as usual — only the AI verdict on the frames needs it.",
     "Claude_Status": "Status",
     "Claude_CheckAgain": "Check again",
@@ -37,13 +37,15 @@ STRINGS = {
     "About_FeatureCatalogue": "Catalogue — reads your film and series folders, keeps them in sync and finds duplicates.",
     "About_FeatureQuality": "Quality — a technical analysis and a score from 0 to 10 for every title; optionally an AI verdict on frames (Claude) that spots screen recordings, old tape copies and upscaled copies.",
     "About_FeatureReview": "Review — your own decisions on the suspects, reports and CSV exports.",
-    "About_FeatureCollections": "Collections — the missing films of a film series and the missing episodes of a series (TMDB; film ids from Plex optional).",
+    "About_FeatureCollections": "Collections — the missing films of a film series and the missing episodes of a series (TMDB or TVmaze; film ids from Plex optional).",
+    "About_FeatureEpisodes": "Collections — the missing episodes of a series (TVmaze).",
     "About_FeatureHealth": "File health — damaged, cut-off or mislabelled files; a remux to MKV.",
     "About_FeatureEncode": "Re-encode — H.265 or AV1 to a quality target (VMAF): a suggestion, test segments, a side-by-side compare and a check after every encode.",
     "About_FeatureDashboard": "Dashboard — cards of your own choice; the storage of your libraries over time on the Libraries page.",
     "About_FeatureBackground": "Long jobs run in the background, pause and continue; a tray icon shows what runs.",
     "About_ReadOnly": "Your libraries are only read — nothing is moved or deleted; a wrong file extension is fixed only when you confirm it.",
-    "About_Tools": "Tools, downloaded on your request and not included: FFmpeg (the gyan.dev build, GPLv3, with x265, SVT-AV1 and Netflix's VMAF), MKVToolNix (GPLv2), dovi_tool and hdr10plus_tool (MIT). Claude Code is your own installation (optional).",
+    "About_Tools": "Tools, downloaded on your request and not included: FFmpeg (the gyan.dev build, GPLv3, with x265, SVT-AV1 and Netflix's VMAF), MKVToolNix (GPLv2), dovi_tool and hdr10plus_tool (MIT).",
+    "About_ToolsClaudeCode": "Claude Code is your own installation (optional).",
     "Detail_KeysHint": "{0:N0} of {1:N0} · ↑ ↓ films · ← → frames · Page Up / Page Down tabs · Esc back",
     "Detail_KeysHintAlone": "← → frames · Page Up / Page Down tabs · Esc back",
 }

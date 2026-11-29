@@ -26,13 +26,15 @@ and what is still to come:
 | ✗ | Discarded (the work was thrown away and is done again — see below) or failed, with the reason under the step. |
 | ■ | Stopped by you, or by closing the app. |
 
-The steps are *Reading the film and planning the encode*, *Reading the HDR10+ metadata* and *Reading the Dolby Vision metadata*
-(only for films that keep them), *Reading the source (every frame's time)*, *Audio tracks* and *Subtitle tracks* (with how many
-are kept), the video — *Video in parts (27 × 5 min)*, *Video in one piece*, *Video, pass 1 of 2 (analysis)* and *Video, pass 2 of
-2 (encode)*, or *Video copied unchanged* for a GoPro clip — then *Joining the parts, checking every frame's time*, *Adding Dolby
-Vision*, *Putting the file together (mkvmerge)* and the **Verification** with its checks indented below it: *Tracks, languages,
-frame count*, *Where the audio sits, lip sync*, *Decoding the whole file*, *Every picture against the original* and *Picture
-quality (VMAF)*. A GoPro clip also has *GoPro telemetry and timecode*.
+The steps are *Reading the film and planning the encode*, *Reading the HDR10+ metadata* (only for films that keep it) and
+*Reading the Dolby Vision metadata* (only for films whose Dolby Vision profile 7 is converted), *Reading the source (every frame's
+time)*, *Audio tracks* and *Subtitle tracks* (with how many are kept), the video — *Video in parts (27 × 5 min)*, *Video in one
+piece*, *Video, pass 1 of 2 (analysis)* and *Video, pass 2 of 2 (encode)*, or *Video copied unchanged* for a GoPro clip — then
+*Joining the parts, checking every frame's time*, *Adding Dolby Vision*, *Putting the file together (mkvmerge)* and the
+**Verification** with its checks indented below it: *Tracks, languages, frame count*, *Where the audio sits, lip sync*, *Decoding
+the whole file*, *Every picture against the original* and *Picture quality (VMAF)*. A GoPro clip also has *GoPro telemetry and
+timecode*; for a clip whose video is copied, *Every frame against the source* is checked instead (the picture and VMAF checks
+show as skipped).
 
 Under a step you may see what it measured. **Reading the source** says when the original's frames do not follow its frame rate
 exactly — for example *216 frames off the regular rhythm (from frame 72, +8 ms) — their own times are kept*, as on a disc put

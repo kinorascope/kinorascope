@@ -21,6 +21,7 @@ public sealed class TmdbDataAgeHandlerTests
     private static readonly LibraryId Series = LibraryId.New();
     private readonly FakeClock _clock = new() { UtcNow = First };
     private readonly TmdbCheckGate _gate = new();
+    private readonly FakeSettings _settings = new();
     private readonly CollectionHandlerTests.FakeSeriesSource _shows = new();
     private readonly CollectionHandlerTests.FakeOwnedEpisodes _owned = new();
     private readonly CollectionHandlerTests.FakeTrackedShows _tracked = new();
@@ -70,20 +71,22 @@ public sealed class TmdbDataAgeHandlerTests
         new(MediaItemId.New(), "Movies HD", MediaItemKind.Movie, title, year, null, null, null, null, $@"D:\Movies HD\{title} ({year})",
             [$@"D:\Movies HD\{title} ({year})\{title} ({year}).mkv"], 1_000_000_000, 1920, 1080, "1080p", "h264", null, null, null);
 
-    private CheckSeriesHandler CheckSeries() => new(_shows, _owned, _tracked, _tracked, _clock, _gate, NullLogger<CheckSeriesHandler>.Instance);
+    private MetadataSources Sources() => TestServices.Sources(_shows, _films, _settings);
 
-    private RefreshShowTmdbDataHandler RefreshShows() => new(_shows, _owned, _tracked, _tracked, _clock, NullLogger<RefreshShowTmdbDataHandler>.Instance);
+    private CheckSeriesHandler CheckSeries() => new(Sources(), _owned, _tracked, _tracked, _clock, _gate, NullLogger<CheckSeriesHandler>.Instance);
+
+    private RefreshShowTmdbDataHandler RefreshShows() => new(Sources(), _owned, _tracked, _tracked, _clock, NullLogger<RefreshShowTmdbDataHandler>.Instance);
 
     private CheckFilmSeriesHandler CheckFilms() =>
-        new(_films, new NoServer(), _catalog, _trackedFilms, _collections, _store, _clock, _gate, NullLogger<CheckFilmSeriesHandler>.Instance);
+        new(Sources(), new NoServer(), _catalog, _trackedFilms, _collections, _store, _clock, _gate, NullLogger<CheckFilmSeriesHandler>.Instance);
 
-    private RefreshFilmTmdbDataHandler RefreshFilms() => new(_films, _catalog, _trackedFilms, _collections, _store, _clock, NullLogger<RefreshFilmTmdbDataHandler>.Instance);
+    private RefreshFilmTmdbDataHandler RefreshFilms() => new(Sources(), _catalog, _trackedFilms, _collections, _store, _clock, NullLogger<RefreshFilmTmdbDataHandler>.Instance);
 
     private RemoveExpiredTmdbDataHandler Remove() => new(_tracked, _trackedFilms, _collections, _store, _clock, NullLogger<RemoveExpiredTmdbDataHandler>.Instance);
 
-    private GetSeriesCompletenessHandler SeriesPage() => new(_owned, _tracked, _shows, _clock);
+    private GetSeriesCompletenessHandler SeriesPage() => new(_owned, _tracked, Sources(), _clock);
 
-    private GetFilmSeriesHandler FilmsPage() => new(_catalog, _trackedFilms, _collections, _films, _clock);
+    private GetFilmSeriesHandler FilmsPage() => new(_catalog, _trackedFilms, _collections, Sources(), _clock);
 
     private TrackedShow Show(string title) => _tracked.Items.Single(show => show.ShowTitle == title);
 
@@ -145,6 +148,24 @@ public sealed class TmdbDataAgeHandlerTests
     }
 
     [Fact]
+    public async Task With_tmdb_turned_off_nothing_is_read_and_its_data_is_still_removed_when_due()
+    {
+        await CheckSeries().HandleAsync(new CheckSeriesCommand(), null, Ct);
+        _settings.Current.Services.Off.Add("tmdb");
+        _shows.ShowCalls.Clear();
+        _shows.SearchCalls = 0;
+
+        _clock.UtcNow = TmdbDataAgePolicy.RefreshDueAtUtc(First).AddHours(1);
+        (await RefreshShows().HandleAsync(Ct)).Stop.ShouldBe(TmdbRefreshStop.TurnedOff);
+        _shows.ShowCalls.ShouldBeEmpty();
+        _shows.SearchCalls.ShouldBe(0);
+
+        _clock.UtcNow = TmdbDataAgePolicy.RefreshDueAtUtc(First).AddDays(14);
+        (await Remove().HandleAsync(TmdbLane.Series, Ct)).ShouldBeGreaterThan(0, "TMDB's terms: no data older than six months, on or off");
+        Show("Vael").LinkAt(ServiceId.Tmdb)!.HoldsData.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task A_show_gone_from_tmdb_is_tried_every_run_for_fourteen_days_and_keeps_its_data_until_then()
     {
         await CheckSeries().HandleAsync(new CheckSeriesCommand(), null, Ct);
@@ -192,7 +213,7 @@ public sealed class TmdbDataAgeHandlerTests
         _shows.Hits["Ashgrove"] = [new ShowSearchHit(123, "Ashgrove", null, new DateOnly(2004, 9, 22)), new ShowSearchHit(124, "Ashgrove", null, new DateOnly(2004, 3, 1))];
         await CheckSeries().HandleAsync(new CheckSeriesCommand(), null, Ct);
         Show("Ashgrove").MatchState.ShouldBe(ShowMatchState.NeedsConfirmation);
-        var decide = new DecideShowMatchHandler(_shows, _tracked, _tracked, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
+        var decide = new DecideShowMatchHandler(Sources(), _tracked, _tracked, _clock, _gate, NullLogger<DecideShowMatchHandler>.Instance);
         (await decide.HandleAsync(new DecideShowMatchCommand(Key("Quillon", 2002), ShowMatchChoice.NotListed), Ct)).IsSuccess.ShouldBeTrue();
 
         _shows.Hits["Ashgrove"] = [new ShowSearchHit(123, "Ashgrove", null, new DateOnly(2004, 9, 22))];
@@ -229,7 +250,7 @@ public sealed class TmdbDataAgeHandlerTests
         FilmNamed("Kestrel Point").RuntimeMinutes.ShouldBe(132);
         var page = await FilmsPage().HandleAsync(Ct);
         (page.Summary.FilmsToCheckAgain, page.Summary.SeriesToCheckAgain).ShouldBe((1, 0));
-        page.Series.ShouldHaveSingleItem().Parts.Single(part => part.Part.ExternalId == 640102).State.ShouldBe(FilmPartState.Owned, "the link (its TMDB id) is kept");
+        page.Series.ShouldHaveSingleItem().Parts.Single(part => part.Part.Id == "640102").State.ShouldBe(FilmPartState.Owned, "the link (its TMDB id) is kept");
     }
 
     [Fact]
@@ -237,7 +258,7 @@ public sealed class TmdbDataAgeHandlerTests
     {
         await CheckFilms().HandleAsync(new CheckFilmSeriesCommand(), null, Ct);
         var ignore = new SetFilmSeriesIgnoreHandler(_collections, _store, NullLogger<SetFilmSeriesIgnoreHandler>.Instance);
-        (await ignore.HandleAsync(new SetFilmSeriesIgnoreCommand(640100, Ignore: true, PartId: 640103), Ct)).IsSuccess.ShouldBeTrue();
+        (await ignore.HandleAsync(new SetFilmSeriesIgnoreCommand(ServiceId.Tmdb, "640100", Ignore: true, PartId: "640103"), Ct)).IsSuccess.ShouldBeTrue();
         _films.Configured = false;
         _films.Calls.Clear();
 
@@ -247,7 +268,7 @@ public sealed class TmdbDataAgeHandlerTests
         _films.Calls.ShouldBeEmpty();
 
         var collection = _collections.Records.Single();
-        (collection.ExternalId, collection.Parts.Count, collection.IgnoredParts.Single()).ShouldBe((640100, 0, 640103));
+        (collection.ExternalId, collection.Parts.Count, collection.IgnoredParts.Single()).ShouldBe(("640100", 0, "640103"));
         var page = await FilmsPage().HandleAsync(Ct);
         page.Series.ShouldBeEmpty();
         (page.Summary.FilmsToCheckAgain, page.Summary.SeriesToCheckAgain, page.Summary.Matched).ShouldBe((3, 1, 3));
@@ -257,7 +278,7 @@ public sealed class TmdbDataAgeHandlerTests
         await CheckFilms().HandleAsync(new CheckFilmSeriesCommand(), null, Ct);
         page = await FilmsPage().HandleAsync(Ct);
         (page.Summary.FilmsToCheckAgain, page.Summary.SeriesToCheckAgain).ShouldBe((0, 0));
-        page.Series.ShouldHaveSingleItem().Parts.Single(part => part.Part.ExternalId == 640103).State.ShouldBe(FilmPartState.Ignored);
+        page.Series.ShouldHaveSingleItem().Parts.Single(part => part.Part.Id == "640103").State.ShouldBe(FilmPartState.Ignored);
     }
 
     [Fact]
@@ -322,7 +343,7 @@ public sealed class TmdbDataAgeHandlerTests
         var wolvenmoor = FileOf("Wolvenmoor", 2008);
         files.Files.AddRange([kestrel, wolvenmoor]);
         records.Records.AddRange([Record(kestrel, 90, 132), Record(wolvenmoor, 61, 110)]);
-        var sync = new SyncHealthRuntimesHandler(files, records, _trackedFilms, _tracked, records, NullLogger<SyncHealthRuntimesHandler>.Instance);
+        var sync = new SyncHealthRuntimesHandler(files, records, _trackedFilms, _tracked, TestServices.Registry(_settings), records, NullLogger<SyncHealthRuntimesHandler>.Instance);
 
         (await sync.HandleAsync(Ct)).ShouldBe(0, "the runtimes did not change");
 
@@ -360,6 +381,8 @@ public sealed class TmdbDataAgeHandlerTests
         services.AddSingleton<IOwnedEpisodeReadModel>(_owned);
         services.AddSingleton<ITrackedShowRepository>(_tracked);
         services.AddSingleton<IFilmMetadataSource>(_films);
+        services.AddSingleton(TestServices.Registry(_settings));
+        services.AddSingleton<MetadataSources>();
         services.AddSingleton<ICatalogReadModel>(_catalog);
         services.AddSingleton<ITrackedFilmRepository>(_trackedFilms);
         services.AddSingleton<IFilmCollectionRepository>(_collections);

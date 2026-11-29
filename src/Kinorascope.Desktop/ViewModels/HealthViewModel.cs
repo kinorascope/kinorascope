@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Kinorascope.Application.Collection;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -342,6 +343,23 @@ public sealed partial class HealthViewModel : PageViewModel
         await RefreshAsync().ConfigureAwait(true);
     }
 
+    /// <summary>
+    /// Reads the films' running times from a crosswalk service (Wikidata) before the files are checked — the length check needs them; a
+    /// failure there never stops the check (it compares what is known).
+    /// </summary>
+    private async Task ReadFilmRuntimesAsync(CancellationToken token)
+    {
+        try
+        {
+            CheckStatus = Strings.Health_ReadingRuntimes;
+            await _runner.RunAsync<CheckFilmRuntimesHandler, FilmRuntimeReport>(h => Task.Run(() => h.HandleAsync(false, token), token)).ConfigureAwait(true);
+        }
+        catch (MetadataSourceException ex)
+        {
+            _logger.LogWarning("The films' running times could not be read ({Kind} {Message}) — the length check uses what is known", ex.Kind, ex.Message);
+        }
+    }
+
     private async Task RunCheckAsync(CheckFileHealthCommand command, MediaFileId? keep = null, bool automatic = false)
     {
         if (IsChecking)
@@ -365,6 +383,7 @@ public sealed partial class HealthViewModel : PageViewModel
         try
         {
             var token = _checkCancellation.Token;
+            await ReadFilmRuntimesAsync(token).ConfigureAwait(true);
             var report = await _runner.RunAsync<CheckFileHealthHandler, HealthCheckReport>(h => Task.Run(() => h.HandleAsync(command, progress, token), token)).ConfigureAwait(true);
             if (automatic && report.Checked == 0)
             {

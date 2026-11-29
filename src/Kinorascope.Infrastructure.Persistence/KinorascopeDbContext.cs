@@ -143,7 +143,8 @@ public sealed class KinorascopeDbContext : DbContext, IUnitOfWork
         configurationBuilder.Properties<QuotaSnapshotSource>().HaveConversion<string>();
         configurationBuilder.Properties<AiCallPurpose>().HaveConversion<string>();
         configurationBuilder.Properties<ShowMatchState>().HaveConversion<string>();
-        configurationBuilder.Properties<FilmMatchSource>().HaveConversion<string>();
+        configurationBuilder.Properties<LinkSource>().HaveConversion<string>();
+        configurationBuilder.Properties<ServiceId>().HaveConversion<ServiceIdConverter>();
         configurationBuilder.Properties<ShowStatus>().HaveConversion<string>();
         configurationBuilder.Properties<EpisodeNumberingMode>().HaveConversion<string>();
         configurationBuilder.Properties<TranscodeState>().HaveConversion<string>();

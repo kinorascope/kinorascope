@@ -33,8 +33,9 @@ The buttons on the right:
 | Play (▶) | Plays the title's first file in your default video player. |
 | Folder | Shows the title's first file in Explorer. |
 
-An assessment by Claude counts against your Claude plan's usage limits. While Kinorascope is pausing its AI work to stay below them,
-the assessment is not made and a message says so; try again after the reset — see [Claude usage](claude-usage.md).
+An assessment by Claude is charged to your API account (through your own key) or counts against your Claude plan's usage limits
+(through Claude Code, the Full edition). While a limit holds the AI work back, the assessment is not made and a message says so; try
+again after the limit frees up — see [Claude usage](claude-usage.md).
 
 ### The score cards
 
@@ -57,14 +58,14 @@ decisions mean is explained on the [Review](review.md#decisions) page.
 
 The selected frame is shown large. Under it:
 
-- a caption such as *Frame 3 · 0:41:12 · part 1* — its number, its time in the file and the file part — with *HDR tonemapped* and the
-  method when the frame comes from an HDR file (see [Tonemapping](glossary.md#tonemapping));
+- a caption such as *Frame 3 · 0:41:12 · part 1* — its number, its time in the file and the file part — with *HDR tonemapped*
+  and the method when the frame comes from an HDR file (see [Tonemapping](glossary.md#tonemapping));
 - a line of measurements: **YAVG** (average brightness), **YMIN** (the darkest value), **SAT** (colour saturation), **blur** and
   **block** (blockiness, the square artefacts of strong compression);
 - the note of the AI verdict that counts about this frame, when there is one.
 
-Below is the filmstrip: click a thumbnail, or use `←` and `→`, to show another frame. Without frames the tab says *No frames captured
-yet. Use “Capture frames”.*
+Below is the filmstrip: click a thumbnail, or use `←` and `→`, to show another frame. Without frames the tab says *No frames
+captured yet. Use “Capture frames”.*
 
 **How frames are chosen.** Kinorascope spreads the frames over the film — by default between 8 % and 92 % of its length, so that
 opening titles and end credits are left out — and picks one random moment in each stretch. A film in several parts counts as one long
@@ -105,9 +106,9 @@ app gives Claude. To correct a verdict for yourself, use [Your verdict](#your-ve
 
 ### History
 
-Every analysis of the title, newest first: when it was created, its status, its final score and tier, how many AI verdicts it has,
-and an error when it failed. A new analysis replaces the earlier one when you re-roll the frames or when the file changed on disk;
-the earlier ones stay here as history.
+Every analysis of the title, newest first: when it was created, its status (*Waiting*, *Frames captured*, *Completed*, *Failed* or
+*Replaced by a newer one*), its final score and tier, how many AI verdicts it has, and an error when it failed. A new analysis
+replaces the earlier one when you re-roll the frames or when the file changed on disk; the earlier ones stay here as history.
 
 ### Health
 
@@ -124,9 +125,9 @@ settings and the output file. Click the output to show it in Explorer. **Add to 
 
 ### Bitrate & sound
 
-The video bitrate and the loudness of the title from the first to the last frame. The graph is loaded when you open the tab. A title
-that is not measured yet shows **Measure bitrate & sound** — measuring reads the whole file once and keeps the result. Everything about
-the graph is explained on the [Bitrate](bitrate.md) page.
+The video bitrate and the loudness of the title from the first to the last frame. The graph is loaded when you open the tab. A
+title that is not measured yet shows **Measure bitrate & sound** — measuring reads the whole file once and keeps the result.
+Everything about the graph is explained on the [Bitrate](bitrate.md) page.
 
 ## How the score is built
 
@@ -139,7 +140,9 @@ then 1080p, 720p, SD and below SD — and is adjusted for:
   very old codecs;
 - [HDR](glossary.md#hdr): more for HDR10 and HLG, the most for HDR10+ and Dolby Vision; a little more for a 10-bit SDR file;
 - the [bitrate](glossary.md#bitrate) for the size of the picture, taking into account how efficient the codec is: a starved encode
-  loses a point, a generous one gains a little;
+  loses a point, a generous one gains a little — except a file that is exactly one of Kinorascope's own verified encodes with a
+  [VMAF](glossary.md#vmaf) of 90 or more, which never loses that point (**Rescore now** in a library's settings on the
+  [Libraries](libraries.md) page applies this to files scored before);
 - an interlaced picture loses a little.
 
 The technical score alone never decides that a copy is a screen recording — such a copy can have a perfectly normal file.
@@ -164,27 +167,27 @@ These are the starting values; you can change the weights of each library on the
 missing is left out and the others share its weight. A score without an AI verdict is called **provisional**.
 
 **Caps for bad sources.** When the AI is confident — by default a confidence of at least 0.6, set in
-[Settings → Scoring](settings.md#scoring) — that a
-copy was recorded off a cinema screen, its final score is at most 2.5, whatever the other signals say. A screen recording with direct
-sound is capped at 3.5, a preview copy or a VHS capture at 4.5.
+[Settings → Scoring](settings.md#scoring) — that a copy was recorded off a cinema screen, its final score is at most 2.5, whatever
+the other signals say. A screen recording with direct sound is capped at 3.5, a preview copy or a VHS capture at 4.5.
 
-**Screen-recording suspects.** A title is marked as a screen-recording suspect (the red **Suspect** badge in the [Catalog](catalog.md)) when its final score is 3.0
-or lower, or when the AI is confident that it is a screen recording. Your decision **Confirmed OK** or **Ignore** takes
-the mark away; the score itself stays.
+**Screen-recording suspects.** A title is marked as a screen-recording suspect (the red **Suspect** badge in the
+[Catalog](catalog.md)) when its final score is 3.0 or lower, or when the AI is confident that it is a screen recording. Your
+decision **Confirmed OK** or **Ignore** takes the mark away; the score itself stays.
 
 **Tiers.** The final score falls into one of six tiers, from **Unwatchable** to **Excellent** — see
 [Score and tier](glossary.md#score-and-tier). The tier limits can be changed in [Settings → Scoring](settings.md#scoring).
 
 **When the score changes.** A title is scored again when its frames are captured or re-rolled and when Claude gives a new verdict.
-When there are several verdicts, the one from the more capable model counts — so a **Second opinion (precise model)** takes over from the
-default model's verdict. Changed weights, tier limits or the confidence limit are applied to the stored scores by a rescore (offered
-on the Libraries page and in Settings), which makes no AI calls. When a file changes on disk, its analysis starts again from scratch.
+When there are several verdicts, the one from the more capable model counts — so a **Second opinion (precise model)** takes over
+from the default model's verdict. Changed weights, tier limits or the confidence limit are applied to the stored scores by a
+rescore (offered on the Libraries page and in Settings), which makes no AI calls. When a file changes on disk, its analysis starts
+again from scratch.
 
 ## Keys
 
 | Key | What it does |
 |---|---|
-| `←` `→` | The previous or the next frame (it goes round). |
+| `←` `→` | The previous or the next frame (it goes round) — except on the **Bitrate & sound** tab after you clicked the chart: then they move the chart's view (see [Bitrate](bitrate.md#zoom-and-move)). |
 | `↑` `↓` | The previous or the next title of the list you came from, in the order you saw it. Not available when the page was opened on its own. |
 | `Page Up` `Page Down` | The previous or the next tab. |
 | `Esc` | Back to the list, which selects the title you looked at last. |

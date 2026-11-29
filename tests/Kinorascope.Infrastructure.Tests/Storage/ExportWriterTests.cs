@@ -69,7 +69,7 @@ public sealed class ExportWriterTests : IDisposable
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Samples", "images", "frame-720x288.jpg");
 
-        var trace = ClaudeCliVisionAssessor.DescribeImages([new VisionImage(path, FrameKind.Sampled, 3, TimeSpan.FromSeconds(1800))])
+        var trace = Kinorascope.Infrastructure.Vision.ImageTraces.Describe([new VisionImage(path, FrameKind.Sampled, 3, TimeSpan.FromSeconds(1800))])
             .ShouldHaveSingleItem();
 
         trace.Kind.ShouldBe(FrameKind.Sampled);

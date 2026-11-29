@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Kinorascope.Domain.Analysis;
 using Kinorascope.Domain.Catalog;
+using Kinorascope.Domain.Common;
 using Kinorascope.Domain.Jobs;
 using Kinorascope.Domain.Usage;
 using Kinorascope.Infrastructure.Persistence.Conversions;
@@ -127,6 +128,10 @@ internal sealed class AiUsageRecordConfiguration : IEntityTypeConfiguration<AiUs
         builder.Ignore(r => r.ContextUsedFraction);
         builder.HasIndex(r => r.StartedAtUtc);
         builder.HasIndex(r => r.MediaItemId);
+
+        // The provider of the call: Claude Code for every earlier call; the API's spending limits sum by it.
+        builder.Property(r => r.Provider).IsRequired().HasMaxLength(32).HasDefaultValue(ServiceId.ClaudeCode);
+        builder.HasIndex(r => new { r.Provider, r.StartedAtUtc });
         builder.Property(r => r.Trace)
             .HasConversion((ValueConverter)new JsonValueConverter<AiCallTrace>(), JsonValueConverter<AiCallTrace>.Comparer)
             .HasColumnName("trace");

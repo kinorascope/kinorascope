@@ -54,8 +54,11 @@ public sealed class DataFolderLayout : IDataFolder
     /// <summary>Gets the settings file path.</summary>
     public string SettingsPath => Path.Combine(Root, "settings.json");
 
+    /// <inheritdoc />
+    public string BackupsRoot => Path.Combine(Root, "backups");
+
     /// <summary>Gets every folder that must exist.</summary>
-    public IEnumerable<string> RequiredFolders => [Root, FramesRoot, LogsRoot, ExportsRoot, CliWorkingDirectory, TempRoot];
+    public IEnumerable<string> RequiredFolders => [Root, FramesRoot, LogsRoot, ExportsRoot, CliWorkingDirectory, TempRoot, BackupsRoot];
 }
 
 /// <summary>

@@ -31,11 +31,33 @@ public interface IUsageRepository
     /// <returns>The records.</returns>
     Task<IReadOnlyList<AiUsageRecord>> GetRecordsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken);
 
+    /// <summary>Sums one provider's calls since a time: their cost and tokens (the API's spending limits).</summary>
+    /// <param name="provider">The provider.</param>
+    /// <param name="sinceUtc">Lower bound (UTC).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The totals.</returns>
+    Task<UsageTotals> GetTotalsAsync(Kinorascope.Domain.Common.ServiceId provider, DateTime sinceUtc, CancellationToken cancellationToken);
+
     /// <summary>Loads the most recent usage records, newest first.</summary>
     /// <param name="count">Maximum number.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The records.</returns>
     Task<IReadOnlyList<AiUsageRecord>> GetRecentRecordsAsync(int count, CancellationToken cancellationToken);
+}
+
+/// <summary>The result of a test of the user's Anthropic API key.</summary>
+/// <param name="IsValid">Whether the API accepted it.</param>
+/// <param name="Message">What to tell the user.</param>
+public sealed record ApiKeyTestResult(bool IsValid, string Message);
+
+/// <summary>Tests an Anthropic API key with a free call (the list of models) — Settings' <i>Test key</i>.</summary>
+public interface IApiKeyTester
+{
+    /// <summary>Tests the stored key or a key the user typed.</summary>
+    /// <param name="candidateKey">The typed key, or <see langword="null"/> for the stored one.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The result.</returns>
+    Task<ApiKeyTestResult> TestAsync(string? candidateKey, CancellationToken cancellationToken);
 }
 
 /// <summary>Makes a minimal AI call only to obtain a fresh quota snapshot.</summary>

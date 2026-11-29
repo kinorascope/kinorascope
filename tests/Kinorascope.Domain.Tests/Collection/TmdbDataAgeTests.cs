@@ -58,12 +58,12 @@ public sealed class TmdbDataAgeTests
 
         show.HoldsTmdbData.ShouldBeTrue();
         show.TmdbDataObtainedAtUtc.ShouldBe(Read);
-        TmdbDataAgePolicy.RefreshWay(show).ShouldBe(TmdbRefreshWay.Read);
+        TmdbDataAgePolicy.RefreshWay(show.Tmdb).ShouldBe(TmdbRefreshWay.Read);
 
         var later = Read.AddMonths(7);
-        TmdbDataAgePolicy.Evaluate(show, later).ShouldBe(TmdbDataAge.RemovalDue);
+        TmdbDataAgePolicy.Evaluate(show.Tmdb, later).ShouldBe(TmdbDataAge.RemovalDue);
         show.ApplyReference(Reference(4607), later);
-        TmdbDataAgePolicy.Evaluate(show, later).ShouldBe(TmdbDataAge.Fresh);
+        TmdbDataAgePolicy.Evaluate(show.Tmdb, later).ShouldBe(TmdbDataAge.Fresh);
     }
 
     [Fact]
@@ -72,13 +72,13 @@ public sealed class TmdbDataAgeTests
         var show = TrackedShow.Track(Series, "Ashgrove", 2004, Created);
         show.HoldsTmdbData.ShouldBeFalse();
         show.TmdbDataObtainedAtUtc.ShouldBeNull();
-        TmdbDataAgePolicy.RefreshWay(show).ShouldBe(TmdbRefreshWay.None);
+        TmdbDataAgePolicy.RefreshWay(show.Tmdb).ShouldBe(TmdbRefreshWay.None);
 
         show.ApplyAutomaticMatch(new ShowMatchDecision(ShowMatchState.NeedsConfirmation, null,
             [new ShowCandidate(10, "Ashgrove", 2004, 0.9), new ShowCandidate(11, "Ashgrove Bay", 2004, 0.8)]), Read);
 
         (show.SearchedAtUtc, show.TmdbDataObtainedAtUtc).ShouldBe(((DateTime?)Read, (DateTime?)Read));
-        TmdbDataAgePolicy.RefreshWay(show).ShouldBe(TmdbRefreshWay.Search);
+        TmdbDataAgePolicy.RefreshWay(show.Tmdb).ShouldBe(TmdbRefreshWay.Search);
 
         // Not found: nothing of TMDB is kept.
         show.ApplyAutomaticMatch(new ShowMatchDecision(ShowMatchState.NotFound, null, []), Read);
@@ -104,8 +104,8 @@ public sealed class TmdbDataAgeTests
         (show.NumberingMode, show.SeasonTable.Count, show.OwnerImdbId).ShouldBe((EpisodeNumberingMode.SeasonTable, 1, "tt0000042"));
         show.LastError.ShouldNotBeNull("why the refresh failed stays");
         show.TmdbDataRemovedAtUtc.ShouldBe(removedAt);
-        (show.HoldsTmdbData, show.TmdbDataObtainedAtUtc, TmdbDataAgePolicy.Evaluate(show, removedAt)).ShouldBe((false, (DateTime?)null, TmdbDataAge.None));
-        ShowRefreshPolicy.IsDue(show, checkAll: false, removedAt).ShouldBeTrue("the next Check series reads it again");
+        (show.HoldsTmdbData, show.TmdbDataObtainedAtUtc, TmdbDataAgePolicy.Evaluate(show.Tmdb, removedAt)).ShouldBe((false, (DateTime?)null, TmdbDataAge.None));
+        ShowRefreshPolicy.IsDue(show, show.Tmdb, checkAll: false, removedAt).ShouldBeTrue("the next Check series reads it again");
 
         show.RemoveTmdbData(removedAt.AddDays(1)).ShouldBeFalse("idempotent");
         show.TmdbDataRemovedAtUtc.ShouldBe(removedAt);
@@ -136,21 +136,21 @@ public sealed class TmdbDataAgeTests
         film.ApplyDetails(new FilmReference(640101, "Kestrel Point", new DateOnly(1988, 7, 15), 640100, "Kestrel Point Collection", 132), Read);
 
         film.TmdbDataObtainedAtUtc.ShouldBe(Read);
-        TmdbDataAgePolicy.RefreshWay(film).ShouldBe(TmdbRefreshWay.Read);
+        TmdbDataAgePolicy.RefreshWay(film.Tmdb).ShouldBe(TmdbRefreshWay.Read);
         var removedAt = Read.AddMonths(8);
-        TmdbDataAgePolicy.Evaluate(film, removedAt).ShouldBe(TmdbDataAge.RemovalDue);
+        TmdbDataAgePolicy.Evaluate(film.Tmdb, removedAt).ShouldBe(TmdbDataAge.RemovalDue);
 
         film.RemoveTmdbData(removedAt).ShouldBeTrue();
 
         (film.ExternalTitle, film.CollectionName, film.RuntimeMinutes, film.CheckedAtUtc).ShouldBe(((string?)null, (string?)null, (int?)null, (DateTime?)null));
         (film.ExternalId, film.CollectionId, film.MatchState, film.MatchSource, film.MediaServerId)
-            .ShouldBe(((int?)640101, (int?)640100, ShowMatchState.Matched, FilmMatchSource.MediaServer, "tmdb:640101"));
+            .ShouldBe(((int?)640101, (int?)640100, ShowMatchState.Matched, LinkSource.MediaServer, "tmdb:640101"));
         film.TmdbDataRemovedAtUtc.ShouldBe(removedAt);
-        FilmSeriesPolicy.IsDue(film, checkAll: false).ShouldBeTrue("the next Check films reads it again");
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: false).ShouldBeTrue("the next Check films reads it again");
         film.RemoveTmdbData(removedAt).ShouldBeFalse("idempotent");
 
         film.ApplyDetails(new FilmReference(640101, "Kestrel Point", new DateOnly(1988, 7, 15), 640100, "Kestrel Point Collection", 132), removedAt);
-        (film.TmdbDataRemovedAtUtc, TmdbDataAgePolicy.Evaluate(film, removedAt)).ShouldBe(((DateTime?)null, TmdbDataAge.Fresh));
+        (film.TmdbDataRemovedAtUtc, TmdbDataAgePolicy.Evaluate(film.Tmdb, removedAt)).ShouldBe(((DateTime?)null, TmdbDataAge.Fresh));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class TmdbDataAgeTests
         var searched = TrackedFilm.Track("The Ninth Bell", 2013, Created);
         searched.ApplyAutomaticMatch(new ShowMatchDecision(ShowMatchState.NeedsConfirmation, null,
             [new ShowCandidate(752011, "The Ninth Bell", 2013, 1), new ShowCandidate(752012, "The Ninth Bell", 2013, 1)]), Read);
-        TmdbDataAgePolicy.RefreshWay(searched).ShouldBe(TmdbRefreshWay.Search);
+        TmdbDataAgePolicy.RefreshWay(searched.Tmdb).ShouldBe(TmdbRefreshWay.Search);
         searched.TmdbDataObtainedAtUtc.ShouldBe(Read);
         searched.RemoveTmdbData(Read.AddYears(1)).ShouldBeTrue();
         (searched.MatchState, searched.Candidates.Count).ShouldBe((ShowMatchState.Unchecked, 0));
@@ -167,9 +167,9 @@ public sealed class TmdbDataAgeTests
         var rejected = TrackedFilm.Track("Wolvenmoor", 2008, Created);
         rejected.ApplyAutomaticMatch(new ShowMatchDecision(ShowMatchState.Matched, new ShowCandidate(731008, "Wolvenmoor", 2008, 1), []), Created);
         rejected.Reject(Read);
-        (rejected.HoldsTmdbData, TmdbDataAgePolicy.RefreshWay(rejected)).ShouldBe((false, TmdbRefreshWay.None));
+        (rejected.HoldsTmdbData, TmdbDataAgePolicy.RefreshWay(rejected.Tmdb)).ShouldBe((false, TmdbRefreshWay.None));
         rejected.RemoveTmdbData(Read.AddYears(1)).ShouldBeFalse();
-        (rejected.MatchState, rejected.MatchSource).ShouldBe((ShowMatchState.NeedsConfirmation, FilmMatchSource.Owner));
+        (rejected.MatchState, rejected.MatchSource).ShouldBe((ShowMatchState.NeedsConfirmation, LinkSource.Owner));
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class TmdbDataAgeTests
 
         collection.RemoveTmdbData(Read.AddMonths(7)).ShouldBeTrue();
 
-        (collection.Name, collection.Parts.Count, collection.ExternalId, collection.IgnoredParts.Single()).ShouldBe((string.Empty, 0, 640100, 640103));
+        (collection.Name, collection.Parts.Count, collection.ExternalId, collection.IgnoredParts.Single()).ShouldBe((string.Empty, 0, "640100", "640103"));
         (collection.HoldsTmdbData, collection.TmdbDataRemovedAtUtc).ShouldBe((false, (DateTime?)Read.AddMonths(7)));
         FilmSeriesPolicy.IsStale(collection, checkAll: false, Read.AddMonths(7)).ShouldBeTrue("read again at the next check");
         collection.RemoveTmdbData(Read.AddMonths(8)).ShouldBeFalse();

@@ -2,32 +2,64 @@ Kinorascope — Source Code License (All Rights Reserved)
 
 Copyright (c) 2026 Ivan Stanojkovski. All rights reserved.
 
-This repository is published so that its source code can be read. It is not open source, and no open-source licence applies to it.
+This repository is published so that its source code can be read, and built and used privately.
+It is not open source, and no open-source licence applies to it.
 
-1. Permission. You may view and read the source code in this repository on the website that hosts it, for your own information —
-   for example to understand how the application works or to review its security.
+1. Permission. You may:
 
-2. Restrictions. Without the prior written permission of the copyright holder you may not, in whole or in part:
-   a) copy, reproduce or store the source code, other than the temporary copies a web browser or the hosting service makes to show it;
-   b) modify the source code or create works based on it;
-   c) compile, build or run the source code;
-   d) distribute, publish, sublicense, sell, rent or lend the source code or any work based on it;
-   e) use the source code, or any part of it, in another product, service or project;
-   f) remove or change this notice.
+     a) view and read the source code in this repository on the website that hosts it, for your
+        own information — for example to understand how the application works or to review its
+        security;
 
-3. GitHub. Nothing in this licence limits the rights that GitHub's Terms of Service give its users to view and fork public
-   repositories on GitHub. A fork made that way grants no right beyond those of this licence.
+     b) download the source code, build it with the build options it offers (such as the edition)
+        and run the program you built, on computers you own or control, solely for your own
+        private, non-commercial use.
 
-4. Contributions. Pull requests are not accepted. Bug reports and suggestions are welcome as issues (see CONTRIBUTING.md); submitting
-   one grants no right in the source code.
+2. Restrictions. Except as section 1 allows, without the prior written permission of the copyright
+   holder you may not, in whole or in part:
 
-5. The application. The compiled application is licensed separately, under the End-User License Agreement in EULA.md.
+     a) copy, reproduce or store the source code, other than the temporary copies a web browser or
+        the hosting service makes to show it and the copies needed for the private use of
+        section 1 b);
 
-6. Third-party components. Components made by others keep their own licences; see THIRD-PARTY-NOTICES.md.
+     b) modify the source code or create works based on it;
 
-7. No warranty. THE SOURCE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
-   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
-   LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-   CONNECTION WITH THE SOURCE CODE OR ITS USE.
+     c) compile, build or run the source code, other than for the private use of section 1 b);
 
-8. Permission requests. To ask for a permission this licence does not give, open an issue in this repository.
+     d) distribute, publish, share, sublicense, sell, rent or lend, or otherwise make available to
+        anyone else, the source code, a program built from it, or any work based on either;
+
+     e) use the source code or a program built from it, or any part of either, for any commercial
+        purpose, or in another product, service or project;
+
+     f) remove or change this notice.
+
+3. Your own build. A program you build under section 1 b) is for your private use alone: you may
+   not give it to anyone else, in any form, or use it commercially. It comes without support and
+   without warranty (section 8). The online services it can use have their own terms, which you
+   follow yourself — for example TMDB with your own API key under TMDB's terms, and Claude through
+   your own Anthropic API key, or your own unmodified Claude Code and your own Claude plan, under
+   Anthropic's terms.
+
+4. GitHub. Nothing in this licence limits the rights that GitHub's Terms of Service give its users
+   to view and fork public repositories on GitHub. A fork made that way grants no right beyond
+   those of this licence.
+
+5. Contributions. Pull requests are not accepted. Bug reports and suggestions are welcome as issues
+   (see CONTRIBUTING.md); submitting one grants no right in the source code.
+
+6. The application. The application as it is distributed (in the Microsoft Store) is licensed
+   separately, under the End-User License Agreement in EULA.md; a program you build yourself is
+   covered by this licence.
+
+7. Third-party components. Components made by others keep their own licences; see
+   THIRD-PARTY-NOTICES.md.
+
+8. No warranty. THE SOURCE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR
+   ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOURCE CODE OR ITS USE.
+
+9. Permission requests. To ask for a permission this licence does not give, open an issue in this
+   repository.

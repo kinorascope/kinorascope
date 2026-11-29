@@ -1,3 +1,5 @@
+using Kinorascope.Application.Abstractions;
+
 namespace Kinorascope.Application.Collection;
 
 /// <summary>The TMDB data of one page, guarded by <see cref="TmdbCheckGate"/>.</summary>
@@ -28,11 +30,15 @@ public sealed class TmdbCheckGate
     public async Task<IDisposable> EnterCheckAsync(TmdbLane lane, CancellationToken cancellationToken)
     {
         var state = _lanes[(int)lane];
+        CancellationTokenSource? background;
         lock (state)
         {
             state.ChecksWaiting++;
-            state.Background?.Cancel();
+            background = state.Background;
         }
+
+        // After the lock: the refresh's ending runs on this thread (Cancellations).
+        Cancellations.Cancel(background);
 
         try
         {
@@ -65,6 +71,7 @@ public sealed class TmdbCheckGate
     {
         var state = _lanes[(int)lane];
         Task released;
+        CancellationTokenSource background;
         lock (state)
         {
             if (state.Background is null)
@@ -72,10 +79,11 @@ public sealed class TmdbCheckGate
                 return Task.CompletedTask;
             }
 
-            state.Background.Cancel();
+            background = state.Background;
             released = state.BackgroundReleased!.Task;
         }
 
+        Cancellations.Cancel(background);
         return released.WaitAsync(cancellationToken);
     }
 

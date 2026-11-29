@@ -89,6 +89,7 @@ public sealed record VisionVerdict(
 /// <param name="Turns">Model turns.</param>
 /// <param name="Quota">Quota snapshot reported during the call, if any.</param>
 /// <param name="Trace">What was sent and received, when the provider records it.</param>
+/// <param name="Provider">The provider that made the call (<see langword="null"/> = Claude Code, the first one).</param>
 public sealed record AiCallReport(
     DateTime StartedAtUtc,
     string Model,
@@ -98,7 +99,8 @@ public sealed record AiCallReport(
     long DurationMs,
     int Turns,
     QuotaSnapshot? Quota,
-    AiCallTrace? Trace = null);
+    AiCallTrace? Trace = null,
+    ServiceId? Provider = null);
 
 /// <summary>Why an AI call failed.</summary>
 public enum AiFailureKind
@@ -169,9 +171,21 @@ public sealed record VisionAssessmentOutcome
         new(null, failure, errorMessage, report, retryAfterUtc);
 }
 
-/// <summary>Rates the picture quality of an item from its frames. Implemented by the Claude CLI adapter.</summary>
+/// <summary>
+/// Rates the picture quality of an item from its frames. Every AI provider registers one (Claude Code, the Anthropic API); the handler
+/// takes them in the user's order through <see cref="AiProviders"/>.
+/// </summary>
 public interface IVisionQualityAssessor
 {
+    /// <summary>Gets the provider (its service).</summary>
+    ServiceId Service { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the provider can be asked at all, from a cheap check without a call — the API has a key and the
+    /// user's consent; Claude Code always says yes (its readiness shows only when it is called).
+    /// </summary>
+    bool IsConfigured { get; }
+
     /// <summary>Gets the current rubric/schema version.</summary>
     string PromptVersion { get; }
 

@@ -64,6 +64,9 @@ public sealed class MetadataSourceException : Exception
 /// </summary>
 public interface IFilmMetadataSource
 {
+    /// <summary>Gets the service the source is (its links are stored under it).</summary>
+    ServiceId Service { get; }
+
     /// <summary>Gets the source's name (TMDB).</summary>
     string Name { get; }
 
@@ -186,11 +189,20 @@ public interface IFilmCollectionRepository
 /// </summary>
 public interface ISeriesMetadataSource
 {
+    /// <summary>Gets the service the source is (its links are stored under it).</summary>
+    ServiceId Service { get; }
+
     /// <summary>Gets a value indicating whether an access key is configured.</summary>
     bool IsConfigured { get; }
 
     /// <summary>Gets the display name of the source (e.g. <c>TMDB</c>).</summary>
     string Name { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the source numbers each half of a two-part episode on its own (TVmaze) — a double-length file then
+    /// covers two numbers (<see cref="EpisodeNumberingPolicy.FollowSplitTwoParters"/>).
+    /// </summary>
+    bool SplitsTwoPartEpisodes => false;
 
     /// <summary>Searches shows by title, optionally restricted to the first-air year.</summary>
     /// <param name="title">Title.</param>
@@ -308,12 +320,12 @@ public sealed partial record ReferenceLink(int? ExternalId, string? ImdbId)
 /// <summary>A link the user pasted to choose the TMDB film of one of their films.</summary>
 /// <param name="ExternalId">TMDB film id (from a TMDB URL or a plain number).</param>
 /// <param name="ImdbId">IMDb id (from an IMDb URL or <c>tt…</c>).</param>
-public sealed partial record FilmLink(int? ExternalId, string? ImdbId)
+public sealed partial record PastedFilmLink(int? ExternalId, string? ImdbId)
 {
     /// <summary>Parses <c>https://www.themoviedb.org/movie/12345-example-film</c>, <c>https://www.imdb.com/title/tt1234567/</c>, <c>tt1234567</c> or <c>12345</c>.</summary>
     /// <param name="text">The pasted text.</param>
     /// <returns>The link, or <see langword="null"/> when it is neither.</returns>
-    public static FilmLink? TryParse(string? text)
+    public static PastedFilmLink? TryParse(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -324,16 +336,16 @@ public sealed partial record FilmLink(int? ExternalId, string? ImdbId)
         var imdb = ImdbPattern().Match(value);
         if (imdb.Success)
         {
-            return new FilmLink(null, imdb.Value.ToLowerInvariant());
+            return new PastedFilmLink(null, imdb.Value.ToLowerInvariant());
         }
 
         var tmdb = TmdbFilmPattern().Match(value);
         if (tmdb.Success)
         {
-            return new FilmLink(int.Parse(tmdb.Groups["id"].Value, CultureInfo.InvariantCulture), null);
+            return new PastedFilmLink(int.Parse(tmdb.Groups["id"].Value, CultureInfo.InvariantCulture), null);
         }
 
-        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? new FilmLink(id, null) : null;
+        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? new PastedFilmLink(id, null) : null;
     }
 
     [GeneratedRegex(@"tt\d{6,10}", RegexOptions.IgnoreCase)]

@@ -247,6 +247,9 @@ public sealed class AiUsageRecord : Entity<AiUsageRecordId>
     /// <summary>Gets what was sent and received; <see langword="null"/> for calls recorded before it existed.</summary>
     public AiCallTrace? Trace { get; private set; }
 
+    /// <summary>Gets the provider that made the call (Claude Code for every call recorded before the Anthropic API existed).</summary>
+    public ServiceId Provider { get; private set; } = ServiceId.ClaudeCode;
+
     /// <summary>Gets the share of the context window that the call used (0–1), when known.</summary>
     public double? ContextUsedFraction => ContextWindow is > 0 ? (double)Tokens.ContextTokens / ContextWindow.Value : null;
 
@@ -266,6 +269,7 @@ public sealed class AiUsageRecord : Entity<AiUsageRecordId>
     /// <param name="fiveHourAtStart">5-hour window at the start.</param>
     /// <param name="sevenDayAtStart">Weekly window at the start.</param>
     /// <param name="trace">What was sent and received.</param>
+    /// <param name="provider">The provider (<see langword="null"/> = Claude Code).</param>
     /// <returns>The record.</returns>
     public static AiUsageRecord Create(
         DateTime startedAtUtc,
@@ -282,7 +286,8 @@ public sealed class AiUsageRecord : Entity<AiUsageRecordId>
         string? errorMessage,
         QuotaWindow? fiveHourAtStart,
         QuotaWindow? sevenDayAtStart,
-        AiCallTrace? trace = null) =>
+        AiCallTrace? trace = null,
+        ServiceId? provider = null) =>
         new(AiUsageRecordId.New())
         {
             StartedAtUtc = Guard.Utc(startedAtUtc, nameof(startedAtUtc)),
@@ -302,5 +307,6 @@ public sealed class AiUsageRecord : Entity<AiUsageRecordId>
             FiveHourAtStart = fiveHourAtStart is null ? null : fiveHourAtStart with { },
             SevenDayAtStart = sevenDayAtStart is null ? null : sevenDayAtStart with { },
             Trace = trace,
+            Provider = provider ?? ServiceId.ClaudeCode,
         };
 }

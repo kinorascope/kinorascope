@@ -50,12 +50,12 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <ui:Button Appearance="Primary" Padding="14,8" Icon="{ui:SymbolIcon ArrowSyncCircle24}" Content="{x:Static res:Strings.FilmSeries_Check}"
-                           ToolTip="{x:Static res:Strings.FilmSeries_CheckHint}" Command="{Binding CheckCommand}"
+                           ToolTip="{x:Static res:Strings.FilmSeries_CheckHint}" Command="{Binding CheckCommand}" IsEnabled="{Binding IsFeatureOn}"
                            Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
                 <ui:Button Padding="14,8" Icon="{ui:SymbolIcon Dismiss24}" Content="{x:Static res:Strings.FilmSeries_Cancel}" Command="{Binding CancelCheckCommand}"
                            Visibility="{Binding IsChecking, Converter={StaticResource Visibility}}" />
                 <ui:Button Margin="8,0,0,0" Padding="14,8" Content="{x:Static res:Strings.FilmSeries_CheckAll}" ToolTip="{x:Static res:Strings.FilmSeries_CheckAllHint}"
-                           Command="{Binding CheckAllCommand}" Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                           Command="{Binding CheckAllCommand}" IsEnabled="{Binding IsFeatureOn}" Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
                 <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" Content="{x:Static res:Strings.FilmSeries_Export}"
                            Command="{Binding ExportCsvCommand}" />
                 <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{x:Static res:Strings.Common_Refresh}"
@@ -69,6 +69,15 @@
             <StackPanel Orientation="Horizontal">
                 <ui:SymbolIcon Symbol="Info24" FontSize="20" Margin="0,0,10,0" Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
                 <TextBlock Text="{x:Static res:Strings.FilmSeries_NoKey}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- The services it needs are turned off -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0"
+                Visibility="{Binding IsFeatureOn, Converter={StaticResource Visibility}, ConverterParameter=invert}">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Info24" FontSize="20" Margin="0,0,10,0" Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
+                <TextBlock Text="{Binding FeatureOffText}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
 

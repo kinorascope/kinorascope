@@ -206,10 +206,11 @@ public static class ShowRefreshPolicy
 
     /// <summary>Decides for one show.</summary>
     /// <param name="show">The show.</param>
+    /// <param name="link">The show's link to the service, or <see langword="null"/> when it has none yet.</param>
     /// <param name="checkAll">The user asked to check every show again.</param>
     /// <param name="nowUtc">Current time.</param>
     /// <returns><see langword="true"/> when the show should be checked now.</returns>
-    public static bool IsDue(TrackedShow show, bool checkAll, DateTime nowUtc)
+    public static bool IsDue(TrackedShow show, ShowLink? link, bool checkAll, DateTime nowUtc)
     {
         ArgumentNullException.ThrowIfNull(show);
         if (show.IsIgnored)
@@ -217,13 +218,18 @@ public static class ShowRefreshPolicy
             return false;
         }
 
-        return show.MatchState switch
+        if (link is null)
+        {
+            return true;
+        }
+
+        return link.State switch
         {
             ShowMatchState.Unchecked => true,
             ShowMatchState.NotFound => checkAll,
             ShowMatchState.NeedsConfirmation or ShowMatchState.NotListed => false,
-            _ => checkAll || show.CheckedAtUtc is null || show.Status is ShowStatus.Running or ShowStatus.Planned or ShowStatus.Unknown ||
-                 nowUtc - show.CheckedAtUtc.Value >= EndedRecheckAfter,
+            _ => checkAll || link.CheckedAtUtc is null || link.Status is ShowStatus.Running or ShowStatus.Planned or ShowStatus.Unknown ||
+                 nowUtc - link.CheckedAtUtc.Value >= EndedRecheckAfter,
         };
     }
 }

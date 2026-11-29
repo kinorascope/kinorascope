@@ -169,7 +169,7 @@
                                             <Run Text="{Binding ModelId, Mode=OneWay}" />
                                         </TextBlock>
                                         <TextBlock Margin="0,4,0,0" Text="{Binding Reason}" TextWrapping="Wrap" />
-                                        <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{Binding Flags}" TextWrapping="Wrap" />
+                                        <TextBlock Style="{StaticResource CardCaption}" Margin="0,4,0,0" Text="{Binding Flags, Converter={StaticResource QualityFlags}}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>

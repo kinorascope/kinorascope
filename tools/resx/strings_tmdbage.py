@@ -4,7 +4,7 @@ Merged into Strings.resx by strings.py."""
 STRINGS = {
     # The short line at the foot of the Completeness and Film series pages.
     "TmdbAge_PageNote": "TMDB data is refreshed automatically after five and a half months, or removed before it is six months old when it cannot be refreshed.",
-    # Settings → Online data.
+    # Settings → Online services.
     "TmdbAge_SettingsNote": "TMDB data is kept for less than six months: after five and a half months it is refreshed automatically in the background, with your key. "
                             "When that is not possible — no key, TMDB cannot be reached, or the show or film is no longer on TMDB — it is "
                             "tried again for up to 14 days (never past six months), then that show's or film's TMDB data is removed. Your links, ignores and choices stay; "

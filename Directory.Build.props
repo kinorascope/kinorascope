@@ -15,6 +15,17 @@
     <Version>0.1.0</Version>
   </PropertyGroup>
 
+  <!--
+    The edition: Store — the default, also for anyone who builds this source — has no TMDB and no Claude Code (their adapters
+    are not referenced); Full has everything (-p:KinorascopeEdition=Full). A developer's machine may set its own default in the
+    git-ignored Kinorascope.local.props next to this file; a -p: on the command line always wins. Directory.Build.targets defines
+    KINORASCOPE_FULL for the Full edition and stops on any other value.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)Kinorascope.local.props" Condition="Exists('$(MSBuildThisFileDirectory)Kinorascope.local.props')" />
+  <PropertyGroup>
+    <KinorascopeEdition Condition="'$(KinorascopeEdition)' == ''">Store</KinorascopeEdition>
+  </PropertyGroup>
+
   <!-- Target frameworks: pure layers are cross-platform, adapters and UI are Windows-only. -->
   <PropertyGroup>
     <KinorascopePortableTfm>net10.0</KinorascopePortableTfm>

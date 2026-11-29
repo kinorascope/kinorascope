@@ -1,15 +1,18 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Settings;
 using Kinorascope.Application.Usage;
 using Kinorascope.Desktop.Resources;
+using Kinorascope.Domain.Common;
 
 namespace Kinorascope.Desktop.Services;
 
 /// <summary>
 /// Whether Claude can be used (the app is fully usable without Claude — Claude is an extra; its own parts hide,
-/// its actions grey out): the Claude Code CLI is found and signed in <b>and the user agreed to send frames to Claude</b>. Checked in
+/// its actions grey out): a way to Claude is ready — an Anthropic API key is stored and the API is on, or the Claude Code CLI is found and
+/// signed in (Full edition) — <b>and the user agreed to send frames to Claude</b> (one consent for both ways). Checked in
 /// the background at start (<c>claude --version</c> and <c>claude auth status</c> — no model call, no quota), again on Settings →
 /// <i>Check again</i> and after the CLI path changed, and set off when a call reports the CLI missing or signed out. Until the first
 /// check ends Claude counts as not connected. When Claude Code is ready and the user has not answered yet, the question is asked
@@ -19,8 +22,10 @@ namespace Kinorascope.Desktop.Services;
 /// <param name="runner">Use-case runner.</param>
 /// <param name="settings">Settings (the stored answer).</param>
 /// <param name="dialogs">Dialogs (the question).</param>
+/// <param name="services">The online services: without a built-in AI service, or with it turned off, nothing is checked or asked.</param>
 /// <param name="logger">Logger.</param>
-public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore settings, DialogService dialogs, ILogger<AiCapability> logger) : ObservableObject
+public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore settings, DialogService dialogs, OnlineServiceRegistry services, ILogger<AiCapability> logger)
+    : ObservableObject
 {
     private Task<bool>? _check;
     private ProviderHealth? _health;
@@ -30,9 +35,17 @@ public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore se
     [ObservableProperty]
     public partial bool IsAvailable { get; private set; }
 
-    /// <summary>Gets a value indicating whether Claude Code is found and signed in (whether or not the user agreed).</summary>
+    /// <summary>Gets a value indicating whether a way to Claude is ready (whether or not the user agreed).</summary>
     [ObservableProperty]
     public partial bool IsReady { get; private set; }
+
+    /// <summary>Gets a value indicating whether Claude Code answers with the plan's usage limits (the quota widget and card).</summary>
+    [ObservableProperty]
+    public partial bool HasPlanLimits { get; private set; }
+
+    /// <summary>Gets a value indicating whether the Anthropic API is ready: on, with a key stored.</summary>
+    [ObservableProperty]
+    public partial bool IsApiReady { get; private set; }
 
     /// <summary>Gets a value indicating whether the user agreed to send frames to Claude.</summary>
     [ObservableProperty]
@@ -67,8 +80,10 @@ public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore se
             return;
         }
 
-        logger.LogWarning("Claude is not connected any more: {Reason}", reason);
-        IsAvailable = false;
+        // The call that reported it was Claude Code's; the API, when ready, keeps Claude available.
+        logger.LogWarning("Claude Code is not connected any more: {Reason}", reason);
+        HasPlanLimits = false;
+        IsAvailable = IsApiReady && HasConsent;
         StatusText = Strings.Claude_StatusLost;
     }
 
@@ -88,7 +103,7 @@ public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore se
         try
         {
             // Several paragraphs: wrapped in the wide form of the message box (a plain string is sized for a one-line question).
-            var text = new System.Windows.Controls.TextBlock { Text = Strings.Consent_Text, TextWrapping = System.Windows.TextWrapping.Wrap };
+            var text = new System.Windows.Controls.TextBlock { Text = ConsentQuestion(), TextWrapping = System.Windows.TextWrapping.Wrap };
             var agreed = await dialogs.ConfirmAsync(Strings.Consent_Title, text, Strings.Consent_Agree, Strings.Consent_NotNow).ConfigureAwait(true);
             await runner.RunAsync<SetClaudeConsentHandler>(handler =>
                 handler.HandleAsync(agreed ? ClaudeConsentChoice.Give : ClaudeConsentChoice.Decline, origin, CancellationToken.None)).ConfigureAwait(true);
@@ -112,22 +127,42 @@ public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore se
 
     private async Task<bool> CheckCoreAsync()
     {
+        if (services.State(AppFeature.AiVerdicts) == FeatureState.TurnedOff)
+        {
+            // The user turned the AI service off (Settings → Online services): nothing is checked or asked, Claude's parts hide.
+            _health = null;
+            Apply();
+            StatusText = Strings.Claude_StatusTurnedOff;
+            logger.LogInformation("Claude Code is turned off in Settings → Online services — Claude's parts are hidden");
+            return false;
+        }
+
+        if (!services.Edition.Offers(AppFeature.AiVerdicts))
+        {
+            // No AI service is built into this edition: nothing to check, nothing to ask; Claude's parts stay hidden.
+            Apply();
+            StatusText = string.Empty;
+            logger.LogInformation("No AI service is built into this edition — Claude's parts are hidden");
+            return false;
+        }
+
         IsChecking = true;
         StatusText = Strings.Claude_StatusChecking;
         try
         {
-            _health = await runner.RunAsync<CheckProviderHealthHandler, ProviderHealth>(handler => handler.HandleAsync(false, CancellationToken.None))
-                .ConfigureAwait(true);
+            // Claude Code is checked only where it is built in and on; the API needs no call — a stored key and the switch.
+            _health = services.IsOn(ServiceId.ClaudeCode)
+                ? await runner.RunAsync<CheckProviderHealthHandler, ProviderHealth>(handler => handler.HandleAsync(false, CancellationToken.None)).ConfigureAwait(true)
+                : null;
             Apply();
             logger.LogInformation("Claude {State}", IsAvailable ? "is connected" : IsReady ? "is ready but off — the user has not agreed to send frames"
                 : "is not connected — its parts are hidden and its actions off");
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "The Claude check failed — Claude counts as not connected");
+            logger.LogWarning(ex, "The Claude Code check failed — Claude Code counts as not connected");
             _health = null;
-            IsReady = false;
-            IsAvailable = false;
+            Apply();
             StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Claude_StatusNotWorking, ex.Message);
         }
         finally
@@ -135,12 +170,27 @@ public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore se
             IsChecking = false;
         }
 
-        if (_health is { } health && ClaudeConsentPolicy.ShouldAsk(health, settings.Current.Claude))
+        var claude = settings.Current.Claude;
+        if (IsReady && claude.FramesConsentUtc is null && !claude.FramesConsentDeclined)
         {
             await AskConsentAsync("after the check").ConfigureAwait(true);
         }
 
         return IsAvailable;
+    }
+
+    /// <summary>The consent question's text, naming the ways to Claude that are on.</summary>
+    private string ConsentQuestion()
+    {
+        var api = services.IsOn(ServiceId.AnthropicApi);
+        var claudeCode = services.IsOn(ServiceId.ClaudeCode);
+        var (way, cost) = (api, claudeCode) switch
+        {
+            (true, true) => (Strings.Consent_WayBoth, Strings.Consent_CostBoth),
+            (false, true) => (Strings.Consent_WayClaudeCode, Strings.Consent_CostClaudeCode),
+            _ => (Strings.Consent_WayApi, Strings.Consent_CostApi),
+        };
+        return string.Format(CultureInfo.CurrentCulture, Strings.Consent_Text, way, cost);
     }
 
     /// <summary>Shows the last check together with the stored answer.</summary>
@@ -151,15 +201,17 @@ public sealed partial class AiCapability(UseCaseRunner runner, ISettingsStore se
         ConsentText = claude.FramesConsentUtc is { } agreed
             ? string.Format(CultureInfo.CurrentCulture, Strings.Consent_Given, agreed.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
             : Strings.Consent_None;
+        IsApiReady = services.IsOn(ServiceId.AnthropicApi) && !string.IsNullOrWhiteSpace(settings.Current.AnthropicApi.KeyProtected);
+        var cliReady = _health?.IsAvailable == true;
+        IsReady = cliReady || IsApiReady;
+        IsAvailable = IsReady && HasConsent;
+        HasPlanLimits = cliReady && HasConsent;
         if (_health is not { } health)
         {
-            IsReady = false;
-            IsAvailable = false;
+            StatusText = IsApiReady ? (HasConsent ? Strings.Claude_StatusApiReady : Strings.Claude_StatusApiNoConsent) : Strings.Claude_StatusApiNoKey;
             return;
         }
 
-        IsReady = health.IsAvailable;
-        IsAvailable = health.IsAvailable && HasConsent;
         StatusText = health switch
         {
             { IsAvailable: true } when !HasConsent => string.Format(CultureInfo.CurrentCulture, Strings.Claude_StatusOffNoConsent, health.Version),

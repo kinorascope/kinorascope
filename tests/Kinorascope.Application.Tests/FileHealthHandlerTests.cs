@@ -54,7 +54,7 @@ public sealed class FileHealthHandlerTests
             path, Path.GetFileName(path), 700_000_000, Now.AddYears(-3), "mpeg4", part, 2);
 
     private CheckFileHealthHandler Check() =>
-        new(_files, _records, _checker, _films, _shows, new NoLimit(), _records, _clock, NullLogger<CheckFileHealthHandler>.Instance);
+        new(_files, _records, _checker, _films, _shows, TestServices.Registry(), new NoLimit(), _records, _clock, NullLogger<CheckFileHealthHandler>.Instance);
 
     [Fact]
     public async Task The_check_measures_the_due_files_with_tmdb_s_runtimes_and_keeps_each_result()

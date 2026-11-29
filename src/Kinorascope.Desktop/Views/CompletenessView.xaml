@@ -54,12 +54,12 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <ui:Button Appearance="Primary" Padding="14,8" Icon="{ui:SymbolIcon ArrowSyncCircle24}" Content="{x:Static res:Strings.Completeness_Check}"
-                           ToolTip="{x:Static res:Strings.Completeness_CheckHint}" Command="{Binding CheckCommand}"
+                           ToolTip="{x:Static res:Strings.Completeness_CheckHint}" Command="{Binding CheckCommand}" IsEnabled="{Binding IsFeatureOn}"
                            Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
                 <ui:Button Padding="14,8" Icon="{ui:SymbolIcon Dismiss24}" Content="{x:Static res:Strings.Completeness_Cancel}" Command="{Binding CancelCheckCommand}"
                            Visibility="{Binding IsChecking, Converter={StaticResource Visibility}}" />
                 <ui:Button Margin="8,0,0,0" Padding="14,8" Content="{x:Static res:Strings.Completeness_CheckAll}" ToolTip="{x:Static res:Strings.Completeness_CheckAllHint}"
-                           Command="{Binding CheckAllCommand}" Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                           Command="{Binding CheckAllCommand}" IsEnabled="{Binding IsFeatureOn}" Visibility="{Binding IsChecking, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
                 <ui:Button Margin="8,0,0,0" Padding="14,8" Icon="{ui:SymbolIcon ArrowExportLtr24}" Content="{x:Static res:Strings.Completeness_Export}"
                            Command="{Binding ExportCsvCommand}" />
                 <ui:Button Margin="8,0,0,0" Padding="10,8" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{x:Static res:Strings.Common_Refresh}"
@@ -73,6 +73,15 @@
             <StackPanel Orientation="Horizontal">
                 <ui:SymbolIcon Symbol="Info24" FontSize="20" Margin="0,0,10,0" Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
                 <TextBlock Text="{x:Static res:Strings.Completeness_NoKey}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- The services it needs are turned off -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0"
+                Visibility="{Binding IsFeatureOn, Converter={StaticResource Visibility}, ConverterParameter=invert}">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Info24" FontSize="20" Margin="0,0,10,0" Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
+                <TextBlock Text="{Binding FeatureOffText}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
 
@@ -159,7 +168,7 @@
                                        Visibility="{Binding DetailAnnounced, Converter={StaticResource Visibility}}" />
 
                             <WrapPanel Margin="0,10,0,0">
-                                <ui:Button Padding="10,4" Margin="0,0,8,6" Icon="{ui:SymbolIcon Open24}" Content="{x:Static res:Strings.Completeness_OpenTmdb}"
+                                <ui:Button Padding="10,4" Margin="0,0,8,6" Icon="{ui:SymbolIcon Open24}" Content="{Binding ServiceName}"
                                            Command="{Binding DataContext.OpenReferenceCommand, ElementName=Page}"
                                            Visibility="{Binding HasReferencePage, Converter={StaticResource Visibility}}" />
                                 <ui:Button Padding="10,4" Margin="0,0,8,6" Icon="{ui:SymbolIcon Open24}" Content="{x:Static res:Strings.Completeness_OpenImdb}"
@@ -174,7 +183,7 @@
                             <!-- Which show is it? -->
                             <StackPanel Visibility="{Binding CanChooseMatch, Converter={StaticResource Visibility}}">
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Completeness_Candidates}" />
-                                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_CandidatesHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding CandidatesHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <ItemsControl ItemsSource="{Binding Candidates}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -188,24 +197,24 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
-                            <TextBlock Style="{StaticResource CardCaption}" Margin="0,10,0,0" Text="{x:Static res:Strings.Completeness_LinkHeader}" TextWrapping="Wrap"
+                            <TextBlock Style="{StaticResource CardCaption}" Margin="0,10,0,0" Text="{Binding LinkHeader}" TextWrapping="Wrap"
                                        Visibility="{Binding CanChooseMatch, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
                             <Grid Margin="0,6,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <ui:TextBox PlaceholderText="{x:Static res:Strings.Completeness_LinkPlaceholder}"
+                                <ui:TextBox PlaceholderText="{Binding LinkPlaceholder}"
                                             Text="{Binding DataContext.LinkText, ElementName=Page, UpdateSourceTrigger=PropertyChanged}" />
                                 <ui:Button Grid.Column="1" Style="{StaticResource SmallButton}" Content="{x:Static res:Strings.Completeness_UseLink}"
                                            Command="{Binding DataContext.UseLinkCommand, ElementName=Page}" />
                             </Grid>
                             <WrapPanel Margin="0,6,0,0">
-                                <ui:Button Padding="8,2" FontSize="12" Margin="0,0,8,0" Content="{x:Static res:Strings.Completeness_NotListed}"
+                                <ui:Button Padding="8,2" FontSize="12" Margin="0,0,8,0" Content="{Binding NotListedText}"
                                            Command="{Binding DataContext.MarkNotListedCommand, ElementName=Page}" />
                                 <ui:Button Padding="8,2" FontSize="12" Content="{x:Static res:Strings.Completeness_ResetMatch}"
                                            Command="{Binding DataContext.ResetMatchCommand, ElementName=Page}" />
                             </WrapPanel>
 
                             <!-- The user's IMDb id -->
-                            <TextBlock Style="{StaticResource CardCaption}" Margin="0,10,0,0" Text="{x:Static res:Strings.Completeness_OwnImdbHint}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource CardCaption}" Margin="0,10,0,0" Text="{Binding OwnImdbHint}" TextWrapping="Wrap" />
                             <Grid Margin="0,6,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <ui:TextBox PlaceholderText="{x:Static res:Strings.Completeness_OwnImdbPlaceholder}" AutomationProperties.Name="{x:Static res:Strings.Completeness_OwnImdb}"
@@ -290,7 +299,7 @@
                             <!-- Episode numbering -->
                             <StackPanel Visibility="{Binding HasNumbering, Converter={StaticResource Visibility}}">
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Completeness_Numbering}" />
-                                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_NumberingHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding NumberingHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <ItemsControl ItemsSource="{Binding NumberingOptions}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -318,7 +327,7 @@
                                            Visibility="{Binding NumberingUnplaced, Converter={StaticResource Visibility}}" />
 
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Completeness_Table}" />
-                                <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_TableHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Style="{StaticResource CardCaption}" Text="{Binding TableHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <ItemsControl ItemsSource="{Binding TableRows}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -327,10 +336,10 @@
                                                 <TextBox Width="40" Text="{Binding LocalSeason, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Your season" />
                                                 <TextBlock Text="{x:Static res:Strings.Completeness_TableEpisode}" VerticalAlignment="Center" Margin="6,0" />
                                                 <TextBox Width="40" Text="{Binding LocalFromEpisode, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Your first episode" />
-                                                <TextBlock Text="{x:Static res:Strings.Completeness_TableTmdbSeason}" VerticalAlignment="Center" Margin="8,0,6,0" />
-                                                <TextBox Width="40" Text="{Binding ReferenceSeason, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="TMDB season" />
+                                                <TextBlock Text="{Binding DataContext.SelectedShow.TableServiceSeason, ElementName=Page}" VerticalAlignment="Center" Margin="8,0,6,0" />
+                                                <TextBox Width="40" Text="{Binding ReferenceSeason, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Their season" />
                                                 <TextBlock Text="{x:Static res:Strings.Completeness_TableEpisode}" VerticalAlignment="Center" Margin="6,0" />
-                                                <TextBox Width="40" Text="{Binding ReferenceFromEpisode, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="TMDB first episode" />
+                                                <TextBox Width="40" Text="{Binding ReferenceFromEpisode, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Their first episode" />
                                                 <ui:Button Style="{StaticResource SmallButton}" Icon="{ui:SymbolIcon Dismiss24}" ToolTip="{x:Static res:Strings.Completeness_TableRemove}"
                                                            AutomationProperties.Name="{x:Static res:Strings.Completeness_TableRemove}"
                                                            Command="{Binding DataContext.RemoveTableRowCommand, ElementName=Page}" CommandParameter="{Binding}" />
@@ -368,14 +377,18 @@
             </Border>
         </Grid>
 
-        <!-- TMDB attribution (required by the TMDB terms) and how long TMDB data is kept (at most six months — TMDB's terms) -->
+        <!-- TMDB attribution (required by the TMDB terms) and how long TMDB data is kept (at most six months — TMDB's terms);
+             TVmaze's credit (its data is CC BY-SA 4.0) -->
         <StackPanel Grid.Row="5" Margin="0,10,0,0">
-            <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.TvMaze_Attribution}" TextWrapping="Wrap" Margin="0,0,0,4"
+                       Visibility="{Binding ShowsTvMaze, Converter={StaticResource Visibility}}" />
+            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowsTmdb, Converter={StaticResource Visibility}}">
                 <Path Data="{StaticResource TmdbLogoGeometry}" Fill="{StaticResource TmdbLogoBrush}" Stretch="Uniform" Height="10" Margin="0,0,10,0"
                       VerticalAlignment="Center" />
                 <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_Attribution}" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Style="{StaticResource CardCaption}" Margin="0,2,0,0" Text="{x:Static res:Strings.TmdbAge_PageNote}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource CardCaption}" Margin="0,2,0,0" Text="{x:Static res:Strings.TmdbAge_PageNote}" TextWrapping="Wrap"
+                       Visibility="{Binding ShowsTmdb, Converter={StaticResource Visibility}}" />
         </StackPanel>
     </Grid>
 </UserControl>

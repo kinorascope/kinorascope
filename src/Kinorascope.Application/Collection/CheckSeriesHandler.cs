@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Domain.Collection;
 using Kinorascope.Domain.Common;
 
@@ -58,7 +59,7 @@ public static class ShowSearch
 /// catalogue only — no media file is touched (Rule #1). A background refresh of the series' TMDB data gives way to it
 /// (<see cref="TmdbCheckGate"/>).
 /// </summary>
-/// <param name="source">The reference database.</param>
+/// <param name="sources">The reference databases (the first one turned on that knows shows' episodes answers).</param>
 /// <param name="owned">Owned episodes of the catalogue.</param>
 /// <param name="shows">Tracked shows.</param>
 /// <param name="unitOfWork">Unit of work.</param>
@@ -66,7 +67,7 @@ public static class ShowSearch
 /// <param name="gate">Keeps the background refresh away while the check runs.</param>
 /// <param name="logger">Logger.</param>
 public sealed class CheckSeriesHandler(
-    ISeriesMetadataSource source,
+    MetadataSources sources,
     IOwnedEpisodeReadModel owned,
     ITrackedShowRepository shows,
     IUnitOfWork unitOfWork,
@@ -74,6 +75,8 @@ public sealed class CheckSeriesHandler(
     TmdbCheckGate gate,
     ILogger<CheckSeriesHandler> logger)
 {
+    private readonly IReadOnlyList<ISeriesMetadataSource> _sources = sources.ShowSources(ServiceCapability.ShowEpisodes);
+
     /// <summary>Error code when no key is configured.</summary>
     public const string NoKeyCode = "Series.NoKey";
 
@@ -88,43 +91,70 @@ public sealed class CheckSeriesHandler(
     public async Task<Result<SeriesCheckReport>> HandleAsync(CheckSeriesCommand command, IProgress<SeriesCheckProgress>? progress, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (!source.IsConfigured)
+        if (_sources.Count == 0)
         {
-            return Result.Failure<SeriesCheckReport>(new Error(NoKeyCode, $"No {source.Name} API key is set — enter it in Settings → Online data."));
+            return Result.Failure<SeriesCheckReport>(new Error(MetadataSources.NoServiceCode, "No service that knows shows is turned on — Settings → Online services."));
+        }
+
+        // A service that needs a key and has none is passed over; the next one in the order answers (TVmaze needs none).
+        var usable = _sources.Where(source => source.IsConfigured).ToList();
+        if (usable.Count == 0)
+        {
+            return Result.Failure<SeriesCheckReport>(new Error(NoKeyCode, $"No {_sources[0].Name} API key is set — enter it in Settings → Online services."));
         }
 
         using var lease = await gate.EnterCheckAsync(TmdbLane.Series, cancellationToken).ConfigureAwait(false);
         var ownedShows = await owned.GetOwnedShowsAsync(cancellationToken).ConfigureAwait(false);
         var tracked = await TrackAllAsync(ownedShows, cancellationToken).ConfigureAwait(false);
         var now = clock.UtcNow;
+        var order = usable.Select(source => source.Service).ToList();
         var due = tracked
-            .Where(t => command.OnlyShow is { } only ? only.Matches(t) : ShowRefreshPolicy.IsDue(t, command.CheckAll, now))
+            .Where(t => command.OnlyShow is { } only ? only.Matches(t) : IsDue(t, order, command.CheckAll, now))
             .OrderBy(t => t.ShowTitle, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        logger.LogInformation("Series check started: {Due} of {Shows} shows due (check all: {CheckAll})", due.Count, tracked.Count, command.CheckAll);
+        logger.LogInformation("Series check started: {Due} of {Shows} shows due (check all: {CheckAll}; services {Services})",
+            due.Count, tracked.Count, command.CheckAll, string.Join(" → ", order));
 
         int processed = 0, updated = 0, failed = 0;
         foreach (var show in due)
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report(new SeriesCheckProgress(processed, due.Count, Display(show)));
-            try
+            foreach (var source in usable.ToList())
             {
-                if (await CheckOneAsync(show, command.OnlyShow is not null, cancellationToken).ConfigureAwait(false))
+                try
                 {
-                    updated++;
+                    if (await CheckAtAsync(source, show, order, command.OnlyShow is not null, cancellationToken).ConfigureAwait(false))
+                    {
+                        updated++;
+                    }
                 }
-            }
-            catch (MetadataSourceException ex) when (ex.Kind == MetadataFailureKind.Unauthorized)
-            {
-                logger.LogWarning("Series check stopped: {Source} rejected the API key ({Message})", source.Name, ex.Message);
-                return Result.Failure<SeriesCheckReport>(new Error(KeyRejectedCode, $"{source.Name} rejected the API key: {ex.Message}"));
-            }
-            catch (MetadataSourceException ex)
-            {
-                failed++;
-                show.RecordCheckFailure(ex.Message, clock.UtcNow);
-                logger.LogWarning("Check of {Show} failed: {Kind} {Message}", Display(show), ex.Kind, ex.Message);
+                catch (MetadataSourceException ex) when (ex.Kind == MetadataFailureKind.Unauthorized)
+                {
+                    logger.LogWarning("Series check: {Source} rejected the API key ({Message}) — not asked again in this check", source.Name, ex.Message);
+                    usable.Remove(source);
+                    if (usable.Count == 0)
+                    {
+                        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                        return Result.Failure<SeriesCheckReport>(new Error(KeyRejectedCode, $"{source.Name} rejected the API key: {ex.Message}"));
+                    }
+
+                    continue;
+                }
+                catch (MetadataSourceException ex)
+                {
+                    // A passing failure (network, the service down) is recorded; the next service is not asked for this show.
+                    failed++;
+                    show.RecordCheckFailure(source.Service, ex.Message, clock.UtcNow);
+                    logger.LogWarning("Check of {Show} at {Source} failed: {Kind} {Message}", Display(show), source.Name, ex.Kind, ex.Message);
+                    break;
+                }
+
+                // The first service that has the show answers; the next one is asked only when it has nothing for it.
+                if (TrackedShow.HasTheShow(show.LinkAt(source.Service)))
+                {
+                    break;
+                }
             }
 
             await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -136,13 +166,41 @@ public sealed class CheckSeriesHandler(
             tracked.Count,
             processed,
             updated,
-            tracked.Count(t => t.MatchState == ShowMatchState.NeedsConfirmation && !t.IsIgnored),
-            tracked.Count(t => t.MatchState == ShowMatchState.NotFound && !t.IsIgnored),
+            tracked.Count(t => t.AnsweringLink(order)?.State == ShowMatchState.NeedsConfirmation && !t.IsIgnored),
+            tracked.Count(t => t.AnsweringLink(order)?.State == ShowMatchState.NotFound && !t.IsIgnored),
             failed);
         logger.LogInformation(
             "Series check finished: {Checked} checked, {Updated} updated, {NeedsConfirmation} need confirmation, {NotFound} not found, {Failed} failed",
             report.Checked, report.Updated, report.NeedsConfirmation, report.NotFound, report.Failed);
         return Result.Success(report);
+    }
+
+    /// <summary>
+    /// Returns whether a show is due at a service of the order: the services are looked at in order up to the first one that has the show
+    /// — a show one service did not find is due at the next one.
+    /// </summary>
+    /// <param name="show">The show.</param>
+    /// <param name="order">The services in order.</param>
+    /// <param name="checkAll">Whether every show is checked again.</param>
+    /// <param name="nowUtc">Now (UTC).</param>
+    /// <returns><see langword="true"/> when due.</returns>
+    internal static bool IsDue(TrackedShow show, IReadOnlyList<ServiceId> order, bool checkAll, DateTime nowUtc)
+    {
+        foreach (var service in order)
+        {
+            var link = show.LinkAt(service);
+            if (ShowRefreshPolicy.IsDue(show, link, checkAll, nowUtc))
+            {
+                return true;
+            }
+
+            if (TrackedShow.HasTheShow(link))
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Loads the tracked shows and starts tracking the shows of the catalogue that are new (saved at once).</summary>
@@ -168,25 +226,43 @@ public sealed class CheckSeriesHandler(
         return inCatalogue;
     }
 
-    private async Task<bool> CheckOneAsync(TrackedShow show, bool singleShow, CancellationToken cancellationToken)
+    /// <summary>
+    /// Checks a show at one service: a show not matched there yet is looked up by its IMDb id when one is known (the user's, or another
+    /// service's — the crosswalk), else searched by its title; a linked show's episodes are downloaded.
+    /// </summary>
+    private async Task<bool> CheckAtAsync(ISeriesMetadataSource source, TrackedShow show, IReadOnlyList<ServiceId> order, bool singleShow, CancellationToken cancellationToken)
     {
-        if (show.MatchState is ShowMatchState.Unchecked or ShowMatchState.NotFound || (singleShow && !show.IsOwnerDecision && !show.IsLinked))
+        var service = source.Service;
+        var current = show.LinkAt(service);
+        if ((current?.State ?? ShowMatchState.Unchecked) is ShowMatchState.Unchecked or ShowMatchState.NotFound ||
+            (singleShow && current?.IsOwnerDecision != true && current?.IsLinked != true))
         {
-            var decision = await ShowSearch.MatchAsync(source, show.ShowTitle, show.ShowYear, cancellationToken).ConfigureAwait(false);
-            show.ApplyAutomaticMatch(decision, clock.UtcNow);
-            logger.LogInformation("Match of {Show}: {State} {Name} (similarity {Similarity}, {Candidates} candidates)",
-                Display(show), decision.State, decision.Match?.Name, decision.Match?.Similarity, decision.Candidates.Count);
+            var crosswalked = false;
+            if (show.KnownImdbId(order.Where(other => other != service)) is { } imdb &&
+                await source.FindByImdbIdAsync(imdb, cancellationToken).ConfigureAwait(false) is { } hit)
+            {
+                crosswalked = show.ApplyCrosswalk(service, hit, clock.UtcNow);
+                logger.LogInformation("Match of {Show} at {Source} by its IMDb id {Imdb}: {Name}", Display(show), source.Name, imdb, hit.Name);
+            }
+
+            if (!crosswalked)
+            {
+                var decision = await ShowSearch.MatchAsync(source, show.ShowTitle, show.ShowYear, cancellationToken).ConfigureAwait(false);
+                show.ApplyAutomaticMatch(service, decision, clock.UtcNow);
+                logger.LogInformation("Match of {Show} at {Source}: {State} {Name} (similarity {Similarity}, {Candidates} candidates)",
+                    Display(show), source.Name, decision.State, decision.Match?.Name, decision.Match?.Similarity, decision.Candidates.Count);
+            }
         }
 
-        if (!show.IsLinked)
+        if (show.LinkAt(service) is not { IsLinked: true } linked || linked.NumericId() is not { } id)
         {
             return false;
         }
 
-        var reference = await source.GetShowAsync(show.ExternalId!.Value, cancellationToken).ConfigureAwait(false);
-        show.ApplyReference(reference, clock.UtcNow);
-        logger.LogDebug("Reference of {Show}: {Status}, {Episodes} episodes, next {Next}", Display(show), reference.Status, reference.Episodes.Count,
-            reference.Next is { } next ? $"S{next.Season:00}E{next.Number:00} {next.AirDate}" : "none");
+        var reference = await source.GetShowAsync(id, cancellationToken).ConfigureAwait(false);
+        show.ApplyReference(service, reference, clock.UtcNow);
+        logger.LogDebug("Reference of {Show} at {Source}: {Status}, {Episodes} episodes, next {Next}", Display(show), source.Name, reference.Status,
+            reference.Episodes.Count, reference.Next is { } next ? $"S{next.Season:00}E{next.Number:00} {next.AirDate}" : "none");
         return true;
     }
 

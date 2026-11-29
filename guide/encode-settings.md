@@ -14,7 +14,8 @@ From top to bottom:
   **Open in the catalogue**;
 - **Settings** — the simple choices: **Goal**, **Speed**, **Encoder**, **Audio** and, for HDR10+ or Dolby Vision sources, **HDR10+
   / Dolby Vision**. **How settings affect the result** opens the [guide window](analyse-and-suggest.md#the-guide-window);
-- **Languages** and **Tracks** — which sound and subtitle tracks go into the encode;
+- **Languages** and **Tracks** — which sound and subtitle tracks go into the encode, and **Default audio** / **Default subtitles**
+  — the tracks a player starts with;
 - **Analyse & suggest** — measures the right quality for this film ([Analyse & suggest](analyse-and-suggest.md));
 - **Test segment** — encodes a short piece with these settings;
 - **Advanced settings** — a tick that shows the exact values behind the simple choices;
@@ -28,7 +29,7 @@ Every change rebuilds the estimate, the expected quality and the command after a
 
 | What you change | Saved |
 |---|---|
-| A language or a track ticked or unticked | at once, for this film |
+| A language or a track ticked or unticked, **Default audio**, **Default subtitles** | at once, for this film |
 | Goal, speed, encoder, quality (CRF), sound, HDR choice, VMAF check, advanced values | with **Save**, for this film (a toast says *Saved*) |
 | **Accept this CRF** / **Use** in the analysis | at once, for this film — with every other change in the editor |
 
@@ -54,7 +55,7 @@ halve the file with x265. See [CRF](glossary.md#crf).
 | **Best quality** | CRF 20 for 1080p (2 higher for 4K, 1 lower for 720p and smaller). |
 | **Balanced (recommended)** | CRF 21 for 1080p, adjusted the same way. |
 | **Smaller file** | CRF 23 for 1080p, adjusted the same way. |
-| **Target size** | You type the size in GB; the encoder makes two passes to reach it. The quality follows (lower on hard films), it takes about 1.4× the time and runs in one piece, so it cannot continue later after a stop. Not available with Intel Quick Sync. |
+| **Target size** | You type the size in GB; the quality follows (lower on hard films). With x265 the encoder makes two passes to reach it: about 1.4× the time, in one piece, so it cannot continue later after a stop. With AV1 it is a single pass. Not available with Intel Quick Sync. |
 | **Found by Analyse & suggest** | The CRF the analysis measured for this film. It is set when you accept a suggestion. |
 
 With AV1 the same goals use AV1's own scale ([AV1](#encoder)).
@@ -70,7 +71,7 @@ The speed is the encoder's preset: slower means a little better quality and a sl
 | **Balanced (x265 slow / AV1 preset 4)** | A good middle. A new film starts with it. |
 | **Thorough (x265 slower / AV1 preset 3)** | Slowest; rarely worth it. |
 
-The speed you apply is the one you see when you open the film again. When you open it, **Fit in the time budget** keeps the preset
+The speed you save is the one you see when you open the film again. When you open it, **Fit in the time budget** keeps the preset
 it chose before; it chooses again once you change the speed, the goal or the encoder. A preset you pick in the advanced settings
 moves the speed to the matching choice (**fast** and **veryslow**, which only the advanced settings offer, show as the nearest one:
 **Fast (x265 medium / AV1 preset 6)** and **Thorough (x265 slower / AV1 preset 3)**) and is never replaced by the time budget.
@@ -143,6 +144,11 @@ even when its language is unticked.
 - At least one sound track always stays: if you untick them all, the default track (or the first) is kept and the editor says so.
 - Subtitles are copied as they are.
 - The languages left out of films added later are set in [Settings → Encode](settings.md#encode).
+
+**Default audio** and **Default subtitles** choose the track a player starts with. *Automatic — …* (it names the track)
+follows the default languages in [Settings → Encode](settings.md#encode), otherwise the file's own marks; you can also pick any
+kept track, and for subtitles *none (subtitles off)*. **Default subtitles** appears only when a subtitle track is kept. The
+default track's line in **Tracks** ends with *default*. The choice is saved at once, like the ticks.
 
 <!-- screenshot: encode-settings-tracks.png | The Languages ticks of Tears of Steel with one subtitle language filled (some tracks) and the Tracks list showing a converted sound track and an unticked subtitle -->
 
@@ -233,7 +239,7 @@ settings the line says *Video: not measured for these settings yet*.
 | 80 – 90 | visible loss |
 | below 80 | clearly worse |
 
-Every kept sound track is shown as **Original** and **New file**: the format as its makers name it (for example *Dolby Digital
+Every kept sound track is shown as **Original:** and **New file:** — the format as its makers name it (for example *Dolby Digital
 Plus with Dolby Atmos (E-AC-3)*), the channels (*2.0 stereo*, *5.1 surround – 6 channels*, *7.1 surround – 8 channels*), the
 bitrate, lossless or lossy, and the bit depth and sample rate when the file tells them (*lossless · 24-bit / 48 kHz*). A copied
 track says *copied unchanged — identical to the original*. Below a converted track, in orange, what it loses — *Dolby Atmos is lost

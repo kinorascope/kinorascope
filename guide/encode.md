@@ -21,8 +21,9 @@ every result against its original.
   tab, also after you replaced the original ([Film page](film-page.md)).
 
 The encode folder is chosen the first time you add a film (**Choose the encode folder (outside your media libraries)**). It must
-lie outside your libraries and outside Kinorascope's data folder. The status card shows it next to **Encode folder:**;
-**Change…** picks another one. Where the files go inside it is set in [Settings → Encode](settings.md#encode).
+lie outside your libraries and outside the folders where Kinorascope keeps its own files (frames, tools, temporary files and logs
+in its data folder). The status card shows it next to **Encode folder:**; **Change…** picks another one. Where the files go inside
+it is set in [Settings → Encode](settings.md#encode).
 
 ## What you see
 
@@ -73,9 +74,9 @@ films, their size and the expected saving; at most 2,000 films are listed at a t
 
 ### Excluded
 
-The **Excluded (N)** tab lists the films left out of encoding: the ones whose analysis found that re-encoding does not pay off and
-the ones you left out yourself. None of them is shown among the candidates. Each row shows the title, the size, the format, when it
-was excluded and why:
+The **Excluded (N)** tab lists the films you left out of encoding — those whose analysis found that re-encoding does not pay off,
+and those you left out for another reason. Nothing is excluded by itself. None of them is shown among the candidates. Each row
+shows the title, the size, the format, when it was excluded and why:
 
 - *Does not pay off — even AV1 CRF 18 gives 3.96 GB (-5 %), not at least 20 % smaller than the original. VMAF 95.0 (target 95)
   · analysed 26/11/2026* — what [Analyse & suggest](analyse-and-suggest.md) measured, kept even though the film left the queue.
@@ -94,6 +95,8 @@ There are three ways to exclude a film:
 - **Exclude those that do not pay off (N)** in the box above the queue — every waiting film whose analysis found that it does not pay
   off, after you saw the list.
 - **Exclude ticked** among the candidates.
+
+Only films of your catalogue can be excluded; a file added from elsewhere stays in the queue until you remove it.
 
 ## The queue
 
@@ -145,9 +148,11 @@ suggestion** you choose:
 | **Encode only the accepted ones** | The others stay waiting. Accept them while the queue runs and it takes them too. |
 | **Encode all with their current settings** | Films without an accepted suggestion are encoded with the settings they have now. |
 
-Films whose video settings you changed after their analysis count as accepted: they are encoded with your settings. A film is
-never encoded while it is being analysed. Your last choice is selected the next time. If nothing would be encoded with the choice,
-a message says so and the queue does not start; while the queue runs, the status card says how many films stay waiting.
+Films whose video settings you changed after their analysis count as accepted: they are encoded with your settings. A film the
+queue already started once (kept parts, **Queue again**, **Encode again in one piece**) goes on with its settings, whatever you
+choose. A film is never encoded while it is being analysed. Your last choice is selected the next time. If nothing would be
+encoded with the choice, a message says so and the queue does not start; while the queue runs, the status card says how many films
+stay waiting.
 
 While [Analyse & suggest](analyse-and-suggest.md) runs, the same dialog also asks when the queue starts: **After the analysis —
 the queue starts by itself when the last suggestion is ready**, or **Now — both at the same time** (each slower).
@@ -173,16 +178,17 @@ film goes back into the queue and continues from there when you start the queue 
 at 43 % — 13 of 30 parts kept (2.10 GB)*.
 
 Some encodes have to run in one piece, and then start again from the beginning after an interruption. The editor tells you why: a
-**Target size** (two passes over the whole film), HDR10+ that is kept, a variable or unknown frame rate, or a GoPro clip whose
-video is copied unchanged.
+**Target size** with x265 (two passes over the whole film), HDR10+ that is kept, a variable or unknown frame rate, an unknown
+number of frames, a GoPro clip whose video is copied unchanged, or a film you chose to encode again in one piece
+([Not verified](#not-verified)).
 
 ## How an encode is made
 
 Each film goes through the same steps; you see the step in the status card and every step, ticked off one by one, in
 [Encode details](encode-details.md#steps-of-this-film):
 
-1. **Reading the source** — every stream once, with the real time of every video frame. A film whose HDR10+ or Dolby Vision
-   metadata is kept has its metadata read first.
+1. **Reading the source** — every stream once, with the real time of every video frame. A film whose HDR10+ metadata is kept, or
+   whose Dolby Vision profile 7 is converted, has its metadata read first.
 2. **Preparing the audio tracks** and **Preparing the subtitle tracks** — each kept track into a file of its own, checked against
    its source track. Which tracks are kept, copied or converted is decided by the ticks in the
    [editor](encode-settings.md#languages-and-tracks).
@@ -213,11 +219,11 @@ finished entry shows each check (✔) and each warning (⚠):
 - that the sound is stored next to its video (so seeking keeps the sound) and in sync with it;
 - that the whole file decodes without errors;
 - that **every picture is the original's, in its place** — every frame is compared with the original at a small size (for a film;
-  a GoPro clip is measured whole with VMAF instead, and a copied video is compared frame by frame with the source);
+  a GoPro clip is checked with VMAF instead, and a copied video is compared frame by frame with the source);
 - VMAF on 5 places of the film, when **Measure VMAF on 5 samples after the encode** is ticked (on by default; skipped for HDR
-  video, where VMAF is not defined). The samples are taken in the same pass as the picture comparison, frame by frame, so both files
-  are compared at exactly the same pictures; a film under two minutes and a GoPro clip are measured whole. See [Analyse & suggest](analyse-and-suggest.md#vmaf-and-the-target-in-plain-words) for what
-  VMAF means.
+  video, where VMAF is not defined). For a film the samples are taken in the same pass as the picture comparison, frame by frame,
+  so both files are compared at exactly the same pictures. A film or GoPro clip under two minutes is measured whole; a longer GoPro
+  clip at 5 places. See [Analyse & suggest](analyse-and-suggest.md#vmaf-and-the-target-in-plain-words) for what VMAF means.
 
 A warning makes the state **Done — check the warnings**. A film encoded without warnings loses its temporary files (test segments,
 compare frames), unless you turned that off in [Settings → Encode](settings.md#encode).
@@ -283,9 +289,9 @@ Rest the pointer on Kinorascope's icon in the notification area to see what runs
 piece of work running now, each with its full title, a progress bar and the time left: the film being encoded (*Encoding · 2 of 5*,
 paused or verifying, the time left for the film and the whole queue), *Analyse & suggest* (*2 of 10*, the film, the probe, the time
 left for the film and for all films), a running analysis job, a bitrate graph being measured, a library sync, a check of the files,
-film series or series, a catalogue analysis, a download and the TMDB refresh. Your Claude usage is shown only while Claude is being
-asked. With nothing running it says *Nothing is running.* The panel never takes the keyboard or a click and closes when the pointer
-leaves the icon.
+film series or series, a catalogue analysis, a download and, in the Full edition, the TMDB refresh. Your Claude plan's usage is
+shown only while Claude Code is being asked. With nothing running it says *Nothing is running.* The panel never takes the keyboard
+or a click and closes when the pointer leaves the icon.
 
 ## Good to know
 

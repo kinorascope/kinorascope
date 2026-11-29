@@ -180,6 +180,15 @@ internal sealed class FakeStore : IUnitOfWork, ILibraryRepository, IMediaItemRep
         }
     }
 
+    Task<UsageTotals> IUsageRepository.GetTotalsAsync(ServiceId provider, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        lock (_sync)
+        {
+            var records = UsageRecords.Where(r => r.Provider == provider && r.StartedAtUtc >= sinceUtc).ToList();
+            return Task.FromResult(new UsageTotals(records.Sum(r => r.ListCostUsd ?? 0), records.Sum(r => r.Tokens.TotalTokens), records.Count));
+        }
+    }
+
     Task<IReadOnlyList<AiUsageRecord>> IUsageRepository.GetRecentRecordsAsync(int count, CancellationToken cancellationToken)
     {
         lock (_sync)
@@ -338,6 +347,8 @@ internal sealed class FakeDataFolder : IDataFolder
     public string TempRoot => Root + "temp";
 
     public string ToolsRoot => Root + "tools";
+
+    public string BackupsRoot => Root + "backups";
 }
 
 internal sealed class FakeGuard : IReadOnlyLibraryGuard
@@ -560,6 +571,10 @@ internal sealed class FakeSettings : ISettingsStore
 
 internal sealed class FakeAssessor : IVisionQualityAssessor
 {
+    public ServiceId Service { get; set; } = ServiceId.ClaudeCode;
+
+    public bool IsConfigured { get; set; } = true;
+
     public string PromptVersion => "v1";
 
     public Queue<VisionAssessmentOutcome> Outcomes { get; } = new();

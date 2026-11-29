@@ -137,15 +137,18 @@ public sealed class BitrateMeasureRunner(IServiceScopeFactory scopeFactory, IClo
     /// <param name="key">The target's key.</param>
     public void Cancel(string key)
     {
+        CancellationTokenSource? stop = null;
         lock (_gate)
         {
             _waiting.RemoveAll(job => job.Command.Target.Key == key);
             _failed.Remove(key);
             if (_current?.Job.Command.Target.Key == key)
             {
-                _currentCancellation?.Cancel();
+                stop = _currentCancellation;
             }
         }
+
+        Cancellations.Cancel(stop);
 
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -153,13 +156,15 @@ public sealed class BitrateMeasureRunner(IServiceScopeFactory scopeFactory, IClo
     /// <summary>Stops the running measurement and empties the line.</summary>
     public void CancelAll()
     {
+        CancellationTokenSource? stop;
         lock (_gate)
         {
             _waiting.Clear();
             _failed.Clear();
-            _currentCancellation?.Cancel();
+            stop = _currentCancellation;
         }
 
+        Cancellations.Cancel(stop);
         logger.LogInformation("Bitrate graphs: the measurement line was stopped by the user");
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -169,13 +174,15 @@ public sealed class BitrateMeasureRunner(IServiceScopeFactory scopeFactory, IClo
     public async Task ShutdownAsync()
     {
         Task? loop;
+        CancellationTokenSource? current;
         lock (_gate)
         {
-            _shutdown.Cancel();
             _waiting.Clear();
-            _currentCancellation?.Cancel();
+            current = _currentCancellation;
             loop = _loop;
         }
+
+        Cancellations.Cancel(_shutdown, current);
 
         if (loop is not null)
         {

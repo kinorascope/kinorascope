@@ -48,6 +48,9 @@ public interface IDataFolder
 
     /// <summary>Gets the folder of helper tools downloaded by the app (dovi_tool, hdr10plus_tool, …).</summary>
     string ToolsRoot { get; }
+
+    /// <summary>Gets the folder of the database's backups (a copy before every migration of an existing database).</summary>
+    string BackupsRoot { get; }
 }
 
 /// <summary>

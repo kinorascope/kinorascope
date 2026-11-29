@@ -1,29 +1,32 @@
 # Film series
 
-The **Film series** page shows which films of a film series you do not have yet. Kinorascope matches each of your films with
-TMDB (The Movie Database), reads the collection the film belongs to there — TMDB calls a film series a *collection* — and compares
-its films with the ones in your libraries. It needs your own TMDB API key (see [Settings → Online data](settings.md#online-data)).
+The **Film series** page shows which films of a film series you do not have yet. It is part of the Full edition: it needs TMDB
+(The Movie Database), which the Store edition does not have, so the Store edition does not show the page. Kinorascope matches
+each of your films with TMDB, reads the collection the film belongs to there — TMDB calls a film series a *collection* — and
+compares its films with the ones in your libraries. It needs your own TMDB API key (see
+[Settings → Online services](settings.md#online-services)).
 
-<!-- screenshot: film-series-overview.png | The page with the filter "With gaps": the series "Caminandes" selected, two parts "have" and one "missing" in the detail panel, the summary line above the list -->
+<!-- screenshot: film-series-overview.png | The Film series page (Full edition) with the filter With gaps: five invented series with their missing films, The Lighthouse Collection selected — four films you have, each with Not this film, and two missing ones with I have it… and Ignore; the TMDB logo and notice at the foot -->
 
 ## What you see
 
 - **The buttons at the top right:** **Check films**, **Check all** (both replaced by **Cancel** while a check runs), **Export CSV**
   and a refresh button.
-- **A note without a key:** until a TMDB key is stored, a card says *Enter your TMDB key in Settings → Online data to check the
-  film series.*
+- **A note without a key:** until a TMDB key is stored, a card says *Enter your TMDB key in Settings → Online services to check the
+  film series.* With TMDB switched off in Settings → Online services, the card says *Missing films of a film series (Film series)
+  is off: none of the services it needs is turned on. Turn on TMDB in Settings → Online services.* and the checks wait.
 - **The progress card** while a check runs: a bar and a line such as *Films 120 of 540 — Example Film (2020)*, later
   *Series 12 of 85 — Caminandes*.
-- **The summary line**, for example *540 of 540 films checked · 85 series · 9 with gaps · 14 missing films · 6 films to confirm*.
+- **The summary line**, for example *540 of 540 films checked · 85 series · 9 with gaps · 14 missing · 6 to confirm*.
   When film ids come from Plex, it adds *· 512 matched from Plex*. The films to confirm include the films TMDB did not find. When the
   TMDB data of some films or series was removed because it could not be refreshed, it adds, for example, *· 3 films and 1 series to
   check again* — see [How long TMDB data is kept](#how-long-tmdb-data-is-kept).
 - **The filter** on the right of the summary (see below).
 - **The list of series** on the left and **the detail panel** of the selected series on the right. The filter **Films to confirm**
   replaces both with the list of your films that wait for a decision.
-- **At the foot**: the TMDB logo with *This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved
-  by TMDB.* and *TMDB data is refreshed automatically after five and a half months, or removed before it is six months old when it cannot
-  be refreshed.*
+- **At the foot**: the TMDB logo with *This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise
+  approved by TMDB.* and *TMDB data is refreshed automatically after five and a half months, or removed before it is six months
+  old when it cannot be refreshed.*
 
 ### The filter
 
@@ -62,13 +65,13 @@ Below, every film of the series is listed with its year and its state:
 - **upcoming** — not released yet, or without a release date on TMDB. It does not count as missing.
 - **ignored** — you ignore this one film; **Show again** counts it again.
 
-<!-- screenshot: film-series-detail.png | The detail panel of "Caminandes": one film "have" with the line "Caminandes 1: Llama Drama (2013) · Movies · from Plex" and Not this film, one film "missing" with I have it… and Ignore -->
+<!-- screenshot: film-series-detail.png | The detail panel of The Lighthouse Collection (Full edition, 4 / 6): four films marked have, each with the film of yours it is matched to and its library below it and Not this film, and two marked missing with I have it… and Ignore -->
 
 ## Common tasks
 
 ### Check your films for the first time
 
-1. Store your TMDB key in **Settings → Online data** and click **Save**.
+1. Store your TMDB key in **Settings → Online services** and click **Save**.
 2. Open **Film series** and click **Check films**. The first check reads every film — about half an hour for several thousand
    films, in the background. You can go to other pages meanwhile.
 3. When it ends, a message tells how many films were checked, how many got a TMDB film, how many wait for you, how many TMDB did not
@@ -81,8 +84,8 @@ Below, every film of the series is listed with its year and its state:
   Series read more than 30 days ago are read again, so new or newly announced films appear.
 - **Check all** checks every film and reads every series again. Films TMDB did not find and films waiting for you (unless you
   decided them) are searched again — a later version may find them.
-- After **Sync libraries** (see [Libraries](libraries.md)), Kinorascope runs **Check films** by itself for the new films. Without a
-  TMDB key this step is skipped quietly.
+- After **Sync libraries** (see [Libraries](libraries.md)), Kinorascope runs **Check films** by itself — it checks what is due,
+  which includes the new films. Without a TMDB key, or with TMDB switched off, this step is skipped quietly.
 
 **Cancel** stops a check. What was found until then is kept (each film is saved as soon as it is checked); the next **Check films**
 goes on with the rest.
@@ -91,15 +94,15 @@ goes on with the rest.
 
 TMDB's terms allow an app to keep TMDB's data for six months at most, so Kinorascope looks after it by itself:
 
-- **After five and a half months it is refreshed automatically**, in the background — a few minutes after the start and then about once a day,
-  at TMDB's pace, only with your key. Each film's details (its TMDB title, series and runtime) are read again, a film waiting for
-  you after a search is searched again, then each series one of your films belongs to. Films no longer in your libraries are not
-  refreshed. The background refresh never runs while a check of this page runs, and it steps aside when you start a check or decide
-  a film (what it read so far is kept; it goes on later).
-- **When it cannot be refreshed** — no key, TMDB cannot be reached, or the film or series is no longer on TMDB — it is tried again
-  for up to 14 days, never past six months. Then only that film's or series' TMDB data is removed: the TMDB title, the series' name and its films, the runtime and
-  the candidates of a search. Such a series disappears from the list until it is read again, and the summary counts what is to check
-  again.
+- **After five and a half months it is refreshed automatically**, in the background — a few minutes after the start and then
+  about once a day, at TMDB's pace, only with your key. Each film's details (its TMDB title, series and runtime) are read again, a
+  film waiting for you after a search is searched again, then each series one of your films belongs to. Films no longer in your
+  libraries are not refreshed. The background refresh never runs while a check of this page runs, and it steps aside when you
+  start a check or decide a film (what it read so far is kept; it goes on later).
+- **When it cannot be refreshed** — no key, TMDB cannot be reached, or the film or series is no longer on TMDB — it is tried
+  again for up to 14 days, never past six months. Then only that film's or series' TMDB data is removed: the TMDB title, the
+  series' name and its films, the runtime and the candidates of a search. Such a series disappears from the list until it is read
+  again, and the summary counts what is to check again.
 - **What always stays**: the film's link to its TMDB film (and to its series), where the match came from (*from Plex*, *your
   choice*), *Not this film*, *Not on TMDB*, every series and film you ignored, and your files.
 
@@ -144,7 +147,7 @@ The list shows each film with its **Libraries** and **State**. Select a film to 
 A choice is saved at once (*…: saved*). Kinorascope reads the chosen film and its series right away, so the series appears
 without another check.
 
-<!-- screenshot: film-series-confirm.png | The filter "Films to confirm": the film "Example Film (2020)" selected, two TMDB candidates with "100 % alike" and "64 % alike", the link box and the three buttons -->
+<!-- screenshot: film-series-confirm.png | The filter Films to confirm (Full edition): Starling Avenue (2019) selected, two TMDB candidates of that name with 100 % alike and This one, the link box with Use link, Search on TMDB, Not on TMDB and Search again -->
 
 ## When a match is wrong
 
@@ -160,7 +163,7 @@ If you use Plex Media Server on the same PC, Kinorascope can take each film's TM
 film's file path. Those films need no search, which makes the matches more reliable. This is off until you turn it on; the database is
 found automatically and only read, never changed. Reading the database directly is not supported by Plex — after a Plex update it may
 find nothing, and the films are then searched as without Plex. The order is: your own decision, then Plex, then the search. To turn it
-on or off, set another database path or test it, see [Settings → Online data](settings.md#online-data).
+on or off, set another database path or test it, see [Settings → Online services](settings.md#online-services).
 
 ## Buttons and options
 
@@ -196,7 +199,9 @@ directly.
   *Part 3* as *3*, a first part without its number, and the parts before and after a ` - `.
 - Only titles, years and ids are sent to TMDB. Your files and libraries are not touched.
 - The series are kept in the data folder and read again by **Check films** when they are more than 30 days old, or with **Check
-  all**; TMDB data that is five and a half months old is refreshed by itself (see [How long TMDB data is kept](#how-long-tmdb-data-is-kept)).
-- The health check's *length differs* finding follows TMDB's runtime: when TMDB's runtime changes, the finding is judged again with
-  it, and it goes when the film's TMDB data is removed.
+  all**; TMDB data that is five and a half months old is refreshed by itself (see
+  [How long TMDB data is kept](#how-long-tmdb-data-is-kept)).
+- The health check's *length differs* finding follows the known running time — from the first service in the order of
+  Settings → Online services that has one (TMDB by default): when it changes, the finding is judged again with it, and it goes
+  when the film's TMDB data is removed.
 - This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.

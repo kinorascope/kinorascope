@@ -226,7 +226,8 @@ STRINGS = {
     "Analysis_Title": "Analysis",
     "Analysis_Description": "Unattended, resumable analysis jobs with quota pauses and live progress.",
     "Usage_Title": "Claude usage",
-    "Usage_Description": "5-hour and weekly utilization, context and token accounting per call.",
+    "Usage_Description": "What the AI assessment used — tokens and cost per call.",
+    "Usage_DescriptionPlan": "What the AI assessment used — tokens and cost per call, and your Claude plan's 5-hour and weekly utilization.",
     # About
     "About_Title": "About",
     "About_Version": "Version {0}",

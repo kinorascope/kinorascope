@@ -12,6 +12,8 @@
     <PackageVersion Include="NLog.Extensions.Logging" Version="6.2.1" />
     <!-- Secrets (TMDB key, DPAPI) -->
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.12" />
+    <!-- Claude through the user's own API key -->
+    <PackageVersion Include="Anthropic" Version="13.12.0" />
     <!-- Persistence -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" />

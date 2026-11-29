@@ -24,11 +24,18 @@ public static class DependencyInjection
         // Shared state
         services.AddSingleton<QuotaTracker>();
 
-        // AI provider placeholder until an adapter (Claude CLI) registers the real one (later registrations win).
+        // The AI providers: every adapter adds its IVisionQualityAssessor (Claude Code, the Anthropic API); the handler takes them in the
+        // user's order through AiProviders, each one behind its guard. Claude Code's quota ping and health check are placeholders until its
+        // adapter (Full edition only) replaces them.
         services.TryAddSingleton<UnavailableAiProvider>();
-        services.TryAddSingleton<IVisionQualityAssessor>(provider => provider.GetRequiredService<UnavailableAiProvider>());
         services.TryAddSingleton<IAiQuotaProbe>(provider => provider.GetRequiredService<UnavailableAiProvider>());
         services.TryAddSingleton<IAiProviderHealthCheck>(provider => provider.GetRequiredService<UnavailableAiProvider>());
+
+        // Reference database placeholder until an adapter (TMDB, Full edition only) registers the real one.
+        // Every reference adapter adds its ISeriesMetadataSource / IFilmMetadataSource beside the others; the handlers take them through
+        // MetadataSources (the services turned on, in the user's order).
+        services.AddSingleton<MetadataSources>();
+        services.AddScoped<CheckFilmRuntimesHandler>();
 
         // Catalog
         services.AddScoped<LibraryRootsSynchronizer>();
@@ -149,6 +156,11 @@ public static class DependencyInjection
         services.AddScoped<ExportSeriesGapsCsvHandler>();
         services.AddScoped<TestMetadataConnectionHandler>();
 
+        // Online services as plug-ins: which are on, their order per capability, which features work.
+        // The desktop app and the probe register their edition; anything else (tests, tools) gets the services its adapters registered.
+        services.TryAddSingleton(provider => new OnlineServices.EditionInfo(OnlineServices.AppEdition.Store, provider.GetServices<OnlineServices.ServicePlugin>()));
+        services.AddSingleton<OnlineServices.OnlineServiceRegistry>();
+
         // TMDB data no older than six months (TMDB's terms): refreshed in the background, removed when it cannot be.
         services.AddSingleton<TmdbCheckGate>();
         services.AddSingleton<TmdbDataAgeRunner>();
@@ -160,6 +172,11 @@ public static class DependencyInjection
         // Usage
         services.AddScoped<UsageRecorder>();
         services.AddScoped<QuotaGuardService>();
+        services.AddScoped<IAiCallGuard, ClaudeCodeQuotaGuard>();
+        services.AddScoped<IAiCallGuard, ApiSpendingGuard>();
+        services.AddScoped<AiProviders>();
+        services.AddScoped<GetApiSpendingHandler>();
+        services.AddScoped<TestAnthropicKeyHandler>();
         services.AddScoped<GetQuotaStatusHandler>();
         services.AddScoped<RefreshQuotaHandler>();
         services.AddScoped<GetUsageStatisticsHandler>();

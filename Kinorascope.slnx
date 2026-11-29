@@ -2,9 +2,14 @@
   <Folder Name="/src/">
     <Project Path="src/Kinorascope.Application/Kinorascope.Application.csproj" />
     <Project Path="src/Kinorascope.Domain/Kinorascope.Domain.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.AnthropicApi/Kinorascope.Infrastructure.AnthropicApi.csproj" />
     <Project Path="src/Kinorascope.Infrastructure.ClaudeCli/Kinorascope.Infrastructure.ClaudeCli.csproj" />
     <Project Path="src/Kinorascope.Infrastructure.Media/Kinorascope.Infrastructure.Media.csproj" />
     <Project Path="src/Kinorascope.Infrastructure.Persistence/Kinorascope.Infrastructure.Persistence.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.Tmdb/Kinorascope.Infrastructure.Tmdb.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.TvMaze/Kinorascope.Infrastructure.TvMaze.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.Vision/Kinorascope.Infrastructure.Vision.csproj" />
+    <Project Path="src/Kinorascope.Infrastructure.Wikidata/Kinorascope.Infrastructure.Wikidata.csproj" />
     <Project Path="src/Kinorascope.Infrastructure/Kinorascope.Infrastructure.csproj" />
     <Project Path="src/Kinorascope.Desktop/Kinorascope.Desktop.csproj" />
   </Folder>

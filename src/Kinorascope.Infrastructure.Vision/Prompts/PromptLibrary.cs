@@ -1,8 +1,8 @@
 using System.Reflection;
 
-namespace Kinorascope.Infrastructure.ClaudeCli.Prompts;
+namespace Kinorascope.Infrastructure.Vision.Prompts;
 
-/// <summary>Versioned rubric (system prompt) and output schema, embedded in the assembly.</summary>
+/// <summary>Versioned rubric (system prompt) and output schema, embedded in the assembly — the same for every AI provider.</summary>
 public static class PromptLibrary
 {
     /// <summary>The current prompt version, stored with every verdict.</summary>

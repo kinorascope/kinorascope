@@ -45,7 +45,7 @@ is the file's graph only while the file on disk has the same size and last write
 | **Max** | The highest single second of the file. |
 | **Stored** | How much space the graph takes in the data folder. |
 
-Click a column header to sort by it. The number columns sort by their value, so *950 kbps* comes before *12.3 Mbps*. Hover over
+Click a column header to sort by it. The number columns sort by their value, so *950 kbps* comes before *12.30 Mbps*. Hover over
 **Min** and **Max** for a short explanation.
 
 The list is empty with **Measured** until you measure something: choose **All** to pick any film or episode.
@@ -55,8 +55,8 @@ The list is empty with **Measured** until you measure something: choose **All** 
 ### Measure a film or an episode
 
 1. Select it in the list (filter **All** or **Not measured**), or open its film page and the tab **Bitrate & sound**.
-2. The panel says *Not measured yet* and how long it will take: *Measuring reads the whole file once — about … for this file — and
-   keeps the result for the next time. The file is only read.*
+2. The panel says *Not measured yet* and how long it will take: *Measuring reads the whole file once — about … for this file —
+   and keeps the result for the next time. The file is only read.*
 3. Click **Measure bitrate & sound**, or **Measure every frame** to keep every frame of this file (see below).
 4. The panel shows *Measuring…* with a bar and the time left. You can leave the page; the graph is there when it is done.
    **Cancel** stops it.
@@ -96,8 +96,8 @@ The chart has three parts on one time line:
    piece of time and the **band** around it reaches from its lowest to its highest second; the caption says how long each point is,
    for example *each point is the average of 30 s · band: the lowest to the highest second*. A dashed reference line marks the
    *file average*. For a film in several files, the start of each part is marked *part 2*, *part 3* ….
-   The height of the chart follows what is drawn in view — the lines of both files and the band of this file — so that the lines fill
-   it. The rarest peaks of the band (the highest 2 % of its seconds) may reach above the top: they are cut there and marked with a
+   The height of the chart follows what is drawn in view — the lines of both files and the band of this file — so that the lines
+   fill it. The rarest peaks of the band (the highest 2 % of its seconds) may reach above the top: they are cut there and marked with a
    small ▲; point at it to read the second's value, or zoom in — the chart measures its height again for the part in view.
 3. **The loudness chart** — *Loudness (LUFS)*. The band reaches from the quietest to the loudest moment of each point. A reference
    line marks the loudness of the *whole file*. Silence is drawn at the bottom; if the sound ends before the picture, the chart marks
@@ -115,9 +115,9 @@ The chart has three parts on one time line:
 | `+` `−` | Zooms in or out around the middle. |
 | `Home` | Shows the whole file. |
 
-Click the chart first so it takes the keys. Above the chart, **Whole file**, **10 min**, **1 min** and **10 s** set the width of
-the view around its middle, and **From** … **to** … **Show** shows an exact range (type the times as `h:mm:ss`; the narrowest view
-is 2 seconds).
+Click the chart first so it takes the keys (on a film page, `←` `→` go through the title's frames until then). Above the chart,
+**Whole file**, **10 min**, **1 min** and **10 s** set the width of the view around its middle, and **From** … **to** … **Show**
+shows an exact range (type the times as `h:mm:ss`; the narrowest view is 2 seconds).
 
 ### Single frames
 
@@ -126,8 +126,9 @@ When you zoom in far enough that every frame gets its own bar — usually ten se
 momentary loudness every 0.1 seconds.
 
 For a graph kept per second, Kinorascope reads the frames of the range in view from the file (*reading the frames of this range
-from the file…*), up to three minutes at a time. That works only while the file on disk is still the one measured; otherwise the
-caption says *single frames need the file as it was measured, or Measure every frame*.
+from the file…*), up to three minutes at a time. That works only for a title in one file and only while the file on disk is still
+the one measured; otherwise the caption says *single frames need the file as it was measured, or Measure every frame* (for a film
+in several files, use **Measure every frame**).
 
 ### Hover
 
@@ -174,8 +175,8 @@ files outside the catalogue that are gone and are no encode of a film in your li
 measured in the encode folder and measured again after you put it into its library.
 
 The dialog **Remove unneeded graphs** shows each graph with why it may go, its size and when it was measured, and asks
-*Remove these graphs (…)? Their films are in no library any more, or the same file has its own graph in a library. The files themselves
-are not touched.* **Remove** removes exactly those; **Cancel** keeps everything. If nothing may go, a message says so.
+*Remove these graphs (…)? Their films are in no library any more, or the same file has its own graph in a library. The files
+themselves are not touched.* **Remove** removes exactly those; **Cancel** keeps everything. If nothing may go, a message says so.
 
 When you move an encode from the encode folder over its original, its graph goes with it: the next measurement of that film (after
 **Sync libraries**, for example) takes the encode's graph over instead of reading the file again, and the film shows the encode as the

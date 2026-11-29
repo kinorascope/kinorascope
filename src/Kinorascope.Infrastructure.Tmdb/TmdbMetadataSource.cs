@@ -6,8 +6,9 @@ using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Collection;
 using Kinorascope.Application.Settings;
 using Kinorascope.Domain.Collection;
+using Kinorascope.Domain.Common;
 
-namespace Kinorascope.Infrastructure.Metadata;
+namespace Kinorascope.Infrastructure.Tmdb;
 
 /// <summary>
 /// TMDB v3 adapter of <see cref="ISeriesMetadataSource"/>. Sends only titles, years and ids over HTTPS; the key
@@ -49,6 +50,9 @@ public sealed class TmdbMetadataSource : ISeriesMetadataSource, IFilmMetadataSou
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"Kinorascope/{version} (personal catalogue)");
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     }
+
+    /// <inheritdoc />
+    public ServiceId Service => ServiceId.Tmdb;
 
     /// <inheritdoc />
     public string Name => "TMDB";

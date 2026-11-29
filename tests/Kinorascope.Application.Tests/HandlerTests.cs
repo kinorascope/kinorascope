@@ -8,6 +8,7 @@ using Kinorascope.Domain.Catalog.Scanning;
 using Kinorascope.Domain.Common;
 using Kinorascope.Domain.Transcoding;
 using Kinorascope.Domain.Usage;
+using NSubstitute;
 using Shouldly;
 using Xunit;
 
@@ -288,6 +289,97 @@ public sealed class HandlerTests
     }
 
     [Fact]
+    public async Task With_the_ai_services_turned_off_nothing_is_asked_and_the_item_keeps_its_technical_score()
+    {
+        var (_, item) = SeedProbedItem(Profiles.Divx());
+        _settings.Current.Services.Off.AddRange(["claude-code", "anthropic-api"]);
+
+        var result = await AssessHandler().HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken);
+
+        result.Value.Failure.ShouldBe(AiFailureKind.ProviderUnavailable, "a job skips the AI as without Claude");
+        result.Value.Verdict.ShouldBeNull();
+        _assessor.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task The_api_answers_first_and_claude_code_when_the_api_would_go_over_its_limit()
+    {
+        var (_, item) = SeedProbedItem(Profiles.Divx());
+        await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, false), TestContext.Current.CancellationToken);
+        var api = new FakeAssessor { Service = ServiceId.AnthropicApi };
+        api.Outcomes.Enqueue(Success("claude-sonnet-5-5", ServiceId.AnthropicApi));
+        _assessor.Outcomes.Enqueue(Success("claude-sonnet-5-5", null));
+        _settings.Current.AnthropicApi.DailyLimitUsd = 0.01; // less than the most one call could cost
+
+        var first = await AssessHandler(api, _assessor).HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken);
+
+        first.Value.IsSuccess.ShouldBeTrue();
+        api.Requests.ShouldBeEmpty("the API is never asked past its limit");
+        _assessor.Requests.ShouldHaveSingleItem();
+
+        _settings.Current.AnthropicApi.DailyLimitUsd = 5;
+        var second = await AssessHandler(api, _assessor).HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken);
+
+        second.Value.IsSuccess.ShouldBeTrue();
+        api.Requests.ShouldHaveSingleItem("the API is first by default");
+        _store.UsageRecords.Last().Provider.ShouldBe(ServiceId.AnthropicApi);
+    }
+
+    [Fact]
+    public async Task A_provider_without_a_key_or_one_that_is_not_available_hands_over_to_the_next()
+    {
+        var (_, item) = SeedProbedItem(Profiles.Divx());
+        await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, false), TestContext.Current.CancellationToken);
+        var api = new FakeAssessor { Service = ServiceId.AnthropicApi, IsConfigured = false };
+        _assessor.Outcomes.Enqueue(Success("claude-sonnet-5-5", null));
+
+        (await AssessHandler(api, _assessor).HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken)).Value.IsSuccess.ShouldBeTrue();
+        api.Requests.ShouldBeEmpty("without a key the API is not asked");
+
+        api.IsConfigured = true;
+        api.Outcomes.Enqueue(VisionAssessmentOutcome.Fail(AiFailureKind.ProviderUnavailable, "The Anthropic API refused the key (401)."));
+        _assessor.Outcomes.Enqueue(Success("claude-sonnet-5-5", null));
+
+        var result = await AssessHandler(api, _assessor).HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken);
+
+        result.Value.IsSuccess.ShouldBeTrue();
+        api.Requests.ShouldHaveSingleItem();
+        _assessor.Requests.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task When_every_provider_is_limited_the_item_waits_for_the_one_that_frees_up_first()
+    {
+        var (_, item) = SeedProbedItem(Profiles.Divx());
+        await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, false), TestContext.Current.CancellationToken);
+        var api = new FakeAssessor { Service = ServiceId.AnthropicApi };
+        _settings.Current.AnthropicApi.DailyLimitUsd = 0; // waits for the next local midnight
+        _tracker.Record(QuotaSnapshot.Capture(_clock.UtcNow, new QuotaWindow(0.75, _clock.UtcNow.AddHours(1)), new QuotaWindow(0.4, _clock.UtcNow.AddDays(2)),
+            "allowed", "five_hour", QuotaSnapshotSource.RateLimitEvent, false));
+
+        var result = await AssessHandler(api, _assessor).HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken);
+
+        result.Value.Failure.ShouldBe(AiFailureKind.QuotaLimitReached);
+        result.Value.RetryAfterUtc.ShouldBe(_clock.UtcNow.AddHours(1).AddMinutes(2), "Claude Code's window resets before the API's day ends");
+        api.Requests.ShouldBeEmpty();
+        _assessor.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task With_claude_code_turned_off_the_quota_is_not_pinged()
+    {
+        var probe = Substitute.For<IAiQuotaProbe>();
+        _settings.Current.Services.Off.Add("claude-code");
+        var handler = new RefreshQuotaHandler(probe, new UsageRecorder(_store, _tracker, NullLogger<UsageRecorder>.Instance), _store,
+            NullLogger<RefreshQuotaHandler>.Instance, TestServices.Registry(_settings));
+
+        var result = await handler.HandleAsync(TestContext.Current.CancellationToken);
+
+        result.Error!.Code.ShouldBe(RefreshQuotaHandler.TurnedOffCode);
+        await probe.DidNotReceive().PingAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Transient_ai_failures_are_retried_and_recorded()
     {
         _settings.Current.Claude.RetryBackoffSeconds = 0;
@@ -487,9 +579,21 @@ public sealed class HandlerTests
         _store, _store, _store, _probe, _capture, _frames, new NoLimit(), _settings, new VerifiedEncodesReader(_encodes), _store, _clock,
         NullLogger<CaptureFramesHandler>.Instance);
 
-    private AssessQualityHandler AssessHandler() => new(
-        _store, _store, _store, CaptureHandler(), _assessor, _frames, new QuotaGuardService(_tracker, _store, _settings, _clock),
-        new UsageRecorder(_store, _tracker, NullLogger<UsageRecorder>.Instance), _settings, _store, _clock, NullLogger<AssessQualityHandler>.Instance);
+    private AssessQualityHandler AssessHandler() => AssessHandler(_assessor);
+
+    private AssessQualityHandler AssessHandler(params IVisionQualityAssessor[] assessors) => new(
+        _store, _store, _store, CaptureHandler(),
+        new AiProviders(
+            assessors,
+            [new ClaudeCodeQuotaGuard(new QuotaGuardService(_tracker, _store, _settings, _clock)), new ApiSpendingGuard(_store, _settings, _clock) { Zone = TimeZoneInfo.Utc }],
+            TestServices.Registry(_settings)),
+        _frames,
+        new UsageRecorder(_store, _tracker, NullLogger<UsageRecorder>.Instance), _settings, _store, _clock, NullLogger<AssessQualityHandler>.Instance,
+        TestServices.Registry(_settings));
+
+    private VisionAssessmentOutcome Success(string model, ServiceId? provider) => VisionAssessmentOutcome.Success(
+        new VisionVerdict(6.0, SourceType.DvdRip, 0.8, QualityFlags.None, "clean DVD rip", [], model, "v1"),
+        new AiCallReport(_clock.UtcNow, model, new TokenUsage(1500, 700, 0, 250, 0), 1_000_000, 0.006, 900, 1, null, null, provider));
 
     private AnalyzeItemsHandler AnalyzeHandler() => new(_store, CaptureHandler(), AssessHandler(), _store, _settings, NullLogger<AnalyzeItemsHandler>.Instance);
 

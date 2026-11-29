@@ -5,6 +5,7 @@ using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Analysis.Dataset;
 using Kinorascope.Application.Catalog;
 using Kinorascope.Application.Collection;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Reports;
 using Kinorascope.Application.Settings;
 using Kinorascope.Domain.Catalog;
@@ -52,6 +53,7 @@ public sealed record HealthCheckReport(int Files, int Checked, int Problems, int
 /// <param name="checker">The checker.</param>
 /// <param name="films">Tracked films (runtimes).</param>
 /// <param name="shows">Tracked shows (episode runtimes).</param>
+/// <param name="services">Which services' runtimes count, in which order (the ones turned on).</param>
 /// <param name="disks">Disk read limiter.</param>
 /// <param name="unitOfWork">Unit of work.</param>
 /// <param name="clock">Clock.</param>
@@ -63,6 +65,7 @@ public sealed class CheckFileHealthHandler(
     IFileHealthChecker checker,
     ITrackedFilmRepository films,
     ITrackedShowRepository shows,
+    OnlineServiceRegistry services,
     IDiskConcurrencyLimiter disks,
     IUnitOfWork unitOfWork,
     IClock clock,
@@ -274,32 +277,58 @@ public sealed class CheckFileHealthHandler(
     }
 
     private async Task<HealthRuntimes> RuntimesAsync(CancellationToken cancellationToken) =>
-        HealthRuntimes.From(await films.GetAllAsync(cancellationToken).ConfigureAwait(false), await shows.GetAllAsync(cancellationToken).ConfigureAwait(false));
+        HealthRuntimes.From(await films.GetAllAsync(cancellationToken).ConfigureAwait(false), await shows.GetAllAsync(cancellationToken).ConfigureAwait(false), services);
 }
 
 /// <summary>
-/// TMDB's runtimes as the health check compares them: a linked film's (by its key), the episodes of the shows compared by their file
-/// numbers (a double episode sums both).
+/// The services' runtimes as the health check compares them: a linked film's (by its key), the episodes of the shows compared by their file
+/// numbers (a double episode sums both) — from the first service turned on, in the user's order, whose link has them.
 /// </summary>
 /// <param name="Films">The films' runtimes by film key.</param>
 /// <param name="Episodes">The episodes' runtimes by show key, then season and number.</param>
 internal sealed record HealthRuntimes(Dictionary<string, int> Films, Dictionary<string, Dictionary<(int Season, int Number), int?>> Episodes)
 {
+    /// <summary>Collects the runtimes of the tracked films and shows from the services turned on.</summary>
+    /// <param name="films">Tracked films.</param>
+    /// <param name="shows">Tracked shows.</param>
+    /// <param name="services">The services, their switches and their order.</param>
+    /// <returns>The runtimes.</returns>
+    public static HealthRuntimes From(IReadOnlyList<TrackedFilm> films, IReadOnlyList<TrackedShow> shows, OnlineServiceRegistry services) =>
+        From(films, shows, services.Order(ServiceCapability.FilmRuntime), services.Order(ServiceCapability.EpisodeRuntime));
+
     /// <summary>Collects the runtimes of the tracked films and shows.</summary>
     /// <param name="films">Tracked films.</param>
     /// <param name="shows">Tracked shows.</param>
+    /// <param name="filmOrder">The services whose film runtimes count, in order (the first that has one answers).</param>
+    /// <param name="episodeOrder">The services whose episode runtimes count, in order.</param>
     /// <returns>The runtimes.</returns>
-    public static HealthRuntimes From(IReadOnlyList<TrackedFilm> films, IReadOnlyList<TrackedShow> shows)
+    public static HealthRuntimes From(IReadOnlyList<TrackedFilm> films, IReadOnlyList<TrackedShow> shows, IReadOnlyList<ServiceId> filmOrder, IReadOnlyList<ServiceId> episodeOrder)
     {
-        var filmRuntimes = films
-            .Where(film => film.IsLinked && film.RuntimeMinutes is > 0)
-            .ToDictionary(film => film.FilmKey, film => film.RuntimeMinutes!.Value, StringComparer.Ordinal);
+        var filmRuntimes = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var film in films)
+        {
+            if (filmOrder.Select(film.LinkAt).FirstOrDefault(link => link is { IsLinked: true, RuntimeMinutes: > 0 }) is { } link)
+            {
+                filmRuntimes[film.FilmKey] = link.RuntimeMinutes!.Value;
+            }
+        }
+
         var showEpisodes = shows
-            .Where(show => show.NumberingMode == EpisodeNumberingMode.FileNumbers && show.Episodes.Count > 0)
-            .GroupBy(show => ShowKey(show.LibraryId, show.ShowTitle, show.ShowYear))
-            .ToDictionary(group => group.Key, group => group.First().Episodes.ToDictionary(e => (e.Season, e.Number), e => e.RuntimeMinutes), StringComparer.Ordinal);
+            .Where(show => show.NumberingMode == EpisodeNumberingMode.FileNumbers)
+            .Select(show => (Show: show, Link: episodeOrder.Select(show.LinkAt).FirstOrDefault(link => link is { IsLinked: true } && link.Episodes.Count > 0)))
+            .Where(x => x.Link is not null)
+            .GroupBy(x => ShowKey(x.Show.LibraryId, x.Show.ShowTitle, x.Show.ShowYear))
+            .ToDictionary(group => group.Key, group => group.First().Link!.Episodes.ToDictionary(e => (e.Season, e.Number), e => e.RuntimeMinutes), StringComparer.Ordinal);
         return new HealthRuntimes(filmRuntimes, showEpisodes);
     }
+
+    /// <summary>
+    /// Returns whether a subject had a service's data removed for its age (it needs a new check) — whether that service is turned on or not:
+    /// a finding keeps a copy of the runtime, which goes with the data it came from.
+    /// </summary>
+    /// <param name="links">The subject's links.</param>
+    /// <returns><see langword="true"/> when a link had its data removed.</returns>
+    public static bool DataRemoved(IEnumerable<ServiceLink> links) => links.Any(link => link.DataRemovedAtUtc is not null);
 
     /// <summary>Returns the key a show's runtimes are kept under.</summary>
     /// <param name="library">The series library.</param>
@@ -354,11 +383,12 @@ internal sealed record HealthRuntimes(Dictionary<string, int> Films, Dictionary<
 /// <param name="records">Health records.</param>
 /// <param name="films">Tracked films (runtimes).</param>
 /// <param name="shows">Tracked shows (episode runtimes).</param>
+/// <param name="services">Which services' runtimes count, in which order (the ones turned on).</param>
 /// <param name="unitOfWork">Unit of work.</param>
 /// <param name="logger">Logger.</param>
 public sealed class SyncHealthRuntimesHandler(
-    IHealthFileReadModel files, IFileHealthRepository records, ITrackedFilmRepository films, ITrackedShowRepository shows, IUnitOfWork unitOfWork,
-    ILogger<SyncHealthRuntimesHandler> logger)
+    IHealthFileReadModel files, IFileHealthRepository records, ITrackedFilmRepository films, ITrackedShowRepository shows, OnlineServiceRegistry services,
+    IUnitOfWork unitOfWork, ILogger<SyncHealthRuntimesHandler> logger)
 {
     /// <summary>Revises the findings.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -376,9 +406,9 @@ public sealed class SyncHealthRuntimesHandler(
         var present = (await files.GetFilesAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(file => file.FileId);
         var trackedFilms = await films.GetAllAsync(cancellationToken).ConfigureAwait(false);
         var trackedShows = await shows.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        var runtimes = HealthRuntimes.From(trackedFilms, trackedShows);
-        var removed = trackedFilms.Where(film => film.TmdbDataRemovedAtUtc is not null).Select(film => film.FilmKey)
-            .Concat(trackedShows.Where(show => show.TmdbDataRemovedAtUtc is not null).Select(show => HealthRuntimes.ShowKey(show.LibraryId, show.ShowTitle, show.ShowYear)))
+        var runtimes = HealthRuntimes.From(trackedFilms, trackedShows, services);
+        var removed = trackedFilms.Where(film => HealthRuntimes.DataRemoved(film.Links)).Select(film => film.FilmKey)
+            .Concat(trackedShows.Where(show => HealthRuntimes.DataRemoved(show.Links)).Select(show => HealthRuntimes.ShowKey(show.LibraryId, show.ShowTitle, show.ShowYear)))
             .ToHashSet(StringComparer.Ordinal);
         var changed = 0;
         foreach (var record in withLength)
@@ -580,7 +610,7 @@ public sealed class ChangeExtensionHandler(
         if (!library.ScanOptions.VideoExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
         {
             return Result.Failure<ExtensionChange>(new Error("Health.ExtensionNotScanned",
-                $"The library '{library.Name}' does not scan '.{extension}' files — add it to the library's video extensions first, or the file would vanish from the catalogue."));
+                $"The library '{library.Name}' does not scan '.{extension}' files, so the renamed file would vanish from the catalogue — the extension stays as it is."));
         }
 
         try

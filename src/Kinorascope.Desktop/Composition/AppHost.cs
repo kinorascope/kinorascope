@@ -5,9 +5,16 @@ using Kinorascope.Application;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Application.Catalog;
+using Kinorascope.Application.OnlineServices;
 using Kinorascope.Application.Settings;
 using Kinorascope.Infrastructure;
+using Kinorascope.Infrastructure.AnthropicApi;
+using Kinorascope.Infrastructure.TvMaze;
+using Kinorascope.Infrastructure.Wikidata;
+#if KINORASCOPE_FULL
 using Kinorascope.Infrastructure.ClaudeCli;
+using Kinorascope.Infrastructure.Tmdb;
+#endif
 using Kinorascope.Infrastructure.Configuration;
 using Kinorascope.Infrastructure.FileSystem;
 using Kinorascope.Infrastructure.Logging;
@@ -22,6 +29,13 @@ namespace Kinorascope.Desktop.Composition;
 /// <summary>Composition root of the WPF application (Generic Host, DI, NLog).</summary>
 public static class AppHost
 {
+    /// <summary>Gets the edition this build is — the build's <c>KINORASCOPE_FULL</c> constant decides it.</summary>
+#if KINORASCOPE_FULL
+    public static AppEdition Edition => AppEdition.Full;
+#else
+    public static AppEdition Edition => AppEdition.Store;
+#endif
+
     /// <summary>Builds the host for a data folder.</summary>
     /// <param name="layout">The data folder layout.</param>
     /// <returns>The host (not started).</returns>
@@ -35,7 +49,7 @@ public static class AppHost
             .AddKinorascopePersistence()
             .AddKinorascopeMedia()
             .AddKinorascopeApplication()
-            .AddKinorascopeClaudeCli()
+            .AddKinorascopeEditionServices()
             .AddKinorascopeWpf();
         return builder.Build();
     }
@@ -70,8 +84,27 @@ public static class AppHost
             throw new InvalidOperationException($"The data folder '{layout.Root}' is inside a library — the libraries are only read.");
         }
 
+        var edition = services.GetRequiredService<EditionInfo>();
         services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AppHost)).LogInformation(
-            "Kinorascope {Version} started with data folder {DataFolder}", typeof(AppHost).Assembly.GetName().Version, layout.Root);
+            "Kinorascope {Version} ({Edition} edition: {Services}) started with data folder {DataFolder}", typeof(AppHost).Assembly.GetName().Version,
+            edition.Edition, string.Join(", ", edition.Services.Select(service => service.Id)), layout.Root);
+    }
+
+    /// <summary>
+    /// Adds the online services: the Anthropic API, TVmaze and Wikidata in both editions, and what only the Full edition builds in (TMDB, Claude Code) — the
+    /// only place that decides it — then the edition's <see cref="EditionInfo"/> from the plug-ins every adapter registered.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddKinorascopeEditionServices(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.AddKinorascopeAnthropicApi().AddKinorascopeTvMaze().AddKinorascopeWikidata();
+#if KINORASCOPE_FULL
+        services.AddKinorascopeClaudeCli().AddKinorascopeTmdb();
+#endif
+        services.AddSingleton(provider => new EditionInfo(Edition, provider.GetServices<ServicePlugin>()));
+        return services;
     }
 
     /// <summary>Adds the WPF services, view models and the main window.</summary>

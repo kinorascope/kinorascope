@@ -92,6 +92,12 @@ public sealed class JsonSettingsStore : ISettingsStore
         settings.Metadata ??= new MetadataSettings();
         Require(System.Text.RegularExpressions.Regex.IsMatch(settings.Metadata.Language ?? string.Empty, "^[a-z]{2}(-[A-Z]{2})?$"),
             "The language of names must be a code like en-US or sr-RS.");
+        settings.AnthropicApi ??= new AnthropicApiSettings();
+        var api = settings.AnthropicApi;
+        Require(api.DailyLimitUsd is >= 0 and <= 10_000 && api.MonthlyLimitUsd is >= 0 and <= 100_000,
+            "The Anthropic API's limits must be between $0 and $10,000 a day and $100,000 a month.");
+        Require(api.DailyLimitTokens is >= 0 and <= 10_000_000_000 && api.MonthlyLimitTokens is >= 0 and <= 100_000_000_000,
+            "The Anthropic API's token limits must not be negative.");
         settings.Encode ??= new EncodeSettings();
         var encode = settings.Encode;
         Require(encode.Folder is null || Path.IsPathFullyQualified(encode.Folder), "The encode folder must be an absolute path.");

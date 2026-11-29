@@ -51,6 +51,84 @@ public static class EpisodeNumberingPolicy
         };
     }
 
+    /// <summary>
+    /// Follows a reference that numbers each half of a two-part episode on its own (TVmaze: a double episode is two numbers, where the
+    /// user's file — and TMDB — may have one): a single-episode file of double length (≥ <see cref="SeriesGapPolicy.DoubleLengthFactor"/> × one
+    /// episode — the shorter of the reference's runtime and the median of the season's files, as TVmaze gives a sitcom's 30-minute slot)
+    /// covers its number and the next. When the user's next file has that next number (the files count the double episode as one), every
+    /// later file of the season moves up by one — while the season has more reference episodes than the files reach; when the user skipped
+    /// the number (the files already count it as two), nothing moves. File-number mode only (titles and in-order place the files already).
+    /// </summary>
+    /// <param name="numbered">The files in file numbering.</param>
+    /// <param name="reference">The reference episodes (regular seasons).</param>
+    /// <returns>The files in the reference's numbering.</returns>
+    public static NumberedEpisodes FollowSplitTwoParters(NumberedEpisodes numbered, IReadOnlyList<ReferenceEpisode> reference)
+    {
+        ArgumentNullException.ThrowIfNull(numbered);
+        ArgumentNullException.ThrowIfNull(reference);
+        var result = new List<OwnedEpisode>(numbered.Episodes.Count);
+        foreach (var season in numbered.Episodes.GroupBy(e => e.Season).OrderBy(g => g.Key))
+        {
+            if (season.Key <= 0)
+            {
+                result.AddRange(season);
+                continue;
+            }
+
+            var episodes = reference.Where(e => e.Season == season.Key).ToDictionary(e => e.Number);
+            var highest = episodes.Count > 0 ? episodes.Keys.Max() : 0;
+            var files = season.OrderBy(e => e.FirstNumber).ToList();
+            var numbers = files.SelectMany(e => Enumerable.Range(e.FirstNumber, Math.Max(1, e.LastNumber - e.FirstNumber + 1))).ToHashSet();
+            var typical = Median(files.Where(e => e.FirstNumber == e.LastNumber).Select(e => e.DurationSeconds).OfType<double>().ToList());
+            var shift = 0;
+            foreach (var file in files)
+            {
+                var first = file.FirstNumber + shift;
+                var last = file.LastNumber + shift;
+                if (file.FirstNumber == file.LastNumber && file.DurationSeconds is { } seconds && episodes.TryGetValue(first, out var half) &&
+                    episodes.ContainsKey(first + 1) && IsDouble(seconds, half.RuntimeMinutes, typical))
+                {
+                    if (numbers.Contains(file.FirstNumber + 1))
+                    {
+                        // The files count the double episode as one: it covers two numbers and the later files move up — if there is room.
+                        if (files[^1].LastNumber + shift < highest)
+                        {
+                            last = first + 1;
+                            shift++;
+                        }
+                    }
+                    else
+                    {
+                        // The user skipped the next number: the files already count the halves as two; the double file holds both.
+                        last = first + 1;
+                    }
+                }
+
+                result.Add(file with { FirstNumber = first, LastNumber = last });
+            }
+        }
+
+        return new NumberedEpisodes(result, numbered.UnplacedFiles);
+    }
+
+    private static bool IsDouble(double seconds, int? runtimeMinutes, double? typicalSeconds)
+    {
+        double?[] candidates = [runtimeMinutes is > 0 ? runtimeMinutes.Value * 60.0 : null, typicalSeconds is > 0 ? typicalSeconds : null];
+        var known = candidates.OfType<double>().ToList();
+        return known.Count > 0 && seconds >= SeriesGapPolicy.DoubleLengthFactor * known.Min();
+    }
+
+    private static double? Median(List<double> values)
+    {
+        if (values.Count == 0)
+        {
+            return null;
+        }
+
+        values.Sort();
+        return values.Count % 2 == 1 ? values[values.Count / 2] : (values[(values.Count / 2) - 1] + values[values.Count / 2]) / 2;
+    }
+
     /// <summary>Checks a season table.</summary>
     /// <param name="table">The rows.</param>
     /// <exception cref="DomainException">A number is out of range, a row is duplicated or there are too many rows.</exception>

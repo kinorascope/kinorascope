@@ -28,13 +28,19 @@ public static class Strings
     /// <summary>Gets the text: Catalogues your film and series libraries and rates the picture quality of every title from 0 to 10.</summary>
     public static string About_Description => Get("About_Description");
 
+    /// <summary>Gets the text: Full edition — built from the source for personal use, with TMDB and Claude Code</summary>
+    public static string About_EditionFull => Get("About_EditionFull");
+
+    /// <summary>Gets the text: Store edition</summary>
+    public static string About_EditionStore => Get("About_EditionStore");
+
     /// <summary>Gets the text: Long jobs run in the background, pause and continue; a tray icon shows what runs.</summary>
     public static string About_FeatureBackground => Get("About_FeatureBackground");
 
     /// <summary>Gets the text: Catalogue — reads your film and series folders, keeps them in sync and finds duplicates.</summary>
     public static string About_FeatureCatalogue => Get("About_FeatureCatalogue");
 
-    /// <summary>Gets the text: Collections — the missing films of a film series and the missing episodes of a series (TMDB; film ids from Plex optional).</summary>
+    /// <summary>Gets the text: Collections — the missing films of a film series and the missing episodes of a series (TMDB or TVmaze; film ids from Plex optional).</summary>
     public static string About_FeatureCollections => Get("About_FeatureCollections");
 
     /// <summary>Gets the text: Dashboard — cards of your own choice; the storage of your libraries over time on the Libraries page.</summary>
@@ -42,6 +48,9 @@ public static class Strings
 
     /// <summary>Gets the text: Re-encode — H.265 or AV1 to a quality target (VMAF): a suggestion, test segments, a side-by-side compare and a check after every encode.</summary>
     public static string About_FeatureEncode => Get("About_FeatureEncode");
+
+    /// <summary>Gets the text: Collections — the missing episodes of a series (TVmaze).</summary>
+    public static string About_FeatureEpisodes => Get("About_FeatureEpisodes");
 
     /// <summary>Gets the text: File health — damaged, cut-off or mislabelled files; a remux to MKV.</summary>
     public static string About_FeatureHealth => Get("About_FeatureHealth");
@@ -55,7 +64,10 @@ public static class Strings
     /// <summary>Gets the text: What it does</summary>
     public static string About_Features => Get("About_Features");
 
-    /// <summary>Gets the text: The AI verdict uses your own Claude Code installation and your own Claude plan; Anthropic's terms apply to that use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</summary>
+    /// <summary>Gets the text: The AI verdict uses your own Anthropic API key; Anthropic charges your API account, and its terms apply to that use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</summary>
+    public static string About_NoticeAnthropicApi => Get("About_NoticeAnthropicApi");
+
+    /// <summary>Gets the text: The AI verdict uses your own Anthropic API key, or your own Claude Code installation and your own Claude plan; Anthropic's terms apply to that use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</summary>
     public static string About_NoticeClaude => Get("About_NoticeClaude");
 
     /// <summary>Gets the text: Notices</summary>
@@ -70,8 +82,11 @@ public static class Strings
     /// <summary>Gets the text: About</summary>
     public static string About_Title => Get("About_Title");
 
-    /// <summary>Gets the text: Tools, downloaded on your request and not included: FFmpeg (the gyan.dev build, GPLv3, with x265, SVT-AV1 and Netflix's VMAF), MKVToolNix (GPLv2), dovi_tool and hdr10plus_tool (MIT). Claude Code is your own installation (optional).</summary>
+    /// <summary>Gets the text: Tools, downloaded on your request and not included: FFmpeg (the gyan.dev build, GPLv3, with x265, SVT-AV1 and Netflix's VMAF), MKVToolNix (GPLv2), dovi_tool and hdr10plus_tool (MIT).</summary>
     public static string About_Tools => Get("About_Tools");
+
+    /// <summary>Gets the text: Claude Code is your own installation (optional).</summary>
+    public static string About_ToolsClaudeCode => Get("About_ToolsClaudeCode");
 
     /// <summary>Gets the text: Kinorascope is an independent program, not affiliated with, sponsored or endorsed by any company named here. Plex and Plex Media Server are trademarks of Plex and used under a license. GoPro and HERO are trademarks or registered trademarks of GoPro, Inc. Dolby and Dolby Vision are trademarks of Dolby Laboratories Licensing Corporation. HDR10+ is a trademark of HDR10+ Technologies, LLC. IMDb is a trademark of IMDb.com, Inc. x265 is a registered trademark of MulticoreWare, Inc. FFmpeg is a trademark of Fabrice Bellard. Blu-ray is a trademark of the Blu-ray Disc Association. Microsoft, Microsoft Store and Windows are trademarks of the Microsoft group of companies. These names only describe the files, formats and services Kinorascope works with.</summary>
     public static string About_Trademarks => Get("About_Trademarks");
@@ -85,10 +100,10 @@ public static class Strings
     /// <summary>Gets the text: Unreadable answer</summary>
     public static string AiFailure_InvalidOutput => Get("AiFailure_InvalidOutput");
 
-    /// <summary>Gets the text: Claude Code reported an error</summary>
+    /// <summary>Gets the text: Claude reported an error</summary>
     public static string AiFailure_ProviderError => Get("AiFailure_ProviderError");
 
-    /// <summary>Gets the text: Claude Code not available</summary>
+    /// <summary>Gets the text: Claude not available</summary>
     public static string AiFailure_ProviderUnavailable => Get("AiFailure_ProviderUnavailable");
 
     /// <summary>Gets the text: Usage limit reached</summary>
@@ -105,6 +120,21 @@ public static class Strings
 
     /// <summary>Gets the text: Suspects only</summary>
     public static string AiMode_SuspectsOnly => Get("AiMode_SuspectsOnly");
+
+    /// <summary>Gets the text: Completed</summary>
+    public static string AnalysisStatus_Completed => Get("AnalysisStatus_Completed");
+
+    /// <summary>Gets the text: Failed</summary>
+    public static string AnalysisStatus_Failed => Get("AnalysisStatus_Failed");
+
+    /// <summary>Gets the text: Frames captured</summary>
+    public static string AnalysisStatus_FramesCaptured => Get("AnalysisStatus_FramesCaptured");
+
+    /// <summary>Gets the text: Waiting</summary>
+    public static string AnalysisStatus_Pending => Get("AnalysisStatus_Pending");
+
+    /// <summary>Gets the text: Replaced by a newer one</summary>
+    public static string AnalysisStatus_Superseded => Get("AnalysisStatus_Superseded");
 
     /// <summary>Gets the text: Claude is not connected — the AI stage is off (Settings → Claude &amp; quota).</summary>
     public static string Analysis_AiUnavailable => Get("Analysis_AiUnavailable");
@@ -240,6 +270,9 @@ public static class Strings
 
     /// <summary>Gets the text: ≈ {0:N0} items ({1:N0} already assessed are skipped) — decided again after the capture</summary>
     public static string Analysis_PlanAiLine => Get("Analysis_PlanAiLine");
+
+    /// <summary>Gets the text: Through the Anthropic API: about {0} at most — never above the daily and monthly limits in Settings → Claude &amp; quota.</summary>
+    public static string Analysis_PlanApiLine => Get("Analysis_PlanApiLine");
 
     /// <summary>Gets the text: Need capture</summary>
     public static string Analysis_PlanCapture => Get("Analysis_PlanCapture");
@@ -378,6 +411,63 @@ public static class Strings
 
     /// <summary>Gets the text: Job stopped by an error</summary>
     public static string Analysis_ToastStopped => Get("Analysis_ToastStopped");
+
+    /// <summary>Gets the text: {0} calls today, {1} this month</summary>
+    public static string Api_Calls => Get("Api_Calls");
+
+    /// <summary>Gets the text: Daily limit</summary>
+    public static string Api_DailyLimit => Get("Api_DailyLimit");
+
+    /// <summary>Gets the text: Claude can judge the frames through your own Anthropic API key. Anthropic charges your API account per call — roughly a cent for an SD film and two for an HD one with Sonnet, an estimate that varies from film to film — and Kinorascope never goes over the limits below. Create a key in the Anthropic Console under API keys.</summary>
+    public static string Api_Hint => Get("Api_Hint");
+
+    /// <summary>Gets the text: API key</summary>
+    public static string Api_Key => Get("Api_Key");
+
+    /// <summary>Gets the text: Stored when you click Save, encrypted so that only your Windows account can read it. Test key asks Anthropic for its list of models, which costs nothing.</summary>
+    public static string Api_KeyHint => Get("Api_KeyHint");
+
+    /// <summary>Gets the text: The new key is stored when you click Save.</summary>
+    public static string Api_KeyNew => Get("Api_KeyNew");
+
+    /// <summary>Gets the text: No key stored.</summary>
+    public static string Api_KeyNone => Get("Api_KeyNone");
+
+    /// <summary>Gets the text: The key will be removed when you click Save.</summary>
+    public static string Api_KeyRemoved => Get("Api_KeyRemoved");
+
+    /// <summary>Gets the text: Show or hide the key</summary>
+    public static string Api_KeyShowHint => Get("Api_KeyShowHint");
+
+    /// <summary>Gets the text: A key is stored.</summary>
+    public static string Api_KeyStored => Get("Api_KeyStored");
+
+    /// <summary>Gets the text: A call is made only when the most it could use still fits within both limits. A day and a month follow this PC's calendar; when a limit is reached, the API waits for the next day or month and another way to Claude, if one is on, answers meanwhile.</summary>
+    public static string Api_LimitHint => Get("Api_LimitHint");
+
+    /// <summary>Gets the text: Limits in</summary>
+    public static string Api_LimitUnit => Get("Api_LimitUnit");
+
+    /// <summary>Gets the text: Monthly limit</summary>
+    public static string Api_MonthlyLimit => Get("Api_MonthlyLimit");
+
+    /// <summary>Gets the text: Remove key</summary>
+    public static string Api_Remove => Get("Api_Remove");
+
+    /// <summary>Gets the text: Anthropic API — your own key</summary>
+    public static string Api_Section => Get("Api_Section");
+
+    /// <summary>Gets the text: Used today: {0} of {1} · this month: {2} of {3}</summary>
+    public static string Api_Spending => Get("Api_Spending");
+
+    /// <summary>Gets the text: Test key</summary>
+    public static string Api_Test => Get("Api_Test");
+
+    /// <summary>Gets the text: US dollars</summary>
+    public static string Api_UnitDollars => Get("Api_UnitDollars");
+
+    /// <summary>Gets the text: Tokens</summary>
+    public static string Api_UnitTokens => Get("Api_UnitTokens");
 
     /// <summary>Gets the text: Picture-quality analyzer</summary>
     public static string App_Subtitle => Get("App_Subtitle");
@@ -904,6 +994,42 @@ public static class Strings
     /// <summary>Gets the text: whole file {0}</summary>
     public static string Bitrate_WholeLoudness => Get("Bitrate_WholeLoudness");
 
+    /// <summary>Gets the text: Running time of episodes</summary>
+    public static string Capability_EpisodeRuntime => Get("Capability_EpisodeRuntime");
+
+    /// <summary>Gets the text: A film's ids at the other services</summary>
+    public static string Capability_FilmIdCrosswalk => Get("Capability_FilmIdCrosswalk");
+
+    /// <summary>Gets the text: Film ids from your files</summary>
+    public static string Capability_FilmIdentityFromFiles => Get("Capability_FilmIdentityFromFiles");
+
+    /// <summary>Gets the text: Running time of films</summary>
+    public static string Capability_FilmRuntime => Get("Capability_FilmRuntime");
+
+    /// <summary>Gets the text: Finding films</summary>
+    public static string Capability_FilmSearch => Get("Capability_FilmSearch");
+
+    /// <summary>Gets the text: Film series</summary>
+    public static string Capability_FilmSeries => Get("Capability_FilmSeries");
+
+    /// <summary>Gets the text: Episodes of shows</summary>
+    public static string Capability_ShowEpisodes => Get("Capability_ShowEpisodes");
+
+    /// <summary>Gets the text: A show's ids at the other services</summary>
+    public static string Capability_ShowIdCrosswalk => Get("Capability_ShowIdCrosswalk");
+
+    /// <summary>Gets the text: Finding shows</summary>
+    public static string Capability_ShowSearch => Get("Capability_ShowSearch");
+
+    /// <summary>Gets the text: Cost of the calls</summary>
+    public static string Capability_UsageCost => Get("Capability_UsageCost");
+
+    /// <summary>Gets the text: Usage limits of your plan</summary>
+    public static string Capability_UsagePlanLimits => Get("Capability_UsagePlanLimits");
+
+    /// <summary>Gets the text: AI verdict on the picture</summary>
+    public static string Capability_VisionAssessment => Get("Capability_VisionAssessment");
+
     /// <summary>Gets the text: Add to encode queue</summary>
     public static string Catalog_AddToEncodeQueue => Get("Catalog_AddToEncodeQueue");
 
@@ -1051,13 +1177,13 @@ public static class Strings
     /// <summary>Gets the text: Check again</summary>
     public static string Claude_CheckAgain => Get("Claude_CheckAgain");
 
-    /// <summary>Gets the text: Uses Claude — needs the Claude Code CLI, signed in (Settings → Claude &amp; quota).</summary>
+    /// <summary>Gets the text: Uses Claude — needs Claude set up and turned on (Settings → Claude &amp; quota).</summary>
     public static string Claude_NeededHint => Get("Claude_NeededHint");
 
     /// <summary>Gets the text: Claude is not connected</summary>
     public static string Claude_NotConnected => Get("Claude_NotConnected");
 
-    /// <summary>Gets the text: Claude's actions are off until Claude Code is installed and signed in — Settings → Claude &amp; quota → Check again. Everything else works without it.</summary>
+    /// <summary>Gets the text: Claude's actions are off until Claude is set up and turned on in Settings → Claude &amp; quota. Everything else works without it.</summary>
     public static string Claude_NotConnectedHint => Get("Claude_NotConnectedHint");
 
     /// <summary>Gets the text: Claude is optional: without it the app catalogues, scores (from the technical analysis), checks and re-encodes as usual — only the AI verdict on the frames needs it.</summary>
@@ -1065,6 +1191,15 @@ public static class Strings
 
     /// <summary>Gets the text: Status</summary>
     public static string Claude_Status => Get("Claude_Status");
+
+    /// <summary>Gets the text: An Anthropic API key is stored — Claude is off until you turn it on below.</summary>
+    public static string Claude_StatusApiNoConsent => Get("Claude_StatusApiNoConsent");
+
+    /// <summary>Gets the text: Not connected — no Anthropic API key is stored. Enter one below.</summary>
+    public static string Claude_StatusApiNoKey => Get("Claude_StatusApiNoKey");
+
+    /// <summary>Gets the text: Ready — an Anthropic API key is stored.</summary>
+    public static string Claude_StatusApiReady => Get("Claude_StatusApiReady");
 
     /// <summary>Gets the text: Checking…</summary>
     public static string Claude_StatusChecking => Get("Claude_StatusChecking");
@@ -1086,6 +1221,9 @@ public static class Strings
 
     /// <summary>Gets the text: Claude Code {0} is signed in — Claude is off until you turn it on below.</summary>
     public static string Claude_StatusOffNoConsent => Get("Claude_StatusOffNoConsent");
+
+    /// <summary>Gets the text: Off: Claude Code is turned off in Settings → Online services.</summary>
+    public static string Claude_StatusTurnedOff => Get("Claude_StatusTurnedOff");
 
     /// <summary>Gets the text: Add</summary>
     public static string Common_Add => Get("Common_Add");
@@ -1240,6 +1378,9 @@ public static class Strings
     /// <summary>Gets the text: {0:0} %</summary>
     public static string Compare_ZoomValue => Get("Compare_ZoomValue");
 
+    /// <summary>Gets the text: the online service</summary>
+    public static string Completeness_AnyService => Get("Completeness_AnyService");
+
     /// <summary>Gets the text: This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</summary>
     public static string Completeness_Attribution => Get("Completeness_Attribution");
 
@@ -1252,7 +1393,7 @@ public static class Strings
     /// <summary>Gets the text: Which show is it?</summary>
     public static string Completeness_Candidates => Get("Completeness_Candidates");
 
-    /// <summary>Gets the text: TMDB found several possible shows or the title differs — choose the right one, paste a TMDB or IMDb link, or mark the show as not on TMDB.</summary>
+    /// <summary>Gets the text: {0} found several possible shows or the title differs — choose the right one, paste a {0} or IMDb link, or mark the show as not on {0}.</summary>
     public static string Completeness_CandidatesHint => Get("Completeness_CandidatesHint");
 
     /// <summary>Gets the text: Check series</summary>
@@ -1270,7 +1411,7 @@ public static class Strings
     /// <summary>Gets the text: Checked: {0:N0} · updated: {1:N0} · to confirm: {2:N0} · not found: {3:N0} · failed: {4:N0}</summary>
     public static string Completeness_CheckDone => Get("Completeness_CheckDone");
 
-    /// <summary>Gets the text: Downloads TMDB data for new and running shows and for finished shows not checked for six months.</summary>
+    /// <summary>Gets the text: Downloads the online data of new and running shows and of finished shows not checked for six months.</summary>
     public static string Completeness_CheckHint => Get("Completeness_CheckHint");
 
     /// <summary>Gets the text: Checking series…</summary>
@@ -1303,7 +1444,7 @@ public static class Strings
     /// <summary>Gets the text: Last check failed: {0}</summary>
     public static string Completeness_DetailError => Get("Completeness_DetailError");
 
-    /// <summary>Gets the text: No TMDB data — only gaps between your own seasons and episodes are shown.</summary>
+    /// <summary>Gets the text: No online data — only gaps between your own seasons and episodes are shown.</summary>
     public static string Completeness_DetailLocal => Get("Completeness_DetailLocal");
 
     /// <summary>Gets the text: Not checked yet</summary>
@@ -1336,7 +1477,7 @@ public static class Strings
     /// <summary>Gets the text: New seasons</summary>
     public static string Completeness_FilterNew => Get("Completeness_FilterNew");
 
-    /// <summary>Gets the text: Not on TMDB</summary>
+    /// <summary>Gets the text: Not listed</summary>
     public static string Completeness_FilterNotListed => Get("Completeness_FilterNotListed");
 
     /// <summary>Gets the text: Running</summary>
@@ -1378,10 +1519,10 @@ public static class Strings
     /// <summary>Gets the text: The previous file is about twice as long as an episode — it most likely contains this one too.</summary>
     public static string Completeness_InDoubleHint => Get("Completeness_InDoubleHint");
 
-    /// <summary>Gets the text: Wrong show, or not found? Paste its TMDB or IMDb link, or mark it as not on TMDB.</summary>
+    /// <summary>Gets the text: Wrong show, or not found? Paste its {0} or IMDb link, or mark it as not on {0}.</summary>
     public static string Completeness_LinkHeader => Get("Completeness_LinkHeader");
 
-    /// <summary>Gets the text: TMDB or IMDb link of the show</summary>
+    /// <summary>Gets the text: {0} or IMDb link of the show</summary>
     public static string Completeness_LinkPlaceholder => Get("Completeness_LinkPlaceholder");
 
     /// <summary>Gets the text: Missing episodes</summary>
@@ -1399,22 +1540,22 @@ public static class Strings
     /// <summary>Gets the text: {0} on {1}</summary>
     public static string Completeness_NextOn => Get("Completeness_NextOn");
 
-    /// <summary>Gets the text: Enter your TMDB API key in Settings → Online data to compare with TMDB. Until then only gaps between the seasons and episodes you have are shown.</summary>
+    /// <summary>Gets the text: No online service for shows is ready — turn one on in Settings → Online services (and enter its key, if it needs one). Until then only gaps between the seasons and episodes you have are shown.</summary>
     public static string Completeness_NoKey => Get("Completeness_NoKey");
 
     /// <summary>Gets the text: Select a show to see its seasons and what is missing.</summary>
     public static string Completeness_NoSelection => Get("Completeness_NoSelection");
 
-    /// <summary>Gets the text: Not on TMDB</summary>
+    /// <summary>Gets the text: Not on {0}</summary>
     public static string Completeness_NotListed => Get("Completeness_NotListed");
 
     /// <summary>Gets the text: Episode numbering</summary>
     public static string Completeness_Numbering => Get("Completeness_Numbering");
 
-    /// <summary>Gets the text: You have at least as many episodes as have aired — your files are probably numbered differently from TMDB (another season split or episode order). Choose another way under Episode numbering below.</summary>
+    /// <summary>Gets the text: You have at least as many episodes as have aired — your files are probably numbered differently from {0} (another season split or episode order). Choose another way under Episode numbering below.</summary>
     public static string Completeness_NumberingDetail => Get("Completeness_NumberingDetail");
 
-    /// <summary>Gets the text: How your files are compared with TMDB: by the season and episode numbers in the file names, by the episode titles in the file names, in order (all episodes one after another) or by your season table. The counts show what each way finds.</summary>
+    /// <summary>Gets the text: How your files are compared with {0}: by the season and episode numbers in the file names, by the episode titles in the file names, in order (all episodes one after another) or by your season table. The counts show what each way finds.</summary>
     public static string Completeness_NumberingHint => Get("Completeness_NumberingHint");
 
     /// <summary>Gets the text: numbering differs?</summary>
@@ -1422,9 +1563,6 @@ public static class Strings
 
     /// <summary>Gets the text: IMDb</summary>
     public static string Completeness_OpenImdb => Get("Completeness_OpenImdb");
-
-    /// <summary>Gets the text: TMDB</summary>
-    public static string Completeness_OpenTmdb => Get("Completeness_OpenTmdb");
 
     /// <summary>Gets the text: best match</summary>
     public static string Completeness_OptionBest => Get("Completeness_OptionBest");
@@ -1444,7 +1582,7 @@ public static class Strings
     /// <summary>Gets the text: IMDb id (yours)</summary>
     public static string Completeness_OwnImdb => Get("Completeness_OwnImdb");
 
-    /// <summary>Gets the text: Used by the IMDb button instead of TMDB's — e.g. when TMDB lists the show as a season of another show. Leave empty to use TMDB's.</summary>
+    /// <summary>Gets the text: Used by the IMDb button instead of the one {0} gives — e.g. when {0} lists the show as a season of another show. Leave empty to use {0}'s.</summary>
     public static string Completeness_OwnImdbHint => Get("Completeness_OwnImdbHint");
 
     /// <summary>Gets the text: tt… or IMDb link</summary>
@@ -1483,16 +1621,16 @@ public static class Strings
     /// <summary>Gets the text: Seasons</summary>
     public static string Completeness_Seasons => Get("Completeness_Seasons");
 
-    /// <summary>Gets the text: TMDB seasons {0} are counted in your folder {1}.</summary>
+    /// <summary>Gets the text: {2} seasons {0} are counted in your folder {1}.</summary>
     public static string Completeness_Shared => Get("Completeness_Shared");
 
-    /// <summary>Gets the text: Your folder {0} is linked to the same TMDB show — set the episode numbering so that each folder has its own seasons.</summary>
+    /// <summary>Gets the text: Your folder {0} is linked to the same {1} show — set the episode numbering so that each folder has its own seasons.</summary>
     public static string Completeness_SharedOverlap => Get("Completeness_SharedOverlap");
 
-    /// <summary>Gets the text: Which seasons and episodes of your series are missing — compared with TMDB. The libraries are only read.</summary>
+    /// <summary>Gets the text: Which seasons and episodes of your series are missing — compared with an online service (Settings → Online services). The libraries are only read.</summary>
     public static string Completeness_Subtitle => Get("Completeness_Subtitle");
 
-    /// <summary>Gets the text: {0:N0} shows · {1:N0} checked · {2:N0} running · {3:N0} complete · {4:N0} with new seasons · {5:N0} with gaps ({6:N0} episodes) · {7:N0} to confirm · {8:N0} not on TMDB · {9:N0} not checked · {10:N0} ignored</summary>
+    /// <summary>Gets the text: {0:N0} shows · {1:N0} checked · {2:N0} running · {3:N0} complete · {4:N0} with new seasons · {5:N0} with gaps ({6:N0} episodes) · {7:N0} to confirm · {8:N0} not listed · {9:N0} not checked · {10:N0} ignored</summary>
     public static string Completeness_Summary => Get("Completeness_Summary");
 
     /// <summary>Gets the text: Season table</summary>
@@ -1504,7 +1642,7 @@ public static class Strings
     /// <summary>Gets the text: ep.</summary>
     public static string Completeness_TableEpisode => Get("Completeness_TableEpisode");
 
-    /// <summary>Gets the text: When a folder holds another TMDB season or a season is split differently: "your season 1 from episode 1 = TMDB season 2 from episode 1". Files no row covers keep their numbers.</summary>
+    /// <summary>Gets the text: When a folder holds another {0} season or a season is split differently: "your season 1 from episode 1 = {0} season 2 from episode 1". Files no row covers keep their numbers.</summary>
     public static string Completeness_TableHint => Get("Completeness_TableHint");
 
     /// <summary>Gets the text: Every field of the season table needs a whole number (seasons from 1, episodes from 1).</summary>
@@ -1516,7 +1654,7 @@ public static class Strings
     /// <summary>Gets the text: Save and use</summary>
     public static string Completeness_TableSave => Get("Completeness_TableSave");
 
-    /// <summary>Gets the text: = TMDB season</summary>
+    /// <summary>Gets the text: = {0} season</summary>
     public static string Completeness_TableTmdbSeason => Get("Completeness_TableTmdbSeason");
 
     /// <summary>Gets the text: Your season</summary>
@@ -1540,6 +1678,15 @@ public static class Strings
     /// <summary>Gets the text: Turn on Claude</summary>
     public static string Consent_Agree => Get("Consent_Agree");
 
+    /// <summary>Gets the text: Every assessment is charged to your Anthropic API account, never above the limits you set.</summary>
+    public static string Consent_CostApi => Get("Consent_CostApi");
+
+    /// <summary>Gets the text: Through the API key every assessment is charged to your Anthropic API account, never above the limits you set; through Claude Code it uses part of your Claude plan's usage limits, below the ceilings you set.</summary>
+    public static string Consent_CostBoth => Get("Consent_CostBoth");
+
+    /// <summary>Gets the text: Every assessment uses part of your Claude plan's usage limits; the Quota Guard keeps the app below the limits you set.</summary>
+    public static string Consent_CostClaudeCode => Get("Consent_CostClaudeCode");
+
     /// <summary>Gets the text: On — you agreed on {0}.</summary>
     public static string Consent_Given => Get("Consent_Given");
 
@@ -1558,7 +1705,7 @@ public static class Strings
     /// <summary>Gets the text: Not now</summary>
     public static string Consent_NotNow => Get("Consent_NotNow");
 
-    /// <summary>Gets the text: Kinorascope can ask Claude to judge the picture of a film or an episode. For that it sends, through your own Claude Code:  •  up to five still frames of the film (JPEG pictures), •  its technical facts (resolution, codec, bitrate …), •  its title and year — unless you turn that off in Settings → Claude &amp; quota.  They go to Anthropic, the maker of Claude. Every assessment uses part of your Claude plan's usage limits; the Quota Guard keeps the app below the limits you set. Anthropic's terms and privacy policy apply to what is sent.  Nothing is sent until you agree. You can turn Claude off at any time in Settings → Claude &amp; quota; without Claude the app catalogues, scores from the technical analysis, checks and re-encodes as usual.</summary>
+    /// <summary>Gets the text: Kinorascope can ask Claude to judge the picture of a film or an episode. For that it sends, through {0}:  •  up to five still frames of the film (JPEG pictures), •  its technical facts (resolution, codec, bitrate …), •  its title and year — unless you turn that off in Settings → Claude &amp; quota.  They go to Anthropic, the maker of Claude. {1} Anthropic's terms and privacy policy apply to what is sent.  Nothing is sent until you agree. You can turn Claude off at any time in Settings → Claude &amp; quota; without Claude the app catalogues, scores from the technical analysis, checks and re-encodes as usual.</summary>
     public static string Consent_Text => Get("Consent_Text");
 
     /// <summary>Gets the text: Send frames to Claude?</summary>
@@ -1575,6 +1722,15 @@ public static class Strings
 
     /// <summary>Gets the text: Turn on Claude…</summary>
     public static string Consent_TurnOn => Get("Consent_TurnOn");
+
+    /// <summary>Gets the text: your own Anthropic API key</summary>
+    public static string Consent_WayApi => Get("Consent_WayApi");
+
+    /// <summary>Gets the text: your own Anthropic API key or your own Claude Code</summary>
+    public static string Consent_WayBoth => Get("Consent_WayBoth");
+
+    /// <summary>Gets the text: your own Claude Code</summary>
+    public static string Consent_WayClaudeCode => Get("Consent_WayClaudeCode");
 
     /// <summary>Gets the text: Analysed (share)</summary>
     public static string DashboardCardKind_Analysed => Get("DashboardCardKind_Analysed");
@@ -3598,6 +3754,24 @@ public static class Strings
     /// <summary>Gets the text: Export</summary>
     public static string Export_Title => Get("Export_Title");
 
+    /// <summary>Gets the text: AI verdict on the picture</summary>
+    public static string Feature_AiVerdicts => Get("Feature_AiVerdicts");
+
+    /// <summary>Gets the text: Claude usage page</summary>
+    public static string Feature_ClaudeUsage => Get("Feature_ClaudeUsage");
+
+    /// <summary>Gets the text: Length of episodes (Health)</summary>
+    public static string Feature_EpisodeLengthCheck => Get("Feature_EpisodeLengthCheck");
+
+    /// <summary>Gets the text: Length of films (Health)</summary>
+    public static string Feature_FilmLengthCheck => Get("Feature_FilmLengthCheck");
+
+    /// <summary>Gets the text: Missing films of a film series (Film series)</summary>
+    public static string Feature_FilmSeries => Get("Feature_FilmSeries");
+
+    /// <summary>Gets the text: Missing episodes (Completeness)</summary>
+    public static string Feature_SeriesCompleteness => Get("Feature_SeriesCompleteness");
+
     /// <summary>Gets the text: Cancel</summary>
     public static string FilmSeries_Cancel => Get("FilmSeries_Cancel");
 
@@ -3700,7 +3874,7 @@ public static class Strings
     /// <summary>Gets the text: Or paste a TMDB or IMDb link of the film</summary>
     public static string FilmSeries_LinkLabel => Get("FilmSeries_LinkLabel");
 
-    /// <summary>Gets the text: Enter your TMDB key in Settings → Online data to check the film series.</summary>
+    /// <summary>Gets the text: Enter your TMDB key in Settings → Online services to check the film series.</summary>
     public static string FilmSeries_NoKey => Get("FilmSeries_NoKey");
 
     /// <summary>Gets the text: Nothing here.</summary>
@@ -3793,7 +3967,7 @@ public static class Strings
     /// <summary>Gets the text: Which films of a series you do not have — from the TMDB collections, with your key</summary>
     public static string FilmSeries_Subtitle => Get("FilmSeries_Subtitle");
 
-    /// <summary>Gets the text: {0:N0} of {1:N0} films checked · {2:N0} series · {3:N0} with gaps · {4:N0} missing films · {5:N0} films to confirm</summary>
+    /// <summary>Gets the text: {0:N0} of {1:N0} films checked · {2:N0} series · {3:N0} with gaps · {4:N0} missing · {5:N0} to confirm</summary>
     public static string FilmSeries_Summary => Get("FilmSeries_Summary");
 
     /// <summary>Gets the text:  · {0:N0} matched from Plex</summary>
@@ -3973,7 +4147,7 @@ public static class Strings
     /// <summary>Gets the text: Target size (2-pass)</summary>
     public static string Guide_RowTarget => Get("Guide_RowTarget");
 
-    /// <summary>Gets the text: You choose the size, the quality follows (lower on hard films); about 1.4× the time and it cannot continue later after a stop.</summary>
+    /// <summary>Gets the text: You choose the size, the quality follows (lower on hard films); with x265 two passes — about 1.4× the time, and it cannot continue later after a stop.</summary>
     public static string Guide_RowTargetRule => Get("Guide_RowTargetRule");
 
     /// <summary>Gets the text: How the settings affect the result</summary>
@@ -4087,10 +4261,10 @@ public static class Strings
     /// <summary>Gets the text: Only the end of the index is missing ({0:N0} bytes) — the picture is whole, it plays fine.</summary>
     public static string Health_FindingIndexTail => Get("Health_FindingIndexTail");
 
-    /// <summary>Gets the text: {0:N0} min — TMDB says {1:N0} min.</summary>
+    /// <summary>Gets the text: {0:N0} min — its known running time is {1:N0} min.</summary>
     public static string Health_FindingLength => Get("Health_FindingLength");
 
-    /// <summary>Gets the text: The {2} parts together: {0:N0} min — TMDB says {1:N0} min.</summary>
+    /// <summary>Gets the text: The {2} parts together: {0:N0} min — its known running time is {1:N0} min.</summary>
     public static string Health_FindingLengthParts => Get("Health_FindingLengthParts");
 
     /// <summary>Gets the text: Mono sound.</summary>
@@ -4188,6 +4362,9 @@ public static class Strings
 
     /// <summary>Gets the text: {0:N0} of {1:N0} · running {2} · about {3} left · {4:0.0} s per file — {5}</summary>
     public static string Health_ProgressTimed => Get("Health_ProgressTimed");
+
+    /// <summary>Gets the text: Reading the films' running times…</summary>
+    public static string Health_ReadingRuntimes => Get("Health_ReadingRuntimes");
 
     /// <summary>Gets the text: Remux to MKV</summary>
     public static string Health_Remux => Get("Health_Remux");
@@ -4438,8 +4615,11 @@ public static class Strings
     /// <summary>Gets the text: A library lost more than 20 % of its items at once — check that its drive is connected before removing anything.</summary>
     public static string Libraries_SyncDriveWarning => Get("Libraries_SyncDriveWarning");
 
-    /// <summary>Gets the text: The {0:N0} new and replaced titles are checked now in the background — Film series, Completeness, then Health (each page shows its progress).</summary>
+    /// <summary>Gets the text: The {0:N0} new and replaced titles are checked now in the background — {1} (each page shows its progress).</summary>
     public static string Libraries_SyncFollowUps => Get("Libraries_SyncFollowUps");
+
+    /// <summary>Gets the text: {0}, then {1}</summary>
+    public static string Libraries_SyncFollowUpsThen => Get("Libraries_SyncFollowUpsThen");
 
     /// <summary>Gets the text: Scan every library for new, replaced and deleted files and analyse what changed. The media folders are only read; nothing is deleted.</summary>
     public static string Libraries_SyncHint => Get("Libraries_SyncHint");
@@ -4537,10 +4717,10 @@ public static class Strings
     /// <summary>Gets the text: Please confirm</summary>
     public static string MatchState_NeedsConfirmation => Get("MatchState_NeedsConfirmation");
 
-    /// <summary>Gets the text: Not found on TMDB</summary>
+    /// <summary>Gets the text: Not found</summary>
     public static string MatchState_NotFound => Get("MatchState_NotFound");
 
-    /// <summary>Gets the text: Not on TMDB</summary>
+    /// <summary>Gets the text: Not listed</summary>
     public static string MatchState_NotListed => Get("MatchState_NotListed");
 
     /// <summary>Gets the text: Not checked</summary>
@@ -4963,6 +5143,81 @@ public static class Strings
     /// <summary>Gets the text: 1 episode per season</summary>
     public static string SeriesSampling_OnePerSeason => Get("SeriesSampling_OnePerSeason");
 
+    /// <summary>Gets the text: Anthropic API</summary>
+    public static string Service_AnthropicApi => Get("Service_AnthropicApi");
+
+    /// <summary>Gets the text: Claude Code</summary>
+    public static string Service_ClaudeCode => Get("Service_ClaudeCode");
+
+    /// <summary>Gets the text: Plex Media Server</summary>
+    public static string Service_Plex => Get("Service_Plex");
+
+    /// <summary>Gets the text: Sends up to five frames of a film, its technical facts and its title and year to Anthropic, with your own API key.</summary>
+    public static string Service_Sends_AnthropicApi => Get("Service_Sends_AnthropicApi");
+
+    /// <summary>Gets the text: Sends up to five frames of a film, its technical facts and its title and year to Anthropic, through your own Claude Code and plan.</summary>
+    public static string Service_Sends_ClaudeCode => Get("Service_Sends_ClaudeCode");
+
+    /// <summary>Gets the text: Sends nothing: reads the database of Plex Media Server on this PC, without changing it.</summary>
+    public static string Service_Sends_Plex => Get("Service_Sends_Plex");
+
+    /// <summary>Gets the text: Sends film and show titles with their years, and TMDB or IMDb ids, to TMDB, with your own TMDB key.</summary>
+    public static string Service_Sends_Tmdb => Get("Service_Sends_Tmdb");
+
+    /// <summary>Gets the text: Sends show titles with their years, and IMDb ids, to TVmaze. No account or key.</summary>
+    public static string Service_Sends_TvMaze => Get("Service_Sends_TvMaze");
+
+    /// <summary>Gets the text: Sends film ids (TMDB or IMDb) to Wikidata. No account or key.</summary>
+    public static string Service_Sends_Wikidata => Get("Service_Sends_Wikidata");
+
+    /// <summary>Gets the text: TMDB</summary>
+    public static string Service_Tmdb => Get("Service_Tmdb");
+
+    /// <summary>Gets the text: TVmaze</summary>
+    public static string Service_TvMaze => Get("Service_TvMaze");
+
+    /// <summary>Gets the text: Wikidata</summary>
+    public static string Service_Wikidata => Get("Service_Wikidata");
+
+    /// <summary>Gets the text: Off — turn on {0}</summary>
+    public static string Services_FeatureOff => Get("Services_FeatureOff");
+
+    /// <summary>Gets the text: Uses: {0}</summary>
+    public static string Services_FeatureServices => Get("Services_FeatureServices");
+
+    /// <summary>Gets the text: Works</summary>
+    public static string Services_FeatureWorks => Get("Services_FeatureWorks");
+
+    /// <summary>Gets the text: What works with these services</summary>
+    public static string Services_FeaturesTitle => Get("Services_FeaturesTitle");
+
+    /// <summary>Gets the text: Turn a service off and the app stops using it; what it found is kept and comes back when you turn it on again. The features further down work with the services that are on.</summary>
+    public static string Services_Intro => Get("Services_Intro");
+
+    /// <summary>Gets the text: Move down</summary>
+    public static string Services_MoveDown => Get("Services_MoveDown");
+
+    /// <summary>Gets the text: Move up</summary>
+    public static string Services_MoveUp => Get("Services_MoveUp");
+
+    /// <summary>Gets the text: When several services know the same thing, the first one in the list that has the film or show answers; the next one is asked only when the first has nothing for it.</summary>
+    public static string Services_OrderHint => Get("Services_OrderHint");
+
+    /// <summary>Gets the text: Which service answers first</summary>
+    public static string Services_OrderTitle => Get("Services_OrderTitle");
+
+    /// <summary>Gets the text: {0} is off: none of the services it needs is turned on. Turn on {1} in Settings → Online services.</summary>
+    public static string Services_PageOff => Get("Services_PageOff");
+
+    /// <summary>Gets the text: Services</summary>
+    public static string Services_Title => Get("Services_Title");
+
+    /// <summary>Gets the text: Used for: {0}</summary>
+    public static string Services_UsedFor => Get("Services_UsedFor");
+
+    /// <summary>Gets the text: Used for nothing yet</summary>
+    public static string Services_UsedForNothing => Get("Services_UsedForNothing");
+
     /// <summary>Gets the text: Max long edge of AI images (px)</summary>
     public static string Settings_AiMaxEdge => Get("Settings_AiMaxEdge");
 
@@ -5290,10 +5545,10 @@ public static class Strings
     /// <summary>Gets the text: Film ids from Plex</summary>
     public static string Settings_PlexIds => Get("Settings_PlexIds");
 
-    /// <summary>Gets the text: Off by default. Kinorascope reads the Plex Media Server database on this PC directly and read-only (it never changes it) — this is not supported by Plex, and a Plex update can change the database so that nothing is found. Each film's TMDB id is taken by its file path, so the film series check needs no search for it. Your own decisions always win.</summary>
+    /// <summary>Gets the text: Off by default. Kinorascope reads the Plex Media Server database on this PC directly and read-only (it never changes it) — this is not supported by Plex, and a Plex update can change the database so that nothing is found. Each film's TMDB and IMDb ids are taken by its file path, so the film series check needs no search for it and the films' running times can be found by them. Your own decisions always win.</summary>
     public static string Settings_PlexIdsHint => Get("Settings_PlexIdsHint");
 
-    /// <summary>Gets the text: Use the TMDB ids of my Plex Media Server for the film series</summary>
+    /// <summary>Gets the text: Use the film ids of my Plex Media Server</summary>
     public static string Settings_PlexIdsUse => Get("Settings_PlexIdsUse");
 
     /// <summary>Gets the text: Plex's database was not found on this PC{0}.</summary>
@@ -5356,7 +5611,7 @@ public static class Strings
     /// <summary>Gets the text: Settings saved.</summary>
     public static string Settings_Saved => Get("Settings_Saved");
 
-    /// <summary>Gets the text: Claude CLI and models</summary>
+    /// <summary>Gets the text: Claude and its models</summary>
     public static string Settings_SectionClaude => Get("Settings_SectionClaude");
 
     /// <summary>Gets the text: Frames</summary>
@@ -5398,7 +5653,7 @@ public static class Strings
     /// <summary>Gets the text: Media tools</summary>
     public static string Settings_TabMedia => Get("Settings_TabMedia");
 
-    /// <summary>Gets the text: Online data</summary>
+    /// <summary>Gets the text: Online services</summary>
     public static string Settings_TabOnline => Get("Settings_TabOnline");
 
     /// <summary>Gets the text: Quota guard</summary>
@@ -6163,6 +6418,15 @@ public static class Strings
     /// <summary>Gets the text: Kinorascope — picture-quality analyzer</summary>
     public static string Tray_Tooltip => Get("Tray_Tooltip");
 
+    /// <summary>Gets the text: Show and episode data from TVmaze (tvmaze.com), licensed under CC BY-SA 4.0.</summary>
+    public static string TvMaze_Attribution => Get("TvMaze_Attribution");
+
+    /// <summary>Gets the text: What your own API key used, against the limits in Settings → Claude &amp; quota.</summary>
+    public static string Usage_ApiSubtitle => Get("Usage_ApiSubtitle");
+
+    /// <summary>Gets the text: Anthropic API</summary>
+    public static string Usage_ApiTitle => Get("Usage_ApiTitle");
+
     /// <summary>Gets the text: failed</summary>
     public static string Usage_CallFailed => Get("Usage_CallFailed");
 
@@ -6205,8 +6469,11 @@ public static class Strings
     /// <summary>Gets the text:  / {0:N0} ({1:P1})</summary>
     public static string Usage_ContextOfWindow => Get("Usage_ContextOfWindow");
 
-    /// <summary>Gets the text: 5-hour and weekly utilization, context and token accounting per call.</summary>
+    /// <summary>Gets the text: What the AI assessment used — tokens and cost per call.</summary>
     public static string Usage_Description => Get("Usage_Description");
+
+    /// <summary>Gets the text: What the AI assessment used — tokens and cost per call, and your Claude plan's 5-hour and weekly utilization.</summary>
+    public static string Usage_DescriptionPlan => Get("Usage_DescriptionPlan");
 
     /// <summary>Gets the text: 5-hour window</summary>
     public static string Usage_FiveHourWindow => Get("Usage_FiveHourWindow");
@@ -6279,4 +6546,7 @@ public static class Strings
 
     /// <summary>Gets the text: visible loss</summary>
     public static string VisibleDifference_Visible => Get("VisibleDifference_Visible");
+
+    /// <summary>Gets the text: Running times of films from Wikidata (wikidata.org), available under CC0.</summary>
+    public static string Wikidata_Attribution => Get("Wikidata_Attribution");
 }

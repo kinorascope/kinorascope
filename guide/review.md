@@ -9,8 +9,8 @@ they never change your files.
 <!-- screenshot: review-page.png | The Review page with the queue "Screen-recording suspects without a decision": a large frame of A Ember in Ferngate (1992) with the filmstrip below it; on the right its final score 1.2 Unwatchable, the AI verdict card (Screen recording, direct sound) and the decision buttons -->
 
 - **At the top right:** the queue drop-down, **Export labelled set** and a refresh button (↻).
-- **Below it:** a line with your place in the queue — for example *3 of 42 · 2 decided this session · 9 s per decision* — and, on the
-  right, the keys of the page.
+- **Below it:** a line with your place in the queue — for example *3 of 42 · 2 decided this session · 9 s per decision* — and,
+  on the right, the keys of the page.
 - **On the left:** the selected frame, as large as the window allows, with its caption and measurements and the filmstrip below.
 - **On the right:** the title with its folder, the final score and tier, the AI, technical and metrics scores; one card per AI
   verdict with its score, source type, confidence, model, reason and flags; and the decision panel with your current decision, a
@@ -39,15 +39,15 @@ page (analysis jobs add suspects while the app runs) and keeps you at the title 
 ### Go through the suspects
 
 1. Open **Review**. The first title of **Screen-recording suspects without a decision** is shown.
-2. Look at the frames: `→` and `←` go through them; `Z` shows the frame at its native size (**1:1**) so that you can scroll over the
-   real pixels, and `Z` again fits it to the panel.
+2. Look at the frames: `→` and `←` go through them; `Z` shows the frame at its native size (**1:1**) so that you can scroll over
+   the real pixels, and `Z` again fits it to the panel.
 3. Read the AI's reason and flags on the right.
 4. If you like, type a note — click the **Note** box, type, and press `Enter` or `Esc` to give the keys back to the review.
 5. Press a decision key: `C`, `O`, `R` or `I`. The decision is stored with your note and the next title opens at once.
 
 When you decide about the last title of the queue, a message says *End of the queue* with the number of decisions in this session.
 
-<!-- screenshot: review-actual-size.png | The Review page with the frame of Cosmos Laundromat (2015) at 1:1 (scroll bars visible) and the 1:1 toggle button pressed -->
+<!-- screenshot: review-actual-size.png | The Review page with 1:1 pressed: the first frame of A Ember in Ferngate (1992), an SD copy, at its own pixel size — smaller than the panel, so without scroll bars (a larger frame gets them); on the right the AI verdict with its reason and its flags washed-out colours, heavy blocking, heavy blur, heavy noise -->
 
 ### Get a better look
 
@@ -71,9 +71,10 @@ When you decide about the last title of the queue, a message says *End of the qu
 | `Z` | Switch between the fitted frame and **1:1**. |
 | `Enter` / `Esc` | While you type a note: give the keys back to the review. |
 
-Every key also has its button in the decision panel; **Previous (↑)** and **Next (↓)** move through the queue like the keys. The keys work
-while no text box or drop-down has the focus, and only without `Ctrl`, `Shift` or `Alt`. A key you hold down does not decide the
-following titles unseen: one press, one decision. A decision key does nothing until the title on screen has finished loading.
+Every key also has its button in the decision panel; **Previous (↑)** and **Next (↓)** move through the queue like the keys. The
+keys work while no text box or drop-down has the focus, and only without `Ctrl`, `Shift` or `Alt`. A key you hold down does not
+decide the following titles unseen: one press, one decision. A decision key does nothing until the title on screen has finished
+loading.
 
 ## Decisions
 

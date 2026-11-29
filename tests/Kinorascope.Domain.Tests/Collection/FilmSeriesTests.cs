@@ -1,4 +1,5 @@
 using Kinorascope.Domain.Collection;
+using Kinorascope.Domain.Common;
 using Shouldly;
 using Xunit;
 
@@ -13,7 +14,7 @@ public sealed class FilmSeriesTests
     private static FilmSearchHit Hit(int id, string title, int year) => new(id, title, title, new DateOnly(year, 7, 1));
 
     private static OwnedPartFilm Owned(string title, int year, string library) =>
-        new(FilmSeriesPolicy.Key(title, year), title, year, [library], FilmMatchSource.Search);
+        new(FilmSeriesPolicy.Key(title, year), title, year, [library], LinkSource.Search);
 
     [Fact]
     public void A_film_is_known_by_its_title_key_and_year()
@@ -63,28 +64,28 @@ public sealed class FilmSeriesTests
     public void A_tracked_film_is_checked_until_its_collection_is_read_and_the_user_s_decision_stays()
     {
         var film = TrackedFilm.Track("Thornvale", 1988, Now);
-        FilmSeriesPolicy.IsDue(film, checkAll: false).ShouldBeTrue();
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: false).ShouldBeTrue();
 
         film.ApplyAutomaticMatch(FilmSeriesPolicy.Decide("Thornvale", 1988, [Hit(81562, "Thornvale", 1988)]), Now);
         film.IsLinked.ShouldBeTrue();
-        FilmSeriesPolicy.IsDue(film, checkAll: false).ShouldBeTrue(); // matched, its collection not read yet
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: false).ShouldBeTrue(); // matched, its collection not read yet
 
         film.ApplyDetails(new FilmReference(81562, "Thornvale", new DateOnly(1988, 7, 15), 81570, "Thornvale Collection"), Now);
         (film.CollectionId, film.CollectionName).ShouldBe((81570, "Thornvale Collection"));
-        FilmSeriesPolicy.IsDue(film, checkAll: false).ShouldBeFalse();
-        FilmSeriesPolicy.IsDue(film, checkAll: true).ShouldBeTrue();
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: false).ShouldBeFalse();
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: true).ShouldBeTrue();
 
         var unsure = TrackedFilm.Track("The Larkspur Call", 2013, Now);
         unsure.ApplyAutomaticMatch(FilmSeriesPolicy.Decide("The Larkspur Call", 2013, [Hit(1, "The Larkspur Call", 2013), Hit(2, "The Larkspur Call", 2013)]), Now);
-        FilmSeriesPolicy.IsDue(unsure, checkAll: false).ShouldBeFalse(); // waits for the user
-        FilmSeriesPolicy.IsDue(unsure, checkAll: true).ShouldBeTrue(); // Check all searches it again
+        FilmSeriesPolicy.IsDue(unsure.Tmdb, checkAll: false).ShouldBeFalse(); // waits for the user
+        FilmSeriesPolicy.IsDue(unsure.Tmdb, checkAll: true).ShouldBeTrue(); // Check all searches it again
         unsure.Confirm(1, "The Larkspur Call", Now);
         unsure.ApplyAutomaticMatch(FilmSeriesPolicy.Decide("The Larkspur Call", 2013, [Hit(2, "The Larkspur Call", 2013)]), Now).ShouldBeFalse();
         unsure.ExternalId.ShouldBe(1);
-        FilmSeriesPolicy.IsDue(unsure, checkAll: false).ShouldBeTrue(); // confirmed, its collection not read yet
+        FilmSeriesPolicy.IsDue(unsure.Tmdb, checkAll: false).ShouldBeTrue(); // confirmed, its collection not read yet
 
         unsure.MarkNotListed(Now);
-        FilmSeriesPolicy.IsDue(unsure, checkAll: true).ShouldBeFalse();
+        FilmSeriesPolicy.IsDue(unsure.Tmdb, checkAll: true).ShouldBeFalse();
     }
 
     [Fact]
@@ -99,10 +100,10 @@ public sealed class FilmSeriesTests
             new CollectionPart(147964, "A Good Day for Thornvale", new DateOnly(2013, 2, 6)),
             new CollectionPart(999999, "Thornvale 6", null),
         ]), Now);
-        var owned = new Dictionary<int, IReadOnlyList<OwnedPartFilm>>
+        var owned = new Dictionary<string, IReadOnlyList<OwnedPartFilm>>
         {
-            [81562] = [Owned("Thornvale", 1988, "Movies HD")],
-            [81573] = [Owned("Thornvale 2", 1990, "Movies HD"), Owned("Thornvale 2 - Thornier", 1990, "Movies DivX")],
+            ["81562"] = [Owned("Thornvale", 1988, "Movies HD")],
+            ["81573"] = [Owned("Thornvale 2", 1990, "Movies HD"), Owned("Thornvale 2 - Thornier", 1990, "Movies DivX")],
         };
 
         var line = FilmSeriesPolicy.Evaluate(collection, owned, Today);
@@ -113,7 +114,7 @@ public sealed class FilmSeriesTests
 
         collection.SetPartIgnored(147964, true);
         line = FilmSeriesPolicy.Evaluate(collection, owned, Today);
-        (line.Missing, line.Parts.Single(part => part.Part.ExternalId == 147964).State).ShouldBe((2, FilmPartState.Ignored));
+        (line.Missing, line.Parts.Single(part => part.Part.Id == "147964").State).ShouldBe((2, FilmPartState.Ignored));
 
         collection.SetIgnored(true);
         FilmSeriesPolicy.Evaluate(collection, owned, Today).HasGaps.ShouldBeFalse();
@@ -220,37 +221,37 @@ public sealed class FilmSeriesTests
         var film = TrackedFilm.Track("Wardline", 2009, Now);
         film.ApplyAutomaticMatch(FilmSeriesPolicy.Decide("Wardline", 2009, [Hit(261161, "Wardline of Terror", 2009)]), Now);
         film.ApplyDetails(new FilmReference(261161, "Wardline of Terror", new DateOnly(2009, 1, 1), null, null), Now);
-        (film.ExternalId, film.MatchSource).ShouldBe((261161, FilmMatchSource.Search));
+        (film.ExternalId, film.MatchSource).ShouldBe((261161, LinkSource.Search));
 
         // Plex knows another film: re-linked, its details read at the check.
         film.ApplyServerMatch(32894, "Wardline", "tmdb:32894", Now).ShouldBeTrue();
         (film.ExternalId, film.ExternalTitle, film.MatchState, film.MatchSource, film.CheckedAtUtc)
-            .ShouldBe((32894, "Wardline", ShowMatchState.Matched, FilmMatchSource.MediaServer, (DateTime?)null));
-        FilmSeriesPolicy.IsDue(film, checkAll: false).ShouldBeTrue();
+            .ShouldBe((32894, "Wardline", ShowMatchState.Matched, LinkSource.MediaServer, (DateTime?)null));
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: false).ShouldBeTrue();
         film.ApplyDetails(new FilmReference(32894, "Wardline", new DateOnly(2010, 1, 22), null, null), Now);
 
         // The same film again: only the source, nothing to read; due again only when Plex's id changes.
         film.ApplyServerMatch(32894, null, "tmdb:32894", Now).ShouldBeTrue();
         (film.ExternalTitle, film.CheckedAtUtc, film.MediaServerId).ShouldBe(("Wardline", (DateTime?)Now, "tmdb:32894"));
-        FilmSeriesPolicy.IsServerDue(film, new ServerFilmId(32894, null)).ShouldBeFalse();
-        FilmSeriesPolicy.IsServerDue(film, new ServerFilmId(32895, null)).ShouldBeTrue();
-        FilmSeriesPolicy.IsServerDue(film, null).ShouldBeFalse();
+        FilmSeriesPolicy.IsServerDue(film, ServiceId.Tmdb, new ServerFilmId(32894, null)).ShouldBeFalse();
+        FilmSeriesPolicy.IsServerDue(film, ServiceId.Tmdb, new ServerFilmId(32895, null)).ShouldBeTrue();
+        FilmSeriesPolicy.IsServerDue(film, ServiceId.Tmdb, null).ShouldBeFalse();
         film.NoteServerIdTried("tmdb:32895", Now);
-        FilmSeriesPolicy.IsServerDue(film, new ServerFilmId(32895, null)).ShouldBeFalse(); // removed from TMDB: not tried at every check
+        FilmSeriesPolicy.IsServerDue(film, ServiceId.Tmdb, new ServerFilmId(32895, null)).ShouldBeFalse(); // removed from TMDB: not tried at every check
 
         // Not this film: the user's choice — neither the search nor Plex matches it again until Search again.
         film.Reject(Now);
         (film.MatchState, film.MatchSource, film.ExternalId, film.IsOwnerDecision)
-            .ShouldBe((ShowMatchState.NeedsConfirmation, FilmMatchSource.Owner, (int?)null, true));
+            .ShouldBe((ShowMatchState.NeedsConfirmation, LinkSource.Owner, (int?)null, true));
         film.ApplyServerMatch(32894, "Wardline", "tmdb:32894", Now).ShouldBeFalse();
         film.ApplyAutomaticMatch(FilmSeriesPolicy.Decide("Wardline", 2009, [Hit(32894, "Wardline", 2009)]), Now).ShouldBeFalse();
-        FilmSeriesPolicy.IsDue(film, checkAll: true).ShouldBeFalse();
+        FilmSeriesPolicy.IsDue(film.Tmdb, checkAll: true).ShouldBeFalse();
 
         film.Confirm(32894, "Wardline", Now);
-        film.MatchSource.ShouldBe(FilmMatchSource.Owner);
+        film.MatchSource.ShouldBe(LinkSource.Owner);
         film.ApplyServerMatch(1, "Other", "tmdb:1", Now).ShouldBeFalse();
 
         film.ResetMatch(Now);
-        (film.MatchState, film.MatchSource, film.IsOwnerDecision).ShouldBe((ShowMatchState.Unchecked, FilmMatchSource.Search, false));
+        (film.MatchState, film.MatchSource, film.IsOwnerDecision).ShouldBe((ShowMatchState.Unchecked, LinkSource.Search, false));
     }
 }

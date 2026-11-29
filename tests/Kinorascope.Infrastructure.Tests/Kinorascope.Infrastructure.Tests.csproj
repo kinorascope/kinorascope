@@ -8,7 +8,13 @@
     <ProjectReference Include="..\..\src\Kinorascope.Infrastructure\Kinorascope.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Persistence\Kinorascope.Infrastructure.Persistence.csproj" />
     <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Media\Kinorascope.Infrastructure.Media.csproj" />
+    <!-- The adapters' own tests run in both editions: the source holds them whatever an edition builds into the app. -->
     <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.ClaudeCli\Kinorascope.Infrastructure.ClaudeCli.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Tmdb\Kinorascope.Infrastructure.Tmdb.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Vision\Kinorascope.Infrastructure.Vision.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.AnthropicApi\Kinorascope.Infrastructure.AnthropicApi.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.TvMaze\Kinorascope.Infrastructure.TvMaze.csproj" />
+    <ProjectReference Include="..\..\src\Kinorascope.Infrastructure.Wikidata\Kinorascope.Infrastructure.Wikidata.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

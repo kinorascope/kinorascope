@@ -17,6 +17,11 @@ public sealed class LayerDependencyTests
     private static readonly Assembly Persistence = typeof(Infrastructure.Persistence.PersistenceAssemblyMarker).Assembly;
     private static readonly Assembly Media = typeof(Infrastructure.Media.MediaAssemblyMarker).Assembly;
     private static readonly Assembly ClaudeCli = typeof(Infrastructure.ClaudeCli.ClaudeCliAssemblyMarker).Assembly;
+    private static readonly Assembly Tmdb = typeof(Infrastructure.Tmdb.TmdbAssemblyMarker).Assembly;
+    private static readonly Assembly Vision = typeof(Infrastructure.Vision.VisionAssemblyMarker).Assembly;
+    private static readonly Assembly AnthropicApi = typeof(Infrastructure.AnthropicApi.AnthropicApiAssemblyMarker).Assembly;
+    private static readonly Assembly TvMaze = typeof(Infrastructure.TvMaze.TvMazeAssemblyMarker).Assembly;
+    private static readonly Assembly Wikidata = typeof(Infrastructure.Wikidata.WikidataAssemblyMarker).Assembly;
 
     [Fact]
     public void Domain_references_no_other_solution_assembly_and_no_packages()
@@ -42,7 +47,7 @@ public sealed class LayerDependencyTests
     [Fact]
     public void Infrastructure_adapters_do_not_depend_on_the_ui()
     {
-        foreach (var assembly in new[] { Infrastructure, Persistence, Media, ClaudeCli })
+        foreach (var assembly in new[] { Infrastructure, Persistence, Media, ClaudeCli, Tmdb, Vision, AnthropicApi, TvMaze, Wikidata })
         {
             var result = Types.InAssembly(assembly)
                 .ShouldNot()
@@ -57,11 +62,26 @@ public sealed class LayerDependencyTests
     [Fact]
     public void Adapters_do_not_depend_on_each_other()
     {
-        AssertNoDependency(Persistence, "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli");
-        AssertNoDependency(Media, "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.ClaudeCli");
-        AssertNoDependency(ClaudeCli, "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media");
+        AssertNoDependency(Persistence, "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli", "Kinorascope.Infrastructure.Tmdb");
+        AssertNoDependency(Media, "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.ClaudeCli", "Kinorascope.Infrastructure.Tmdb");
+        AssertNoDependency(ClaudeCli, "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.Tmdb");
+        AssertNoDependency(Tmdb, "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli");
+        AssertNoDependency(Vision,
+            "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli", "Kinorascope.Infrastructure.Tmdb",
+            "Kinorascope.Infrastructure.AnthropicApi");
+        AssertNoDependency(AnthropicApi,
+            "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli", "Kinorascope.Infrastructure.Tmdb");
+        AssertNoDependency(ClaudeCli, "Kinorascope.Infrastructure.AnthropicApi");
+        AssertNoDependency(TvMaze,
+            "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli", "Kinorascope.Infrastructure.Tmdb",
+            "Kinorascope.Infrastructure.AnthropicApi", "Kinorascope.Infrastructure.Vision");
+        AssertNoDependency(Tmdb, "Kinorascope.Infrastructure.TvMaze", "Kinorascope.Infrastructure.Wikidata");
+        AssertNoDependency(Wikidata,
+            "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli", "Kinorascope.Infrastructure.Tmdb",
+            "Kinorascope.Infrastructure.AnthropicApi", "Kinorascope.Infrastructure.Vision", "Kinorascope.Infrastructure.TvMaze");
         AssertNoDependency(Infrastructure,
-            "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli");
+            "Kinorascope.Infrastructure.Persistence", "Kinorascope.Infrastructure.Media", "Kinorascope.Infrastructure.ClaudeCli",
+            "Kinorascope.Infrastructure.Tmdb", "Kinorascope.Infrastructure.Vision");
     }
 
     [Fact]

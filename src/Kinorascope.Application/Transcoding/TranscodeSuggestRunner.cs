@@ -264,6 +264,7 @@ public sealed class TranscodeSuggestRunner(
     public void Cancel(TranscodeEntryId id, bool keepMeasured = false)
     {
         string? running = null;
+        CancellationTokenSource? stop = null;
         lock (_gate)
         {
             _waiting.RemoveAll(request => request.Id == id);
@@ -271,9 +272,11 @@ public sealed class TranscodeSuggestRunner(
             if (_current is { } current && current.Id == id)
             {
                 running = current.Title;
-                (keepMeasured ? _currentFinish : _currentCancellation)?.Cancel();
+                stop = keepMeasured ? _currentFinish : _currentCancellation;
             }
         }
+
+        Cancellations.Cancel(stop);
 
         if (running is not null)
         {
@@ -289,13 +292,16 @@ public sealed class TranscodeSuggestRunner(
     public void CancelAll(TranscodeEntryId? keepMeasuredOf = null)
     {
         bool keep;
+        CancellationTokenSource? stop;
         lock (_gate)
         {
             _waiting.Clear();
             _failed.Clear();
             keep = keepMeasuredOf is { } id && _current?.Id == id;
-            (keep ? _currentFinish : _currentCancellation)?.Cancel();
+            stop = keep ? _currentFinish : _currentCancellation;
         }
+
+        Cancellations.Cancel(stop);
 
         logger.LogInformation("Analyse & suggest: the analysis line was stopped{Keep}", keep ? " — the film in progress keeps what it measured" : string.Empty);
     }
@@ -305,13 +311,15 @@ public sealed class TranscodeSuggestRunner(
     public async Task ShutdownAsync()
     {
         Task? loop;
+        CancellationTokenSource? current;
         lock (_gate)
         {
-            _shutdown.Cancel();
             _waiting.Clear();
-            _currentCancellation?.Cancel();
+            current = _currentCancellation;
             loop = _loop;
         }
+
+        Cancellations.Cancel(_shutdown, current);
 
         if (loop is not null)
         {

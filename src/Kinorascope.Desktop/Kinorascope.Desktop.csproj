@@ -18,7 +18,14 @@
     <ProjectReference Include="..\Kinorascope.Infrastructure\Kinorascope.Infrastructure.csproj" />
     <ProjectReference Include="..\Kinorascope.Infrastructure.Persistence\Kinorascope.Infrastructure.Persistence.csproj" />
     <ProjectReference Include="..\Kinorascope.Infrastructure.Media\Kinorascope.Infrastructure.Media.csproj" />
+    <ProjectReference Include="..\Kinorascope.Infrastructure.AnthropicApi\Kinorascope.Infrastructure.AnthropicApi.csproj" />
+    <ProjectReference Include="..\Kinorascope.Infrastructure.TvMaze\Kinorascope.Infrastructure.TvMaze.csproj" />
+    <ProjectReference Include="..\Kinorascope.Infrastructure.Wikidata\Kinorascope.Infrastructure.Wikidata.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KinorascopeEdition)' == 'Full'">
+    <!-- Full edition only: the Store edition is built without TMDB and without Claude Code — not a setting, not in the package. -->
     <ProjectReference Include="..\Kinorascope.Infrastructure.ClaudeCli\Kinorascope.Infrastructure.ClaudeCli.csproj" />
+    <ProjectReference Include="..\Kinorascope.Infrastructure.Tmdb\Kinorascope.Infrastructure.Tmdb.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- WPF projects drop System.IO from the implicit usings (name clashes); we need it. -->

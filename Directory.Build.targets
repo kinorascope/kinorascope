@@ -1,0 +1,11 @@
+<Project>
+  <!-- The edition's compile constant and its check (the property is set in Directory.Build.props). -->
+  <PropertyGroup Condition="'$(KinorascopeEdition)' == 'Full'">
+    <DefineConstants>$(DefineConstants);KINORASCOPE_FULL</DefineConstants>
+  </PropertyGroup>
+
+  <Target Name="KinorascopeCheckEdition" BeforeTargets="BeforeBuild;Restore;_GenerateRestoreProjectSpec">
+    <Error Condition="'$(KinorascopeEdition)' != 'Store' And '$(KinorascopeEdition)' != 'Full'"
+           Text="KinorascopeEdition must be Store or Full, not '$(KinorascopeEdition)'." />
+  </Target>
+</Project>

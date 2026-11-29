@@ -576,14 +576,14 @@
                 </TabItem>
 
                 <!-- Claude and its quota guard: one tab, two sections -->
-                <TabItem Header="{x:Static res:Strings.Settings_TabClaude}">
+                <TabItem Header="{x:Static res:Strings.Settings_TabClaude}" Visibility="{Binding ShowsClaudeSettings, Converter={StaticResource Visibility}}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Settings_SectionClaude}" />
                                     <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,8" Text="{x:Static res:Strings.Claude_OptionalHint}" TextWrapping="Wrap" />
-                                    <Grid Style="{StaticResource Row}">
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Claude_Status}" />
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -606,10 +606,11 @@
                                                            Command="{Binding TurnOffClaudeCommand}"
                                                            Visibility="{Binding Ai.HasConsent, Converter={StaticResource Visibility}}" />
                                             </StackPanel>
-                                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Consent_Hint}" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Consent_Hint}" TextWrapping="Wrap"
+                                                       Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}" />
                                         </StackPanel>
                                     </Grid>
-                                    <Grid Style="{StaticResource Row}">
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_CliPath}" />
                                         <StackPanel Grid.Column="1">
@@ -652,7 +653,7 @@
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_PreciseThreshold}" />
                                         <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Claude.PreciseConfidenceThreshold}" />
                                     </Grid>
-                                    <Grid Style="{StaticResource Row}">
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ImageTransport}" />
                                         <ComboBox Grid.Column="1" Width="280" HorizontalAlignment="Left" ItemsSource="{Binding Transports}" SelectedItem="{Binding Settings.Claude.ImageTransport}">
@@ -663,11 +664,69 @@
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
                                     </Grid>
-                                    <ui:Button HorizontalAlignment="Left" Margin="0,6,0,0" Content="{x:Static res:Strings.Settings_HealthCheck}" Command="{Binding CheckHealthCommand}" />
-                                    <TextBlock Margin="0,8,0,0" Text="{Binding HealthText}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" />
+                                    <ui:Button HorizontalAlignment="Left" Margin="0,6,0,0" Content="{x:Static res:Strings.Settings_HealthCheck}" Command="{Binding CheckHealthCommand}" Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}" />
+                                    <TextBlock Margin="0,8,0,0" Text="{Binding HealthText}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}" />
                                 </StackPanel>
                             </Border>
+                            <!-- Claude through the user's own Anthropic API key: the key, its test, the spending limits -->
                             <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Api_Section}" />
+                                    <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,8" Text="{x:Static res:Strings.Api_Hint}" TextWrapping="Wrap" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Api_Key}" VerticalAlignment="Top" Margin="0,8,12,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Grid Width="420">
+                                                    <ui:PasswordBox Password="{Binding ApiKeyInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" RevealButtonEnabled="False"
+                                                                    AutomationProperties.Name="{x:Static res:Strings.Api_Key}"
+                                                                    Visibility="{Binding IsApiKeyShown, Converter={StaticResource Visibility}, ConverterParameter=invert}" />
+                                                    <ui:TextBox Text="{Binding ApiKeyInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
+                                                                AutomationProperties.Name="{x:Static res:Strings.Api_Key}"
+                                                                Visibility="{Binding IsApiKeyShown, Converter={StaticResource Visibility}}" />
+                                                </Grid>
+                                                <ui:Button Margin="8,0,0,0" Padding="10,6" Icon="{ui:SymbolIcon Eye24}" ToolTip="{x:Static res:Strings.Api_KeyShowHint}"
+                                                           Command="{Binding ShowApiKeyCommand}" AutomationProperties.Name="{x:Static res:Strings.Api_KeyShowHint}" />
+                                                <ui:Button Margin="8,0,0,0" Content="{x:Static res:Strings.Api_Test}" Command="{Binding TestApiKeyCommand}" />
+                                                <ui:Button Margin="8,0,0,0" Content="{x:Static res:Strings.Api_Remove}" Command="{Binding RemoveApiKeyCommand}" />
+                                            </StackPanel>
+                                            <TextBlock Margin="0,6,0,0" Text="{Binding ApiKeyStatus}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding ApiTestText}" TextWrapping="Wrap" Visibility="{Binding ApiTestText, Converter={StaticResource Visibility}}" />
+                                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Api_KeyHint}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Api_LimitUnit}" />
+                                        <ComboBox Grid.Column="1" Width="160" HorizontalAlignment="Left" ItemsSource="{Binding ApiUnits}" SelectedItem="{Binding SelectedApiUnit}"
+                                                  DisplayMemberPath="Text" AutomationProperties.Name="{x:Static res:Strings.Api_LimitUnit}" />
+                                    </Grid>
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ApiLimitsInDollars, Converter={StaticResource Visibility}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Api_DailyLimit}" />
+                                        <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.AnthropicApi.DailyLimitUsd}" AutomationProperties.Name="{x:Static res:Strings.Api_DailyLimit}" />
+                                    </Grid>
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ApiLimitsInDollars, Converter={StaticResource Visibility}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Api_MonthlyLimit}" />
+                                        <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.AnthropicApi.MonthlyLimitUsd}" AutomationProperties.Name="{x:Static res:Strings.Api_MonthlyLimit}" />
+                                    </Grid>
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ApiLimitsInTokens, Converter={StaticResource Visibility}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Api_DailyLimit}" />
+                                        <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.AnthropicApi.DailyLimitTokens}" AutomationProperties.Name="{x:Static res:Strings.Api_DailyLimit}" />
+                                    </Grid>
+                                    <Grid Style="{StaticResource Row}" Visibility="{Binding ApiLimitsInTokens, Converter={StaticResource Visibility}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Api_MonthlyLimit}" />
+                                        <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.AnthropicApi.MonthlyLimitTokens}" AutomationProperties.Name="{x:Static res:Strings.Api_MonthlyLimit}" />
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Api_LimitHint}" TextWrapping="Wrap" />
+                                    <TextBlock Margin="0,8,0,0" Text="{Binding ApiSpendingText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top" Visibility="{Binding ShowsClaudeCodeSettings, Converter={StaticResource Visibility}}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Settings_TabQuota}" />
                                     <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,12" Text="{x:Static res:Strings.Settings_QuotaHint}" />
@@ -692,12 +751,79 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <!-- Online data (TMDB, series completeness) -->
+                <!-- Online services (TMDB, series completeness) -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabOnline}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                        <!-- The services as plug-ins: on / off, what each is used for and sends, the order, what works -->
                         <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
                             <StackPanel>
-                                <Grid Style="{StaticResource Row}">
+                                <TextBlock Text="{x:Static res:Strings.Services_Title}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Services_Intro}" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding ServiceRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,12,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Name}" VerticalAlignment="Top" Margin="0,6,12,0" />
+                                                <StackPanel Grid.Column="1">
+                                                    <ui:ToggleSwitch IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Name}" />
+                                                    <TextBlock Style="{StaticResource FieldHint}" Text="{Binding UsedForText}" TextWrapping="Wrap" />
+                                                    <TextBlock Style="{StaticResource FieldHint}" Text="{Binding SendsText}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Margin="0,18,0,0" Visibility="{Binding HasOrderRows, Converter={StaticResource Visibility}}">
+                                    <TextBlock Text="{x:Static res:Strings.Services_OrderTitle}" FontWeight="SemiBold" />
+                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Services_OrderHint}" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding OrderRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,10,0,0">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Name}" VerticalAlignment="Top" Margin="0,4,12,0" />
+                                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Services}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                                    <TextBlock Text="{Binding Name}" Width="200" VerticalAlignment="Center" />
+                                                                    <ui:Button Icon="{ui:SymbolIcon ArrowUp24}" Padding="6,4"
+                                                                               ToolTip="{x:Static res:Strings.Services_MoveUp}" AutomationProperties.Name="{x:Static res:Strings.Services_MoveUp}"
+                                                                               Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                                    <ui:Button Icon="{ui:SymbolIcon ArrowDown24}" Padding="6,4" Margin="4,0,0,0"
+                                                                               ToolTip="{x:Static res:Strings.Services_MoveDown}" AutomationProperties.Name="{x:Static res:Strings.Services_MoveDown}"
+                                                                               Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <TextBlock Margin="0,18,0,0" Text="{x:Static res:Strings.Services_FeaturesTitle}" FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding FeatureRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Name}" VerticalAlignment="Top" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding StateText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                    <TextBlock Style="{StaticResource FieldHint}" Text="{Binding ServicesText}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Row}" Visibility="{Binding ShowsTmdbSettings, Converter={StaticResource Visibility}}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_TmdbKey}" VerticalAlignment="Top" Margin="0,8,12,0" />
                                     <StackPanel Grid.Column="1">
@@ -720,7 +846,7 @@
                                         <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_TmdbKeyHint}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
-                                <Grid Style="{StaticResource Row}">
+                                <Grid Style="{StaticResource Row}" Visibility="{Binding ShowsTmdbSettings, Converter={StaticResource Visibility}}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_MetadataLanguage}" />
                                     <StackPanel Grid.Column="1">
@@ -733,8 +859,7 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_PlexIds}" VerticalAlignment="Top" Margin="0,6,12,0" />
                                     <StackPanel Grid.Column="1">
-                                        <CheckBox Content="{x:Static res:Strings.Settings_PlexIdsUse}" IsChecked="{Binding Settings.Metadata.UsePlexIds}" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <StackPanel Orientation="Horizontal">
                                             <ui:TextBox Width="420" Text="{Binding Settings.Metadata.PlexDatabasePath}" PlaceholderText="{x:Static res:Strings.Settings_PlexPathPlaceholder}"
                                                         AutomationProperties.Name="{x:Static res:Strings.Settings_PlexPathPlaceholder}" />
                                             <ui:Button Margin="8,0,0,0" Content="{x:Static res:Strings.Settings_PlexTest}" Command="{Binding TestPlexCommand}" />
@@ -744,14 +869,17 @@
                                     </StackPanel>
                                 </Grid>
                                 <!-- How long TMDB data is kept (at most six months — TMDB's terms) -->
-                                <TextBlock Style="{StaticResource FieldHint}" Margin="0,10,0,0" Text="{x:Static res:Strings.TmdbAge_SettingsNote}" TextWrapping="Wrap" />
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <Path Data="{StaticResource TmdbLogoGeometry}" Fill="{StaticResource TmdbLogoBrush}" Stretch="Uniform" Height="10" Margin="0,0,10,0"
-                                          VerticalAlignment="Center" />
-                                    <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_Attribution}" VerticalAlignment="Center" />
+                                <StackPanel Visibility="{Binding ShowsTmdbSettings, Converter={StaticResource Visibility}}">
+                                    <TextBlock Style="{StaticResource FieldHint}" Margin="0,10,0,0" Text="{x:Static res:Strings.TmdbAge_SettingsNote}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Path Data="{StaticResource TmdbLogoGeometry}" Fill="{StaticResource TmdbLogoBrush}" Stretch="Uniform" Height="10" Margin="0,0,10,0"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock Style="{StaticResource CardCaption}" Text="{x:Static res:Strings.Completeness_Attribution}" VerticalAlignment="Center" />
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
+                        </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 

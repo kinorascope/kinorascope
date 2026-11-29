@@ -14,16 +14,16 @@ much space your libraries take over time. The folders are only read — Kinorasc
 - **The add form** after **Add library**.
 - **Storage over time** — a chart and tables of the libraries' size and the drives' free space.
 - **A card per library**: its name, folder, kind and scoring profile; a line with its items, missing items, analysed, assessed
-  (with an AI verdict) and screen-recording suspects; the AI mode, frames and model; the last scan; the score weights and the priority. On the
-  right **Scan** (while it runs: **Cancel scan**), the gear (**Edit**) and the bin (**Remove**).
+  (with an AI verdict) and screen-recording suspects; the AI mode, frames and model; the last scan; the score weights and the
+  priority. On the right **Scan** (while it runs: **Cancel scan**), the gear (**Edit**) and the bin (**Remove**).
 
 ## Common tasks
 
 ### Add a library
 
 1. Click **Add library**.
-2. Under **Folder**, type the folder or pick it with **Browse…** — for example `D:\Movies`. The **Name** is filled in from the
-   folder name; change it if you like.
+2. Under **Folder**, type the folder or pick it with **Browse…** — for example `D:\Movies`. When you pick it with
+   **Browse…**, an empty **Name** is filled in from the folder name; type or change the name as you like.
 3. Choose the **Kind**: **Movies** or **Series**. A series library expects one folder per show (see
    [below](#how-the-scanner-reads-your-folders)).
 4. Choose the **Scoring profile**: **SD-oriented** (the AI verdict weighs most — for DivX-era copies) or **HD-oriented**
@@ -38,9 +38,9 @@ Kind, folder and profile cannot be changed later — remove the library and add 
 Click **Sync libraries** whenever you have added, replaced, moved or deleted files. It reads every enabled library and analyses
 what changed — see [Sync libraries in detail](#sync-libraries-in-detail).
 
-**Scan** on one card reads only that library. It updates the catalogue the same way, but it does not queue anything for analysis
-and runs none of the follow-up checks; a message in the corner reports what it found ("… items (… new, … changed, … missing), …
-probed, … probe errors, … extras skipped").
+**Scan** on one card reads only that library. It updates the catalogue the same way, but it does not queue anything for
+analysis and runs none of the follow-up checks; a message in the corner reports what it found ("… items (… new, … changed, …
+missing), … probed, … probe errors, … extras skipped").
 
 ### Change how a library is analysed
 
@@ -97,16 +97,20 @@ connected than deleted films. A library whose folder is not available at all is 
 - The new, changed and never-analysed titles are queued for analysis — in a new job named "Library changes — *date time*" that
   starts at once, or in the job that is already open (a paused job stays paused; the result tells you to resume it on the
   [Analysis](analysis.md) page). With Claude connected the job includes the AI verdict.
-- The new and replaced titles are then checked in the background, one check after the other, each on its own page:
-  [Film series](film-series.md), [Completeness](completeness.md) and [Health](health.md). The two online checks are skipped
-  quietly without a TMDB key.
+- Then the checks run in the background, one after the other, each on its own page: in the Full edition
+  [Film series](film-series.md) (**Check films**), then [Completeness](completeness.md) (**Check series**) — both check what is
+  due, which includes the new films and shows — and last [Health](health.md), which checks the new and replaced titles. The sync
+  result names the pages, for example *The 3 new and replaced titles are checked now in the background — Completeness, then
+  Health (each page shows its progress).* in the Store edition (in the Full edition *— Film series, Completeness, then Health*).
+  An online check is skipped quietly while none of the services it needs is on — the film series check needs TMDB (with your
+  key); the completeness check TVmaze or TMDB.
 - Their [bitrate graphs](bitrate.md) are measured too, if **Measure the new and replaced films and episodes after Sync libraries**
   is on ([Settings → Storage](settings.md#storage), on by default).
 
 A running analysis job pauses during the sync and continues afterwards. **Cancel sync** stops it; the libraries read so far are up
 to date. A sync cannot start while a single-library scan runs, or while another Kinorascope process runs analysis jobs.
 
-<!-- screenshot: libraries-sync-result.png | The "Libraries synchronised" card after a demo sync: "2 new · 1 replaced or changed · 1 no longer on disk", one line per library, "Queued for analysis: 3 — job …", the replaced-film line, "Hidden because their files are no longer on disk: 1. Nothing was deleted." and the button "Remove missing items (1)…" -->
+<!-- screenshot: libraries-sync-result.png | The Libraries synchronised card after a sync of the demo libraries in the Store edition: 2 new · 1 replaced or changed · 1 no longer on disk, one line per library, Queued for analysis: 3 with the job Library changes, the replaced film, Hidden because their files are no longer on disk: 1. Nothing was deleted., The 3 new and replaced titles are checked now in the background — Completeness, then Health, and the button Remove missing items (1)… -->
 
 ## Remove missing items
 
@@ -124,7 +128,7 @@ really deleted them, take them out:
 Only the entries in the list are removed, together with their analyses, frames and bitrate graphs in the data folder. A title that
 goes missing while the dialog is open is not included. This cannot be undone; the media folders are never touched.
 
-<!-- screenshot: libraries-remove-missing.png | The "Remove missing items" dialog with two demo entries: "Elephants Dream (2006)" (Movies · last score 4.8 Poor · last seen …) and "Example Film (2020)" with the green line "In the catalogue now: Movies HD" -->
+<!-- screenshot: libraries-remove-missing.png | The Remove missing items dialog with one demo entry, The Harbour Clock (2014): Movies · last score 3.8 Bad (recorded off a screen) · last seen with its date, its folder below it, and the buttons Remove and Cancel -->
 
 ## Storage over time
 
@@ -191,9 +195,9 @@ The first folder below the library is the show. The season and episode numbers i
 
 - Extras folders, with everything below them: `Featurettes`, `Featurette`, `Bonus`, `Extras`, `Behind The Scenes`,
   `Deleted Scenes`, `Interviews`, `Scenes`, `Shorts`, `Trailers`, `Other`, `Sample` and `Samples` — and folders whose name *ends*
-  in a space plus `Extras`, `Featurettes`, `Bonus`, `Bonus Features`, `Special Features`, `Behind The Scenes`, `Deleted Scenes` or
-  `Interviews` (such as `Season 01 Extras`). Only whole names and endings count: a show folder such as `Bonus Example (2021)` is
-  still read.
+  in a space plus `Extras`, `Featurettes`, `Featurette`, `Bonus`, `Bonus Features`, `Special Features`, `Behind The Scenes`,
+  `Deleted Scenes` or `Interviews` (such as `Season 01 Extras`). Only whole names and endings count: a show folder such as
+  `Bonus Example (2021)` is still read.
 - Extras named by a suffix next to the film: `-trailer`, `-featurette`, `-behindthescenes`, `-deleted`, `-interview`, `-scene`,
   `-short` and `-other` (for example `Sintel (2010)-trailer.mkv`).
 - Sample files: `sample.avi`, `Sintel-sample.mkv`, `Sintel.sample.mkv`, `Sintel sample.mkv`.

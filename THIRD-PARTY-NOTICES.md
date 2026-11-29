@@ -17,6 +17,8 @@ the addresses given. This list is checked at every release.
 | WPF-UI, WPF-UI.Tray | lepo.co (Leszek Pomianowski) and contributors | MIT — https://github.com/lepoco/wpfui |
 | CommunityToolkit.Mvvm | .NET Foundation and contributors | MIT — https://github.com/CommunityToolkit/dotnet |
 | NLog, NLog.Extensions.Logging | Jarek Kowalski, Kim Christensen, Julian Verdurmen | BSD — https://github.com/NLog/NLog, https://github.com/NLog/NLog.Extensions.Logging |
+| Anthropic (the official C# SDK) | Anthropic | Apache-2.0 — https://github.com/anthropics/anthropic-sdk-csharp |
+| Microsoft.Extensions.AI.Abstractions, System.Net.ServerSentEvents | Microsoft | MIT — https://github.com/dotnet/extensions, https://github.com/dotnet/dotnet |
 
 ## Downloaded by the user on request (not shipped)
 
@@ -35,9 +37,15 @@ programs. Their licences apply to them, not to Kinorascope.
 
 ## Services used with the user's own account
 
-- **Claude Code** (AI assessment) — installed and signed in by the user with the user's own Claude plan; Anthropic's terms apply to that
-  use. Kinorascope is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
-- **TMDB** (series and film series data) — with the user's own API key; TMDB's terms apply. This product uses TMDB and the TMDB APIs but
+- **The Anthropic API** (AI assessment) — with the user's own API key and API account; Anthropic's terms apply to that use. Kinorascope is
+  not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
+- **Claude Code** (AI assessment, the Full edition) — installed and signed in by the user with the user's own Claude plan; Anthropic's terms
+  apply to that use.
+- **TVmaze** (shows and episodes) — no account or key. Show and episode data from TVmaze (https://www.tvmaze.com), licensed under the
+  Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0); the app credits TVmaze where its data is shown.
+- **Wikidata** (films' running times) — no account or key; its data is released under CC0 (public domain). Wikidata is a trademark of the
+  Wikimedia Foundation.
+- **TMDB** (series, film series and running times, the Full edition) — with the user's own API key; TMDB's terms apply. This product uses TMDB and the TMDB APIs but
   is not endorsed, certified, or otherwise approved by TMDB. The TMDB logo is shown as TMDB's attribution rules require.
 - **Plex Media Server** — its database is read, read-only, when the user turns the option on; this is not an interface Plex supports.
   Plex and Plex Media Server are trademarks of Plex and used under a license.

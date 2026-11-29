@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Catalog;
 using Kinorascope.Domain.Collection;
+using Kinorascope.Domain.Common;
 
 namespace Kinorascope.Application.Collection;
 
@@ -20,6 +21,9 @@ public enum TmdbRefreshStop
 
     /// <summary>TMDB could not be reached (<see cref="TmdbRefresh.UnreachableAfter"/> failures in a row).</summary>
     Unreachable = 3,
+
+    /// <summary>TMDB is turned off (Settings → Online services): nothing is read; what is due is removed as without a key.</summary>
+    TurnedOff = 4,
 }
 
 /// <summary>What a background refresh of TMDB data did.</summary>
@@ -52,15 +56,17 @@ public static class TmdbRefresh
 /// the grace ends); a rejected key or TMDB out of reach stops the run. User decisions are never changed. Without a key nothing is read.
 /// Runs in the background under <see cref="TmdbCheckGate"/>; cancelling keeps what was saved.
 /// </summary>
-/// <param name="source">TMDB.</param>
+/// <param name="sources">The reference databases (TMDB while it is turned on).</param>
 /// <param name="owned">The shows of the catalogue (only present shows are refreshed).</param>
 /// <param name="shows">Tracked shows.</param>
 /// <param name="unitOfWork">Unit of work.</param>
 /// <param name="clock">Clock.</param>
 /// <param name="logger">Logger.</param>
 public sealed class RefreshShowTmdbDataHandler(
-    ISeriesMetadataSource source, IOwnedEpisodeReadModel owned, ITrackedShowRepository shows, IUnitOfWork unitOfWork, IClock clock, ILogger<RefreshShowTmdbDataHandler> logger)
+    MetadataSources sources, IOwnedEpisodeReadModel owned, ITrackedShowRepository shows, IUnitOfWork unitOfWork, IClock clock, ILogger<RefreshShowTmdbDataHandler> logger)
 {
+    private readonly ISeriesMetadataSource source = sources.ShowSourceIfOn(ServiceId.Tmdb);
+
     /// <summary>Refreshes what is due.</summary>
     /// <param name="cancellationToken">Cancellation token (a check or a decision of the page, or the app's exit).</param>
     /// <returns>The report.</returns>
@@ -70,13 +76,21 @@ public sealed class RefreshShowTmdbDataHandler(
         var present = (await owned.GetOwnedShowsAsync(cancellationToken).ConfigureAwait(false)).Select(show => show.Key).ToList();
         var due = (await shows.GetAllAsync(cancellationToken).ConfigureAwait(false))
             .Where(show => present.Exists(key => key.Matches(show)))
-            .Where(show => TmdbDataAgePolicy.IsRefreshDue(TmdbDataAgePolicy.Evaluate(show, now)) && TmdbDataAgePolicy.RefreshWay(show) != TmdbRefreshWay.None)
-            .OrderBy(show => show.TmdbDataObtainedAtUtc)
+            .Where(show => TmdbDataAgePolicy.IsRefreshDue(TmdbDataAgePolicy.Evaluate(show.LinkAt(ServiceId.Tmdb), now)) &&
+                           TmdbDataAgePolicy.RefreshWay(show.LinkAt(ServiceId.Tmdb)) != TmdbRefreshWay.None)
+            .OrderBy(show => show.LinkAt(ServiceId.Tmdb)!.DataObtainedAtUtc)
             .ToList();
         if (due.Count == 0)
         {
             logger.LogDebug("TMDB data of the series: nothing six months old");
             return TmdbRefreshReport.Nothing;
+        }
+
+        if (MetadataSources.IsNone(source))
+        {
+            logger.LogInformation("TMDB data of {Due} shows is six months old but TMDB is turned off — not refreshed (removed {Grace} days after six months)",
+                due.Count, TmdbDataAgePolicy.RemovalGrace.TotalDays);
+            return new TmdbRefreshReport(due.Count, 0, 0, TmdbRefreshStop.TurnedOff);
         }
 
         if (!source.IsConfigured)
@@ -105,9 +119,9 @@ public sealed class RefreshShowTmdbDataHandler(
             catch (MetadataSourceException ex)
             {
                 failed++;
-                show.RecordCheckFailure(ex.Message, clock.UtcNow);
+                show.RecordCheckFailure(ServiceId.Tmdb, ex.Message, clock.UtcNow);
                 logger.LogWarning("The TMDB data of {Show} could not be refreshed: {Kind} {Message} — tried again until {RemovalDue:yyyy-MM-dd}, then removed",
-                    Display(show), ex.Kind, ex.Message, show.TmdbDataObtainedAtUtc is { } obtained ? TmdbDataAgePolicy.RemovalDueAtUtc(obtained) : now);
+                    Display(show), ex.Kind, ex.Message, show.LinkAt(ServiceId.Tmdb)?.DataObtainedAtUtc is { } obtained ? TmdbDataAgePolicy.RemovalDueAtUtc(obtained) : now);
                 unavailable = TmdbRefresh.IsUnavailable(ex.Kind) ? unavailable + 1 : 0;
             }
 
@@ -125,17 +139,17 @@ public sealed class RefreshShowTmdbDataHandler(
 
     private async Task RefreshOneAsync(TrackedShow show, CancellationToken cancellationToken)
     {
-        if (TmdbDataAgePolicy.RefreshWay(show) == TmdbRefreshWay.Search)
+        if (TmdbDataAgePolicy.RefreshWay(show.LinkAt(ServiceId.Tmdb)) == TmdbRefreshWay.Search)
         {
             var decision = await ShowSearch.MatchAsync(source, show.ShowTitle, show.ShowYear, cancellationToken).ConfigureAwait(false);
-            show.ApplyAutomaticMatch(decision, clock.UtcNow);
+            show.ApplyAutomaticMatch(ServiceId.Tmdb, decision, clock.UtcNow);
             logger.LogDebug("Searched {Show} again: {State} {Name} ({Candidates} candidates)", Display(show), decision.State, decision.Match?.Name, decision.Candidates.Count);
         }
 
-        if (show.IsLinked)
+        if (show.LinkAt(ServiceId.Tmdb) is { IsLinked: true } linked && linked.NumericId() is { } id)
         {
-            var reference = await source.GetShowAsync(show.ExternalId!.Value, cancellationToken).ConfigureAwait(false);
-            show.ApplyReference(reference, clock.UtcNow);
+            var reference = await source.GetShowAsync(id, cancellationToken).ConfigureAwait(false);
+            show.ApplyReference(ServiceId.Tmdb, reference, clock.UtcNow);
             logger.LogDebug("TMDB data of {Show} refreshed: {Status}, {Episodes} episodes", Display(show), reference.Status, reference.Episodes.Count);
         }
     }
@@ -151,7 +165,7 @@ public sealed class RefreshShowTmdbDataHandler(
 /// never changed. A failure is recorded on the film (its data stays until the grace ends); a rejected key or TMDB out of reach stops the
 /// run. Without a key nothing is read. Runs in the background under <see cref="TmdbCheckGate"/>; cancelling keeps what was saved.
 /// </summary>
-/// <param name="source">TMDB.</param>
+/// <param name="sources">The reference databases (TMDB while it is turned on).</param>
 /// <param name="catalog">Catalogue read model (only present films are refreshed).</param>
 /// <param name="films">Tracked films.</param>
 /// <param name="collections">Film series.</param>
@@ -159,9 +173,11 @@ public sealed class RefreshShowTmdbDataHandler(
 /// <param name="clock">Clock.</param>
 /// <param name="logger">Logger.</param>
 public sealed class RefreshFilmTmdbDataHandler(
-    IFilmMetadataSource source, ICatalogReadModel catalog, ITrackedFilmRepository films, IFilmCollectionRepository collections, IUnitOfWork unitOfWork, IClock clock,
+    MetadataSources sources, ICatalogReadModel catalog, ITrackedFilmRepository films, IFilmCollectionRepository collections, IUnitOfWork unitOfWork, IClock clock,
     ILogger<RefreshFilmTmdbDataHandler> logger)
 {
+    private readonly IFilmMetadataSource source = sources.FilmSourceIfOn(ServiceId.Tmdb);
+
     /// <summary>Refreshes what is due.</summary>
     /// <param name="cancellationToken">Cancellation token (a check or a decision of the page, or the app's exit).</param>
     /// <returns>The report.</returns>
@@ -171,8 +187,9 @@ public sealed class RefreshFilmTmdbDataHandler(
         var present = (await FilmSeriesCatalogue.OwnedFilmsAsync(catalog, cancellationToken).ConfigureAwait(false)).Select(film => film.Key).ToHashSet(StringComparer.Ordinal);
         var tracked = (await films.GetAllAsync(cancellationToken).ConfigureAwait(false)).Where(film => present.Contains(film.FilmKey)).ToList();
         var dueFilms = tracked
-            .Where(film => TmdbDataAgePolicy.IsRefreshDue(TmdbDataAgePolicy.Evaluate(film, now)) && TmdbDataAgePolicy.RefreshWay(film) != TmdbRefreshWay.None)
-            .OrderBy(film => film.TmdbDataObtainedAtUtc)
+            .Where(film => TmdbDataAgePolicy.IsRefreshDue(TmdbDataAgePolicy.Evaluate(film.LinkAt(ServiceId.Tmdb), now)) &&
+                           TmdbDataAgePolicy.RefreshWay(film.LinkAt(ServiceId.Tmdb)) != TmdbRefreshWay.None)
+            .OrderBy(film => film.LinkAt(ServiceId.Tmdb)!.DataObtainedAtUtc)
             .ToList();
         var known = await collections.GetAllAsync(cancellationToken).ConfigureAwait(false);
         var dueSeries = DueSeries(tracked, known, now);
@@ -181,6 +198,13 @@ public sealed class RefreshFilmTmdbDataHandler(
         {
             logger.LogDebug("TMDB data of the films: nothing six months old");
             return TmdbRefreshReport.Nothing;
+        }
+
+        if (MetadataSources.IsNone(source))
+        {
+            logger.LogInformation("TMDB data of {Films} films and {Series} film series is six months old but TMDB is turned off — not refreshed (removed {Grace} days after six months)",
+                dueFilms.Count, dueSeries.Count, TmdbDataAgePolicy.RemovalGrace.TotalDays);
+            return new TmdbRefreshReport(due, 0, 0, TmdbRefreshStop.TurnedOff);
         }
 
         if (!source.IsConfigured)
@@ -196,9 +220,9 @@ public sealed class RefreshFilmTmdbDataHandler(
         {
             var stop = await TryAsync(run, () => RefreshOneAsync(film, cancellationToken), ex =>
             {
-                film.RecordCheckFailure(ex.Message, clock.UtcNow);
+                film.RecordCheckFailure(ServiceId.Tmdb, ex.Message, clock.UtcNow);
                 logger.LogWarning("The TMDB data of {Film} could not be refreshed: {Kind} {Message} — tried again until {RemovalDue:yyyy-MM-dd}, then removed",
-                    Display(film), ex.Kind, ex.Message, film.TmdbDataObtainedAtUtc is { } obtained ? TmdbDataAgePolicy.RemovalDueAtUtc(obtained) : now);
+                    Display(film), ex.Kind, ex.Message, film.LinkAt(ServiceId.Tmdb)?.DataObtainedAtUtc is { } obtained ? TmdbDataAgePolicy.RemovalDueAtUtc(obtained) : now);
             }, cancellationToken).ConfigureAwait(false);
             if (stop != TmdbRefreshStop.None)
             {
@@ -211,7 +235,7 @@ public sealed class RefreshFilmTmdbDataHandler(
         {
             var stop = await TryAsync(run, async () =>
             {
-                collection.Apply(await source.GetCollectionAsync(collection.ExternalId, cancellationToken).ConfigureAwait(false), clock.UtcNow);
+                collection.Apply(await source.GetCollectionAsync(int.Parse(collection.ExternalId, CultureInfo.InvariantCulture), cancellationToken).ConfigureAwait(false), clock.UtcNow);
                 logger.LogDebug("TMDB data of the film series {Series} refreshed: {Parts} films", collection.Name, collection.Parts.Count);
             }, ex => logger.LogWarning("The TMDB data of the film series {Series} ({Id}) could not be refreshed: {Kind} {Message} — tried again until {RemovalDue:yyyy-MM-dd}, then removed",
                 collection.Name, collection.ExternalId, ex.Kind, ex.Message, TmdbDataAgePolicy.RemovalDueAtUtc(collection.ReadAtUtc)), cancellationToken).ConfigureAwait(false);
@@ -227,9 +251,11 @@ public sealed class RefreshFilmTmdbDataHandler(
 
     private static List<FilmCollection> DueSeries(IReadOnlyList<TrackedFilm> tracked, IReadOnlyList<FilmCollection> known, DateTime nowUtc)
     {
-        var referenced = tracked.Where(film => film.IsLinked && film.CollectionId is not null).Select(film => film.CollectionId!.Value).ToHashSet();
+        var referenced = tracked.Select(film => film.LinkAt(ServiceId.Tmdb)).Where(link => link is { IsLinked: true, SeriesId: not null })
+            .Select(link => link!.SeriesId!).ToHashSet(StringComparer.Ordinal);
         return [.. known
-            .Where(collection => referenced.Contains(collection.ExternalId) && TmdbDataAgePolicy.IsRefreshDue(TmdbDataAgePolicy.Evaluate(collection, nowUtc)))
+            .Where(collection => collection.Service == ServiceId.Tmdb && referenced.Contains(collection.ExternalId) &&
+                                 TmdbDataAgePolicy.IsRefreshDue(TmdbDataAgePolicy.Evaluate(collection, nowUtc)))
             .OrderBy(collection => collection.ReadAtUtc)];
     }
 
@@ -266,17 +292,17 @@ public sealed class RefreshFilmTmdbDataHandler(
 
     private async Task RefreshOneAsync(TrackedFilm film, CancellationToken cancellationToken)
     {
-        if (TmdbDataAgePolicy.RefreshWay(film) == TmdbRefreshWay.Search)
+        if (TmdbDataAgePolicy.RefreshWay(film.LinkAt(ServiceId.Tmdb)) == TmdbRefreshWay.Search)
         {
             var decision = await FilmSearch.MatchAsync(source, film.Title, film.Year, cancellationToken).ConfigureAwait(false);
-            film.ApplyAutomaticMatch(decision, clock.UtcNow);
+            film.ApplyAutomaticMatch(ServiceId.Tmdb, decision, clock.UtcNow);
             logger.LogDebug("Searched {Film} again: {State} {Title} ({Candidates} candidates)", Display(film), decision.State, decision.Match?.Name, decision.Candidates.Count);
         }
 
-        if (film.IsLinked)
+        if (film.LinkAt(ServiceId.Tmdb) is { IsLinked: true } linked && linked.NumericId() is { } id)
         {
-            var reference = await source.GetFilmAsync(film.ExternalId!.Value, cancellationToken).ConfigureAwait(false);
-            film.ApplyDetails(reference, clock.UtcNow);
+            var reference = await source.GetFilmAsync(id, cancellationToken).ConfigureAwait(false);
+            film.ApplyDetails(ServiceId.Tmdb, reference, clock.UtcNow);
             logger.LogDebug("TMDB data of {Film} refreshed: {Title}, series {Series}, {Runtime} min", Display(film), reference.Title, reference.CollectionName ?? "-", reference.RuntimeMinutes);
         }
     }
@@ -320,43 +346,45 @@ public sealed class RemoveExpiredTmdbDataHandler(
         var removed = 0;
         if (lane == TmdbLane.Series)
         {
-            foreach (var show in (await shows.GetAllAsync(cancellationToken).ConfigureAwait(false)).Where(show => TmdbDataAgePolicy.Evaluate(show, now) == TmdbDataAge.RemovalDue))
+            foreach (var show in (await shows.GetAllAsync(cancellationToken).ConfigureAwait(false))
+                         .Where(show => TmdbDataAgePolicy.Evaluate(show.LinkAt(ServiceId.Tmdb), now) == TmdbDataAge.RemovalDue))
             {
-                var obtained = show.TmdbDataObtainedAtUtc;
-                if (show.RemoveTmdbData(now))
+                var obtained = show.LinkAt(ServiceId.Tmdb)!.DataObtainedAtUtc;
+                if (show.RemoveServiceData(ServiceId.Tmdb, now))
                 {
                     removed++;
                     logger.LogInformation(
                         "TMDB data of the show {Show} removed (name, IMDb id, status, dates, episodes, candidates; the link, ignores and numbering kept): obtained {Obtained:yyyy-MM-dd}, {Why}",
-                        show.ShowYear is { } year ? $"{show.ShowTitle} ({year})" : show.ShowTitle, obtained, Why(show.LastError));
+                        show.ShowYear is { } year ? $"{show.ShowTitle} ({year})" : show.ShowTitle, obtained, Why(show.LinkAt(ServiceId.Tmdb)!.LastError));
                 }
             }
         }
         else
         {
-            foreach (var film in (await films.GetAllAsync(cancellationToken).ConfigureAwait(false)).Where(film => TmdbDataAgePolicy.Evaluate(film, now) == TmdbDataAge.RemovalDue))
+            foreach (var film in (await films.GetAllAsync(cancellationToken).ConfigureAwait(false))
+                         .Where(film => TmdbDataAgePolicy.Evaluate(film.LinkAt(ServiceId.Tmdb), now) == TmdbDataAge.RemovalDue))
             {
-                var obtained = film.TmdbDataObtainedAtUtc;
-                if (film.RemoveTmdbData(now))
+                var obtained = film.LinkAt(ServiceId.Tmdb)!.DataObtainedAtUtc;
+                if (film.RemoveServiceData(ServiceId.Tmdb, now))
                 {
                     removed++;
                     logger.LogInformation(
                         "TMDB data of the film {Film} removed (TMDB title, series name, runtime, candidates; the TMDB ids and the match kept): obtained {Obtained:yyyy-MM-dd}, {Why}",
-                        film.Year is { } year ? $"{film.Title} ({year})" : film.Title, obtained, Why(film.LastError));
+                        film.Year is { } year ? $"{film.Title} ({year})" : film.Title, obtained, Why(film.LinkAt(ServiceId.Tmdb)!.LastError));
                 }
             }
 
             foreach (var collection in (await collections.GetAllAsync(cancellationToken).ConfigureAwait(false))
-                         .Where(collection => TmdbDataAgePolicy.Evaluate(collection, now) == TmdbDataAge.RemovalDue))
+                         .Where(collection => collection.Service == ServiceId.Tmdb && TmdbDataAgePolicy.Evaluate(collection, now) == TmdbDataAge.RemovalDue))
             {
                 var name = collection.Name;
                 var parts = collection.Parts.Count;
-                if (collection.RemoveTmdbData(now))
+                if (collection.RemoveData(now))
                 {
                     removed++;
                     logger.LogInformation(
                         "TMDB data of the film series {Series} ({Id}) removed (name and {Parts} films; the ignores kept): read {Read:yyyy-MM-dd}, not refreshed within six months and {Grace} days",
-                        name, collection.ExternalId.ToString(CultureInfo.InvariantCulture), parts, collection.ReadAtUtc, TmdbDataAgePolicy.RemovalGrace.TotalDays);
+                        name, collection.ExternalId, parts, collection.ReadAtUtc, TmdbDataAgePolicy.RemovalGrace.TotalDays);
                 }
             }
         }
