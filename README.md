@@ -75,10 +75,6 @@ service can be turned off in Settings → Online services. See
 Bug reports and ideas: [Issues](../../issues) — see [CONTRIBUTING.md](CONTRIBUTING.md). Questions: support@kinorascope.com or the
 [support page](https://kinorascope.com/support/). Security problems: [SECURITY.md](SECURITY.md).
 
-## Support the project
-
-Kinorascope is free, with no ads. If it helps you, a donation keeps it going: [Ko-fi](https://ko-fi.com/kinorascope).
-
 ## Licence
 
 Kinorascope is free to use under the [End-User License Agreement](EULA.md). The source code is published to be read and to be built for
