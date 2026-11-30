@@ -51,7 +51,7 @@ public sealed partial class HelperToolCatalog : IHelperToolCatalog, IDisposable
         _dataFolder = dataFolder;
         _logger = logger;
         _http = new HttpClient(handler ?? new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(10) }) { Timeout = TimeSpan.FromMinutes(30) };
-        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Kinorascope", "0.1"));
+        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Kinorascope", typeof(HelperToolCatalog).Assembly.GetName().Version?.ToString(3) ?? "1.0"));
     }
 
     /// <inheritdoc />

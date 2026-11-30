@@ -36,7 +36,8 @@ measures. **Your libraries are only read.**
 
 ## Install
 
-- **Microsoft Store** — coming soon. Kinorascope is installed and updated through the Store; there is no separate download.
+- **Microsoft Store** — [Kinorascope in the Microsoft Store](https://apps.microsoft.com/detail/9N91VZ0GXMH9). Kinorascope is
+  installed and updated through the Store; there is no separate download.
 - How to start: [Getting started](https://kinorascope.com/guide/getting-started/).
 
 At the first start you choose a data folder; the catalogue, frames, logs and settings live there. **Uninstalling keeps the data

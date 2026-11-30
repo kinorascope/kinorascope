@@ -753,7 +753,7 @@ public sealed class AboutViewModel(Kinorascope.Application.Abstractions.IDataFol
 {
     /// <summary>Gets the version text.</summary>
     public string VersionText { get; } = string.Format(CultureInfo.CurrentCulture, Strings.About_Version,
-        typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
+        typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
 
     /// <summary>Gets the edition's name.</summary>
     public string EditionText { get; } = edition.Edition == AppEdition.Full ? Strings.About_EditionFull : Strings.About_EditionStore;

@@ -16,8 +16,8 @@ getting the helper tools it needs, adding a library, connecting the optional ser
 
 ## Install Kinorascope
 
-Kinorascope comes from the **Microsoft Store** (coming soon). Install it there and start it from the Start menu; it needs no
-separate .NET runtime.
+Kinorascope comes from the **Microsoft Store**: open [Kinorascope in the Microsoft Store](https://apps.microsoft.com/detail/9N91VZ0GXMH9)
+and choose **Get**, then start it from the Start menu; it needs no separate .NET runtime.
 
 **Updates** come through the Microsoft Store as well. An update keeps your data folder and your settings, so the new version opens your
 catalogue as it was.
