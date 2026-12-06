@@ -740,20 +740,32 @@ public sealed partial class FfmpegTranscodeVerifier(
             checks, warnings);
 
         // Lip sync: each audio track's start against the video's, compared with the source.
-        var sourceStarts = await StartTimesAsync(plan.Source.Path, ffprobe, workFolder, cancellationToken).ConfigureAwait(false);
+        var headerStarts = await HeaderStartTimesAsync(plan.Source.Path, ffprobe, workFolder, cancellationToken).ConfigureAwait(false);
         var kept = plan.Tracks.Kept.Where(track => track.Track.Kind == TrackKind.Audio).ToList();
-        if (kept.Count != audio.Count || !sourceStarts.TryGetValue(plan.Source.VideoIndex, out var sourceVideo) || !firsts.TryGetValue(output.VideoIndex, out var outputVideo))
+        if (kept.Count != audio.Count || !headerStarts.TryGetValue(plan.Source.VideoIndex, out var sourceVideo) || !firsts.TryGetValue(output.VideoIndex, out var outputVideo))
         {
             return order;
+        }
+
+        // An MPEG-4 Part 2 AVI's first packets have no time: the container starts at 0, yet its first picture is shown a frame later —
+        // where the encode shows it.
+        if (IsPackedMpeg4(plan.Source) &&
+            await FirstPictureTimeAsync(plan.Source.Path, plan.Source.VideoIndex, ffprobe, workFolder, cancellationToken).ConfigureAwait(false) is { } firstPicture)
+        {
+            sourceVideo = firstPicture;
         }
 
         var worst = 0.0;
         var worstTrack = 0;
         for (var i = 0; i < kept.Count; i++)
         {
-            if (sourceStarts.TryGetValue(kept[i].Track.Index, out var sourceAudio) && firsts.TryGetValue(audio[i].Index, out var outputAudio))
+            // The source's sound starts at its earliest packet, as the encode's is read: an MP4's AAC starts with priming samples before 0
+            // that its header's start leaves out, and the encode keeps that packet where it was.
+            var sourceAudio = await FirstPacketTimeAsync(plan.Source.Path, kept[i].Track.Index, ffprobe, workFolder, cancellationToken).ConfigureAwait(false)
+                ?? (headerStarts.TryGetValue(kept[i].Track.Index, out var header) ? header : (double?)null);
+            if (sourceAudio is { } sourceStart && firsts.TryGetValue(audio[i].Index, out var outputAudio))
             {
-                var difference = Math.Abs((outputAudio - outputVideo) - (sourceAudio - sourceVideo));
+                var difference = Math.Abs((outputAudio - outputVideo) - (sourceStart - sourceVideo));
                 if (difference > worst)
                 {
                     worst = difference;
@@ -900,7 +912,55 @@ public sealed partial class FfmpegTranscodeVerifier(
         ? (true, string.Create(CultureInfo.InvariantCulture, $"audio track {track}: its times go back in {encoded:N0} place(s), as the source's do ({source:N0}) — not caused by the encode"))
         : (false, string.Create(CultureInfo.InvariantCulture, $"audio track {track}: its times go back in {encoded:N0} place(s), the source's do not — a player may skip or repeat sound there"));
 
-    private async Task<Dictionary<int, double>> StartTimesAsync(string path, string ffprobe, string workFolder, CancellationToken cancellationToken)
+    private async Task<double?> FirstPictureTimeAsync(string path, int videoIndex, string ffprobe, string workFolder, CancellationToken cancellationToken)
+    {
+        var result = await runner.RunAsync(
+            new ProcessRequest(ffprobe,
+                ["-v", "error", "-select_streams", videoIndex.ToString(CultureInfo.InvariantCulture), "-read_intervals", "%+#32", "-show_entries", "frame=best_effort_timestamp_time", "-of", "csv=p=0", path],
+                workFolder, ProbeTimeout),
+            null,
+            cancellationToken).ConfigureAwait(false);
+        return ParseFirstPictureTime(result.StandardOutput);
+    }
+
+    /// <summary>Reads the time of the first decoded picture from FFprobe's CSV output of its frames' times (pure; tested).</summary>
+    /// <param name="output">One time per line.</param>
+    /// <returns>The first picture's time in seconds, or <see langword="null"/> when it has none.</returns>
+    internal static double? ParseFirstPictureTime(string output)
+    {
+        var first = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        return first is not null && double.TryParse(first.Split(',')[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var time) ? time : null;
+    }
+
+    /// <summary>Reads a stream's start from FFprobe's CSV output of its first packets' times: the earliest of them (pure; tested).</summary>
+    /// <param name="output">One time per line; a packet without a time says <c>N/A</c>.</param>
+    /// <returns>The earliest time in seconds, or <see langword="null"/> when no packet has one.</returns>
+    internal static double? ParseFirstPacketTime(string output)
+    {
+        double? earliest = null;
+        foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (double.TryParse(line.Split(',')[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var time) && (earliest is null || time < earliest))
+            {
+                earliest = time;
+            }
+        }
+
+        return earliest;
+    }
+
+    private async Task<double?> FirstPacketTimeAsync(string path, int streamIndex, string ffprobe, string workFolder, CancellationToken cancellationToken)
+    {
+        var result = await runner.RunAsync(
+            new ProcessRequest(ffprobe,
+                ["-v", "error", "-select_streams", streamIndex.ToString(CultureInfo.InvariantCulture), "-read_intervals", "%+#32", "-show_entries", "packet=pts_time", "-of", "csv=p=0", path],
+                workFolder, ProbeTimeout),
+            null,
+            cancellationToken).ConfigureAwait(false);
+        return ParseFirstPacketTime(result.StandardOutput);
+    }
+
+    private async Task<Dictionary<int, double>> HeaderStartTimesAsync(string path, string ffprobe, string workFolder, CancellationToken cancellationToken)
     {
         var result = await runner.RunAsync(
             new ProcessRequest(ffprobe, ["-v", "error", "-show_entries", "stream=index,start_time", "-of", "csv=p=0", path], workFolder, ProbeTimeout),

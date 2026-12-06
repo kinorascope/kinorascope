@@ -611,6 +611,26 @@ public sealed class TranscodeCommandTests
     }
 
     [Fact]
+    public void An_xvid_source_starts_at_its_first_picture_not_at_its_container_s_start()
+    {
+        FfmpegTranscodeVerifier.ParseFirstPictureTime("0.041708\r\n0.083417\r\n").ShouldBe(0.041708);
+        FfmpegTranscodeVerifier.ParseFirstPictureTime("0.041708,\n0.083417,\n").ShouldBe(0.041708);
+        FfmpegTranscodeVerifier.ParseFirstPictureTime("N/A\n0.083417\n").ShouldBeNull(); // a first picture without a time says nothing
+        FfmpegTranscodeVerifier.ParseFirstPictureTime(string.Empty).ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_stream_starts_at_the_earliest_of_its_first_packets()
+    {
+        FfmpegTranscodeVerifier.ParseFirstPacketTime("-0.046440\n0.000000\n0.046440\n").ShouldBe(-0.04644); // an MP4's AAC priming before 0
+        FfmpegTranscodeVerifier.ParseFirstPacketTime("0.000000\r\n0.125125\r\n0.041708\r\n").ShouldBe(0); // B-frames: the earliest, not the first
+        FfmpegTranscodeVerifier.ParseFirstPacketTime("N/A\nN/A\n0.083417\n0.041708\n").ShouldBe(0.041708);
+        FfmpegTranscodeVerifier.ParseFirstPacketTime("0.5,\n").ShouldBe(0.5);
+        FfmpegTranscodeVerifier.ParseFirstPacketTime("N/A\n").ShouldBeNull();
+        FfmpegTranscodeVerifier.ParseFirstPacketTime(string.Empty).ShouldBeNull();
+    }
+
+    [Fact]
     public void The_vmaf_samples_are_chosen_by_frame_number_and_measured_with_the_picture_check()
     {
         // A seek into a Blu-ray m2ts landed seconds late (VMAF 29.0 for an encode whose every picture was the original's, 2026-11-27).

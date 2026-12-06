@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Kinorascope.Application.Settings;
 using Kinorascope.Application.Transcoding;
@@ -725,7 +726,8 @@ public sealed class TranscodeIntegrationTests : IDisposable
         var ct = TestContext.Current.CancellationToken;
         var sourcePath = Path.Combine(_temp, "Long Avi (2005)", "Long Avi (2005).avi");
         Directory.CreateDirectory(Path.GetDirectoryName(sourcePath)!);
-        await RunToolAsync(ffmpeg!, ["-hide_banner", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25:duration=125",
+        // At a film's rate: the AVI's first packets have no time and its first picture is shown one frame (41.7 ms) after the container's start.
+        await RunToolAsync(ffmpeg!, ["-hide_banner", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24000/1001:duration=125",
             "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=125", "-c:v", "mpeg4", "-q:v", "4", "-bf", "2", "-g", "50",
             "-c:a", "libmp3lame", "-b:a", "128k", sourcePath], _temp, ct);
         var probe = new FfprobeTranscodeSourceProbe(_locator, _runner, _settings, _layout, NullLogger<FfprobeTranscodeSourceProbe>.Instance);
@@ -744,6 +746,47 @@ public sealed class TranscodeIntegrationTests : IDisposable
         verification.Checks.ShouldContain(c => c.StartsWith("every picture is the original's", StringComparison.Ordinal));
         verification.Checks.ShouldContain(c => c.StartsWith("VMAF ", StringComparison.Ordinal));
         reports.ShouldContain(r => r.Step == EncodeStep.VerifyVmaf);
+        verification.Checks.ShouldContain(c => c.StartsWith("audio in sync with the video (start within 0 ms", StringComparison.Ordinal), string.Join(" | ", verification.Checks));
+    }
+
+    [Fact]
+    public async Task An_mp4_s_aac_sound_is_compared_from_its_first_packet_as_the_encode_s_is()
+    {
+        // An MP4's AAC starts with priming samples before 0: its header says the sound starts at 0, its first packet is 46 ms earlier here.
+        // FFmpeg 9 copies that packet into Matroska where it was and the sound plays on time; one file read by its header and the other by
+        // its packets made a film in sync 43 ms off. FFmpeg 8 moves the packet to 0 and plays the priming as sound: everything 46 ms
+        // late (a click at 1.000 s heard at 1.046 s) — the header's 0 against that 0 called it in sync.
+        var ffmpeg = _locator.FindFfmpeg();
+        Assert.SkipWhen(ffmpeg is null, "FFmpeg is not installed.");
+        var tools = new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance);
+        Assert.SkipWhen(tools.Find(HelperTool.MkvToolNix).Path is null, "MKVToolNix is not installed.");
+        var ct = TestContext.Current.CancellationToken;
+        var version = (await tools.FindAllAsync(ct)).Single(status => status.Tool == HelperTool.Ffmpeg).Version.ShouldNotBeNull();
+        var keepsAacTime = int.Parse(version.Split('.', '-')[0], CultureInfo.InvariantCulture) >= 9;
+        var sourcePath = Path.Combine(_temp, "Primed Mp4 (2026)", "Primed Mp4 (2026).mp4");
+        Directory.CreateDirectory(Path.GetDirectoryName(sourcePath)!);
+        await RunToolAsync(ffmpeg!, ["-hide_banner", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24000/1001:duration=10",
+            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=22050:duration=10", "-c:v", "libx264", "-preset", "ultrafast", "-bf", "2",
+            "-c:a", "aac", "-b:a", "64k", sourcePath], _temp, ct);
+        var probe = new FfprobeTranscodeSourceProbe(_locator, _runner, _settings, _layout, NullLogger<FfprobeTranscodeSourceProbe>.Instance);
+        var plan = TranscodePlanner.Plan((await probe.ProbeAsync(sourcePath, ct)).Value, TranscodeSettings.Default with { Preset = X265Preset.Fast, Quality = 20 },
+            new HdrCapabilities(false, false, false)).Value;
+        var output = Path.Combine(_temp, "Encodes", "Primed Mp4 (2026) [x265].mkv");
+        var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "primed-mp4"), Path.Combine(_layout.LogsRoot, "encodes", "primed-mp4.log"));
+        var outcome = await Transcoder(TimeSpan.FromMinutes(5), null).Start(plan, targets, new SyncProgress([]), ct).Completion;
+        outcome.Succeeded.ShouldBeTrue(outcome.Error);
+
+        var verification = await Verifier().VerifyAsync(plan, output, targets.WorkFolder + "-verify", new SyncProgress([]), ct);
+
+        if (keepsAacTime)
+        {
+            verification.Warnings.ShouldBeEmpty(string.Join(" | ", verification.Warnings));
+            verification.Checks.ShouldContain(c => c.StartsWith("audio in sync with the video (start within 0 ms", StringComparison.Ordinal), string.Join(" | ", verification.Checks));
+        }
+        else
+        {
+            verification.Warnings.ShouldContain("audio track 1 starts 46 ms off its place against the video compared with the source", string.Join(" | ", verification.Warnings));
+        }
     }
 
     private async Task RunToolAsync(string tool, IReadOnlyList<string> arguments, string folder, CancellationToken cancellationToken)

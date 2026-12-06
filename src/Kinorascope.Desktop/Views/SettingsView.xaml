@@ -37,542 +37,550 @@
             <TabControl Grid.Row="1" Margin="0,16,0,0">
                 <!-- General -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabGeneral}">
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
-                        <StackPanel>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_DataFolder}" />
-                                <TextBlock Grid.Column="1" Text="{Binding DataFolder}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                <ui:Button Grid.Column="2" Content="{x:Static res:Strings.Settings_ChangeDataFolder}" Command="{Binding ChangeDataFolderCommand}" />
-                            </Grid>
-                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_DataFolderHint}" />
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_LogLevel}" />
-                                <ComboBox Grid.Column="1" Width="140" ItemsSource="{Binding LogLevels}" SelectedItem="{Binding Settings.General.LogLevel}" />
-                                <ui:Button Grid.Column="2" Margin="12,0,0,0" HorizontalAlignment="Left" Content="{x:Static res:Strings.Settings_OpenLogs}" Command="{Binding OpenLogsCommand}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_KeepRunningInTray}" TextWrapping="Wrap" />
-                                <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.General.KeepRunningInTray}" />
-                            </Grid>
-                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_KeepRunningInTrayHint}" />
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_Theme}" />
-                                <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Left" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}"
-                                          AutomationProperties.Name="{x:Static res:Strings.Settings_Theme}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=ThemeChoice}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </Grid>
-                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_ThemeHint}" />
-                        </StackPanel>
-                    </Border>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_DataFolder}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding DataFolder}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <ui:Button Grid.Column="2" Content="{x:Static res:Strings.Settings_ChangeDataFolder}" Command="{Binding ChangeDataFolderCommand}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_DataFolderHint}" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_LogLevel}" />
+                                    <ComboBox Grid.Column="1" Width="140" ItemsSource="{Binding LogLevels}" SelectedItem="{Binding Settings.General.LogLevel}" />
+                                    <ui:Button Grid.Column="2" Margin="12,0,0,0" HorizontalAlignment="Left" Content="{x:Static res:Strings.Settings_OpenLogs}" Command="{Binding OpenLogsCommand}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_KeepRunningInTray}" TextWrapping="Wrap" />
+                                    <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.General.KeepRunningInTray}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_KeepRunningInTrayHint}" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_Theme}" />
+                                    <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Left" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}"
+                                              AutomationProperties.Name="{x:Static res:Strings.Settings_Theme}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=ThemeChoice}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_ThemeHint}" />
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
                 </TabItem>
 
                 <!-- Media tools -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabMedia}">
-                    <StackPanel>
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_FfmpegPath}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Text="{Binding Settings.MediaTools.FfmpegPath}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{Binding FfmpegStatus}" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_FfprobePath}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Text="{Binding Settings.MediaTools.FfprobePath}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{Binding FfprobeStatus}" />
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_PathHint}" />
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ReadsPerDisk}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.MediaTools.ReadConcurrencyPerDisk}" />
-                            </Grid>
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_FfmpegPath}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Text="{Binding Settings.MediaTools.FfmpegPath}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{Binding FfmpegStatus}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_FfprobePath}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Text="{Binding Settings.MediaTools.FfprobePath}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{Binding FfprobeStatus}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_PathHint}" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ReadsPerDisk}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.MediaTools.ReadConcurrencyPerDisk}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <!-- Helper tools of the encoder -->
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Settings_HelperTools}" />
+                                <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_HelperToolsHint}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                                <ItemsControl ItemsSource="{Binding Tools}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:HelperToolRow}">
+                                            <Grid Margin="0,6" AutomationProperties.Name="{Binding Name}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="260" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding UsedFor}" Style="{StaticResource FieldHint}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding FoundText}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                <ui:Button Grid.Column="2" Padding="10,4" Content="{Binding DownloadText}" VerticalAlignment="Center"
+                                                           Command="{Binding DataContext.DownloadToolCommand, ElementName=Page}" CommandParameter="{Binding}" />
+                                                <!-- A newer major version this version of the app was not tested with (FFmpeg): named, downloaded only on a click -->
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,6,12,0" Style="{StaticResource WarningText}" FontSize="12" TextWrapping="Wrap"
+                                                           VerticalAlignment="Center" Text="{Binding NewerUntestedText}"
+                                                           Visibility="{Binding HasNewerUntested, Converter={StaticResource Visibility}}" />
+                                                <ui:Button Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" Padding="10,4" VerticalAlignment="Center" Content="{Binding DownloadUntestedText}"
+                                                           Command="{Binding DataContext.DownloadUntestedToolCommand, ElementName=Page}" CommandParameter="{Binding}"
+                                                           AutomationProperties.Name="{Binding DownloadUntestedText}"
+                                                           Visibility="{Binding HasNewerUntested, Converter={StaticResource Visibility}}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding ToolStatus}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding ToolStatus, Converter={StaticResource Visibility}}" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ToolsFolder}" />
+                                    <WrapPanel Grid.Column="1" Orientation="Horizontal">
+                                        <TextBlock Text="{Binding ToolsFolder}" FontSize="12" VerticalAlignment="Center" />
+                                        <ui:Button Margin="8,0,0,0" Padding="8,2" Content="{x:Static res:Strings.Common_OpenFolder}" Command="{Binding OpenToolsFolderCommand}" />
+                                        <ui:Button Margin="8,0,0,0" Padding="8,2" Content="{x:Static res:Strings.Common_Refresh}" Command="{Binding RefreshToolsCommand}" />
+                                        <ui:Button Margin="8,0,0,0" Padding="8,2" Icon="{ui:SymbolIcon Delete24}" Content="{x:Static res:Strings.Settings_ToolsRemove}"
+                                                   ToolTip="{x:Static res:Strings.Settings_ToolsRemoveHint}" Command="{Binding RemoveDownloadedToolsCommand}" />
+                                    </WrapPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_MkvToolNixFolder}" />
+                                    <ui:TextBox Grid.Column="1" Text="{Binding Settings.MediaTools.MkvToolNixFolder}" PlaceholderText="{x:Static res:Strings.Settings_AutoFind}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_DoviToolPath}" />
+                                    <ui:TextBox Grid.Column="1" Text="{Binding Settings.MediaTools.DoviToolPath}" PlaceholderText="{x:Static res:Strings.Settings_AutoFind}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_Hdr10PlusToolPath}" />
+                                    <ui:TextBox Grid.Column="1" Text="{Binding Settings.MediaTools.Hdr10PlusToolPath}" PlaceholderText="{x:Static res:Strings.Settings_AutoFind}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                         </StackPanel>
-                    </Border>
-                    <!-- Helper tools of the encoder -->
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource GroupHeader}" Text="{x:Static res:Strings.Settings_HelperTools}" />
-                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_HelperToolsHint}" TextWrapping="Wrap" Margin="0,2,0,8" />
-                            <ItemsControl ItemsSource="{Binding Tools}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:HelperToolRow}">
-                                        <Grid Margin="0,6" AutomationProperties.Name="{Binding Name}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="260" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding UsedFor}" Style="{StaticResource FieldHint}" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding FoundText}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                            <ui:Button Grid.Column="2" Padding="10,4" Content="{Binding DownloadText}" VerticalAlignment="Center"
-                                                       Command="{Binding DataContext.DownloadToolCommand, ElementName=Page}" CommandParameter="{Binding}" />
-                                            <!-- A newer major version this version of the app was not tested with (FFmpeg): named, downloaded only on a click -->
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,6,12,0" Style="{StaticResource WarningText}" FontSize="12" TextWrapping="Wrap"
-                                                       VerticalAlignment="Center" Text="{Binding NewerUntestedText}"
-                                                       Visibility="{Binding HasNewerUntested, Converter={StaticResource Visibility}}" />
-                                            <ui:Button Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" Padding="10,4" VerticalAlignment="Center" Content="{Binding DownloadUntestedText}"
-                                                       Command="{Binding DataContext.DownloadUntestedToolCommand, ElementName=Page}" CommandParameter="{Binding}"
-                                                       AutomationProperties.Name="{Binding DownloadUntestedText}"
-                                                       Visibility="{Binding HasNewerUntested, Converter={StaticResource Visibility}}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Text="{Binding ToolStatus}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding ToolStatus, Converter={StaticResource Visibility}}" />
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ToolsFolder}" />
-                                <WrapPanel Grid.Column="1" Orientation="Horizontal">
-                                    <TextBlock Text="{Binding ToolsFolder}" FontSize="12" VerticalAlignment="Center" />
-                                    <ui:Button Margin="8,0,0,0" Padding="8,2" Content="{x:Static res:Strings.Common_OpenFolder}" Command="{Binding OpenToolsFolderCommand}" />
-                                    <ui:Button Margin="8,0,0,0" Padding="8,2" Content="{x:Static res:Strings.Common_Refresh}" Command="{Binding RefreshToolsCommand}" />
-                                    <ui:Button Margin="8,0,0,0" Padding="8,2" Icon="{ui:SymbolIcon Delete24}" Content="{x:Static res:Strings.Settings_ToolsRemove}"
-                                               ToolTip="{x:Static res:Strings.Settings_ToolsRemoveHint}" Command="{Binding RemoveDownloadedToolsCommand}" />
-                                </WrapPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_MkvToolNixFolder}" />
-                                <ui:TextBox Grid.Column="1" Text="{Binding Settings.MediaTools.MkvToolNixFolder}" PlaceholderText="{x:Static res:Strings.Settings_AutoFind}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_DoviToolPath}" />
-                                <ui:TextBox Grid.Column="1" Text="{Binding Settings.MediaTools.DoviToolPath}" PlaceholderText="{x:Static res:Strings.Settings_AutoFind}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_Hdr10PlusToolPath}" />
-                                <ui:TextBox Grid.Column="1" Text="{Binding Settings.MediaTools.Hdr10PlusToolPath}" PlaceholderText="{x:Static res:Strings.Settings_AutoFind}" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    </StackPanel>
+                    </ScrollViewer>
                 </TabItem>
 
                 <!-- Encode -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabEncode}">
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
-                        <StackPanel>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeFolder}" />
-                                <StackPanel Grid.Column="1">
-                                    <DockPanel>
-                                        <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{x:Static res:Strings.Common_Browse}" Command="{Binding BrowseEncodeFolderCommand}" />
-                                        <ui:TextBox Text="{Binding Settings.Encode.Folder}" />
-                                    </DockPanel>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeFolderHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSuffix}" />
-                                <StackPanel Grid.Column="1">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ComboBox Width="300" ItemsSource="{Binding Layouts}" SelectedItem="{Binding Settings.Encode.Layout}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeFolder}" />
+                                    <StackPanel Grid.Column="1">
+                                        <DockPanel>
+                                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{x:Static res:Strings.Common_Browse}" Command="{Binding BrowseEncodeFolderCommand}" />
+                                            <ui:TextBox Text="{Binding Settings.Encode.Folder}" />
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeFolderHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSuffix}" />
+                                    <StackPanel Grid.Column="1">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ComboBox Width="300" ItemsSource="{Binding Layouts}" SelectedItem="{Binding Settings.Encode.Layout}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=OutputFolderLayout}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeSuffixHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeDefaults}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <ComboBox Width="240" ItemsSource="{Binding DefaultGoals}" SelectedItem="{Binding Settings.Encode.Goal}">
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=OutputFolderLayout}" />
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=TranscodeGoal}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ComboBox Width="200" Margin="8,0,0,0" ItemsSource="{Binding EncodeAudioCodecs}" SelectedItem="{Binding Settings.Encode.AudioCodec}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=AudioCodec}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ComboBox Width="230" Margin="8,0,0,0" ItemsSource="{Binding EncodeHdrHandlings}" SelectedItem="{Binding Settings.Encode.DynamicHdr}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=DynamicHdrHandling}" />
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeSuffixHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeDefaults}" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <ComboBox Width="240" ItemsSource="{Binding DefaultGoals}" SelectedItem="{Binding Settings.Encode.Goal}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=TranscodeGoal}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <ComboBox Width="200" Margin="8,0,0,0" ItemsSource="{Binding EncodeAudioCodecs}" SelectedItem="{Binding Settings.Encode.AudioCodec}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=AudioCodec}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <ComboBox Width="230" Margin="8,0,0,0" ItemsSource="{Binding EncodeHdrHandlings}" SelectedItem="{Binding Settings.Encode.DynamicHdr}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=DynamicHdrHandling}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                </StackPanel>
-                            </Grid>
-                            <!-- What the editor's "Save as defaults" kept before (2026-11-22): sound handling and the languages left out of new films. -->
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSound}" />
-                                <StackPanel Grid.Column="1">
-                                    <ComboBox Width="300" HorizontalAlignment="Left" ItemsSource="{Binding EncodeAudioHandlings}" SelectedItem="{Binding Settings.Encode.Audio}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=AudioHandling}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock Text="{x:Static res:Strings.Settings_EncodeAudioLanguagesOut}" Width="190" VerticalAlignment="Center" />
-                                        <ui:TextBox Width="300" Text="{Binding EncodeExcludedAudioText, UpdateSourceTrigger=LostFocus}" />
+                                </Grid>
+                                <!-- What the editor's "Save as defaults" kept before (2026-11-22): sound handling and the languages left out of new films. -->
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSound}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ComboBox Width="300" HorizontalAlignment="Left" ItemsSource="{Binding EncodeAudioHandlings}" SelectedItem="{Binding Settings.Encode.Audio}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=AudioHandling}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Text="{x:Static res:Strings.Settings_EncodeAudioLanguagesOut}" Width="190" VerticalAlignment="Center" />
+                                            <ui:TextBox Width="300" Text="{Binding EncodeExcludedAudioText, UpdateSourceTrigger=LostFocus}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Text="{x:Static res:Strings.Settings_EncodeSubtitleLanguagesOut}" Width="190" VerticalAlignment="Center" />
+                                            <ui:TextBox Width="300" Text="{Binding EncodeExcludedSubtitleText, UpdateSourceTrigger=LostFocus}" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeLanguagesHint}" TextWrapping="Wrap" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                            <TextBlock Text="{x:Static res:Strings.Settings_EncodeDefaultAudio}" Width="190" VerticalAlignment="Center" />
+                                            <ui:TextBox Width="300" Text="{Binding EncodeDefaultAudioText, UpdateSourceTrigger=LostFocus}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Text="{x:Static res:Strings.Settings_EncodeDefaultSubtitles}" Width="190" VerticalAlignment="Center" />
+                                            <ui:TextBox Width="300" Text="{Binding EncodeDefaultSubtitleText, UpdateSourceTrigger=LostFocus}" />
+                                        </StackPanel>
+                                        <CheckBox Margin="190,6,0,0" Content="{x:Static res:Strings.Settings_EncodeNoDefaultSubtitle}" IsChecked="{Binding Settings.Encode.NoDefaultSubtitle}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeDefaultTracksHint}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock Text="{x:Static res:Strings.Settings_EncodeSubtitleLanguagesOut}" Width="190" VerticalAlignment="Center" />
-                                        <ui:TextBox Width="300" Text="{Binding EncodeExcludedSubtitleText, UpdateSourceTrigger=LostFocus}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeBudget}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.TimeBudget}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeBudgetHint}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeLanguagesHint}" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                        <TextBlock Text="{x:Static res:Strings.Settings_EncodeDefaultAudio}" Width="190" VerticalAlignment="Center" />
-                                        <ui:TextBox Width="300" Text="{Binding EncodeDefaultAudioText, UpdateSourceTrigger=LostFocus}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSaving}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.RequiredSavingPercent}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeSavingHint}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock Text="{x:Static res:Strings.Settings_EncodeDefaultSubtitles}" Width="190" VerticalAlignment="Center" />
-                                        <ui:TextBox Width="300" Text="{Binding EncodeDefaultSubtitleText, UpdateSourceTrigger=LostFocus}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeEncoders}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ComboBox Width="300" HorizontalAlignment="Left" ItemsSource="{Binding SuggestEncoderChoices}" SelectedItem="{Binding Settings.Encode.SuggestEncoders}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=SuggestEncoders}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeEncodersHint}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <CheckBox Margin="190,6,0,0" Content="{x:Static res:Strings.Settings_EncodeNoDefaultSubtitle}" IsChecked="{Binding Settings.Encode.NoDefaultSubtitle}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeDefaultTracksHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeBudget}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.TimeBudget}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeBudgetHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSaving}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.RequiredSavingPercent}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeSavingHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeEncoders}" />
-                                <StackPanel Grid.Column="1">
-                                    <ComboBox Width="300" HorizontalAlignment="Left" ItemsSource="{Binding SuggestEncoderChoices}" SelectedItem="{Binding Settings.Encode.SuggestEncoders}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=SuggestEncoders}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeEncodersHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Text="{x:Static res:Strings.Settings_EncodeSuggestHeader}" Style="{StaticResource GroupHeader}" Margin="0,16,0,4" />
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSuggestChoice}" />
-                                <StackPanel Grid.Column="1">
-                                    <ComboBox Width="420" HorizontalAlignment="Left" ItemsSource="{Binding SuggestChoices}" SelectedItem="{Binding Settings.Encode.SuggestChoice}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=SuggestChoice}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeWeakest}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.WeakestSampleMargin}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeWeakestHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodePerDoubling}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.BalancePerDoubling}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodePerDoublingHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeCeiling}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.BalanceCeilingAbove}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeCeilingHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeLearn}" />
-                                <StackPanel Grid.Column="1">
-                                    <CheckBox Content="{x:Static res:Strings.Settings_EncodeLearn}" IsChecked="{Binding Settings.Encode.LearnFromChoices}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeLearnHint}" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                        <TextBlock Text="{Binding LearnedText}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                        <ui:Button Margin="12,0,0,0" Padding="10,4" Content="{x:Static res:Strings.Settings_EncodeLearnReset}" Command="{Binding ForgetChoicesCommand}"
-                                                   Visibility="{Binding CanForgetChoices, Converter={StaticResource Visibility}}" />
+                                </Grid>
+                                <TextBlock Text="{x:Static res:Strings.Settings_EncodeSuggestHeader}" Style="{StaticResource GroupHeader}" Margin="0,16,0,4" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeSuggestChoice}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ComboBox Width="420" HorizontalAlignment="Left" ItemsSource="{Binding SuggestChoices}" SelectedItem="{Binding Settings.Encode.SuggestChoice}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=SuggestChoice}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
                                     </StackPanel>
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeCalibrate}" />
-                                <StackPanel Grid.Column="1">
-                                    <CheckBox Content="{x:Static res:Strings.Settings_EncodeCalibrate}" IsChecked="{Binding Settings.Encode.CalibrateFromVerifications}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeCalibrateHint}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding CalibrationText}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeCoresFree}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.LeaveCoresFree}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeCoresFreeHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodePartsAtOnce}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.PartsAtOnce}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodePartsAtOnceHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeWindow}" />
-                                <StackPanel Grid.Column="1">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:TextBox Width="70" Text="{Binding Settings.Encode.WindowStartHour, TargetNullValue=''}" />
-                                        <TextBlock Text="–" Margin="8,0" VerticalAlignment="Center" />
-                                        <ui:TextBox Width="70" Text="{Binding Settings.Encode.WindowEndHour, TargetNullValue=''}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeWeakest}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.WeakestSampleMargin}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeWeakestHint}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeWindowHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <CheckBox Margin="260,8,0,0" Content="{x:Static res:Strings.Encode_VerifyVmaf}" IsChecked="{Binding Settings.Encode.VerifyWithVmaf}" />
-                            <TextBlock Style="{StaticResource FieldHint}" Margin="260,8,0,0" Text="{x:Static res:Strings.Settings_EncodeSaveHint}" TextWrapping="Wrap" />
-                            <CheckBox Margin="260,16,0,0" Content="{x:Static res:Strings.Settings_EncodeRemoveTemp}" IsChecked="{Binding Settings.Encode.RemoveTempAfterCleanEncode}" />
-                            <TextBlock Style="{StaticResource FieldHint}" Margin="288,2,0,0" Text="{x:Static res:Strings.Settings_EncodeRemoveTempHint}" TextWrapping="Wrap" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodePerDoubling}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.BalancePerDoubling}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodePerDoublingHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeCeiling}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.BalanceCeilingAbove}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeCeilingHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeLearn}" />
+                                    <StackPanel Grid.Column="1">
+                                        <CheckBox Content="{x:Static res:Strings.Settings_EncodeLearn}" IsChecked="{Binding Settings.Encode.LearnFromChoices}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeLearnHint}" TextWrapping="Wrap" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <TextBlock Text="{Binding LearnedText}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                            <ui:Button Margin="12,0,0,0" Padding="10,4" Content="{x:Static res:Strings.Settings_EncodeLearnReset}" Command="{Binding ForgetChoicesCommand}"
+                                                       Visibility="{Binding CanForgetChoices, Converter={StaticResource Visibility}}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeCalibrate}" />
+                                    <StackPanel Grid.Column="1">
+                                        <CheckBox Content="{x:Static res:Strings.Settings_EncodeCalibrate}" IsChecked="{Binding Settings.Encode.CalibrateFromVerifications}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeCalibrateHint}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding CalibrationText}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeCoresFree}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.LeaveCoresFree}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeCoresFreeHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodePartsAtOnce}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.PartsAtOnce}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodePartsAtOnceHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_EncodeWindow}" />
+                                    <StackPanel Grid.Column="1">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:TextBox Width="70" Text="{Binding Settings.Encode.WindowStartHour, TargetNullValue=''}" />
+                                            <TextBlock Text="–" Margin="8,0" VerticalAlignment="Center" />
+                                            <ui:TextBox Width="70" Text="{Binding Settings.Encode.WindowEndHour, TargetNullValue=''}" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_EncodeWindowHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <CheckBox Margin="260,8,0,0" Content="{x:Static res:Strings.Encode_VerifyVmaf}" IsChecked="{Binding Settings.Encode.VerifyWithVmaf}" />
+                                <TextBlock Style="{StaticResource FieldHint}" Margin="260,8,0,0" Text="{x:Static res:Strings.Settings_EncodeSaveHint}" TextWrapping="Wrap" />
+                                <CheckBox Margin="260,16,0,0" Content="{x:Static res:Strings.Settings_EncodeRemoveTemp}" IsChecked="{Binding Settings.Encode.RemoveTempAfterCleanEncode}" />
+                                <TextBlock Style="{StaticResource FieldHint}" Margin="288,2,0,0" Text="{x:Static res:Strings.Settings_EncodeRemoveTempHint}" TextWrapping="Wrap" />
 
-                            <!-- GoPro clips: their own settings, analysis and learning -->
-                            <TextBlock Text="{x:Static res:Strings.Settings_GoProHeader}" Style="{StaticResource GroupHeader}" Margin="0,24,0,4" />
-                            <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,4" Text="{x:Static res:Strings.Settings_GoProIntro}" TextWrapping="Wrap" />
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_GoProEncoders}" />
-                                <StackPanel Grid.Column="1">
-                                    <ComboBox Width="300" HorizontalAlignment="Left" ItemsSource="{Binding SuggestEncoderChoices}" SelectedItem="{Binding Settings.Encode.GoPro.SuggestEncoders}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=SuggestEncoders}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_GoProEncodersHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_GoProSpeed}" />
-                                <StackPanel Grid.Column="1">
-                                    <ComboBox Width="240" HorizontalAlignment="Left" ItemsSource="{Binding GoProPresets}" SelectedItem="{Binding Settings.Encode.GoPro.Preset}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource PresetName}, ConverterParameter=Av1}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_GoProSpeedHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_GoProSaving}" />
-                                <StackPanel Grid.Column="1">
-                                    <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.GoPro.RequiredSavingPercent}" />
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_GoProSavingHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                                <!-- GoPro clips: their own settings, analysis and learning -->
+                                <TextBlock Text="{x:Static res:Strings.Settings_GoProHeader}" Style="{StaticResource GroupHeader}" Margin="0,24,0,4" />
+                                <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,4" Text="{x:Static res:Strings.Settings_GoProIntro}" TextWrapping="Wrap" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_GoProEncoders}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ComboBox Width="300" HorizontalAlignment="Left" ItemsSource="{Binding SuggestEncoderChoices}" SelectedItem="{Binding Settings.Encode.GoPro.SuggestEncoders}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=SuggestEncoders}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_GoProEncodersHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_GoProSpeed}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ComboBox Width="240" HorizontalAlignment="Left" ItemsSource="{Binding GoProPresets}" SelectedItem="{Binding Settings.Encode.GoPro.Preset}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource PresetName}, ConverterParameter=Av1}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_GoProSpeedHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_GoProSaving}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.Encode.GoPro.RequiredSavingPercent}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_GoProSavingHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
                 </TabItem>
 
                 <!-- Capture -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabCapture}">
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
-                        <StackPanel>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_RangeStart}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.RangeStartPercent}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_RangeEnd}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.RangeEndPercent}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_BlackThreshold}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.BlackFrameLumaThreshold}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_BlackHighlight}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.BlackFrameHighlightThreshold}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_MaxRetries}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.MaxRetries}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_AiMaxEdge}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.AiMaxImageEdge}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_NativeCrop}" />
-                                <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.Capture.NativeCropEnabled}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_NativeCropSize}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.NativeCropSize}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ThumbnailWidth}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.ThumbnailWidth}" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_RangeStart}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.RangeStartPercent}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_RangeEnd}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.RangeEndPercent}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_BlackThreshold}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.BlackFrameLumaThreshold}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_BlackHighlight}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.BlackFrameHighlightThreshold}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_MaxRetries}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.MaxRetries}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_AiMaxEdge}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.AiMaxImageEdge}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_NativeCrop}" />
+                                    <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.Capture.NativeCropEnabled}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_NativeCropSize}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.NativeCropSize}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ThumbnailWidth}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.ThumbnailWidth}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
                 </TabItem>
 
                 <!-- Claude and its quota guard: one tab, two sections -->
@@ -885,93 +893,97 @@
 
                 <!-- Scoring -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabScoring}">
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
-                        <StackPanel>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_CamThreshold}" />
-                                <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Scoring.CamConfidenceThreshold}" />
-                            </Grid>
-                            <Grid Style="{StaticResource Row}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_TierBounds}" TextWrapping="Wrap" />
-                                <ui:TextBox Grid.Column="1" Width="240" HorizontalAlignment="Left" Text="{Binding TierBoundsText}" />
-                            </Grid>
-                            <TextBlock Style="{StaticResource FieldHint}" Margin="0,8,0,0" Text="{x:Static res:Strings.Settings_WeightsPerLibrary}" />
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <ui:Button Padding="14,8" Icon="{ui:SymbolIcon ArrowSync24}" Content="{x:Static res:Strings.Settings_RescoreAll}"
-                                           Command="{Binding RescoreAllCommand}" ToolTip="{x:Static res:Strings.Libraries_RescoreHint}" />
-                                <ui:ProgressRing Margin="12,0,0,0" Width="22" Height="22" IsIndeterminate="True"
-                                                 Visibility="{Binding IsMaintenanceRunning, Converter={StaticResource Visibility}}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_CamThreshold}" />
+                                    <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Scoring.CamConfidenceThreshold}" />
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_TierBounds}" TextWrapping="Wrap" />
+                                    <ui:TextBox Grid.Column="1" Width="240" HorizontalAlignment="Left" Text="{Binding TierBoundsText}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldHint}" Margin="0,8,0,0" Text="{x:Static res:Strings.Settings_WeightsPerLibrary}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <ui:Button Padding="14,8" Icon="{ui:SymbolIcon ArrowSync24}" Content="{x:Static res:Strings.Settings_RescoreAll}"
+                                               Command="{Binding RescoreAllCommand}" ToolTip="{x:Static res:Strings.Libraries_RescoreHint}" />
+                                    <ui:ProgressRing Margin="12,0,0,0" Width="22" Height="22" IsIndeterminate="True"
+                                                     Visibility="{Binding IsMaintenanceRunning, Converter={StaticResource Visibility}}" />
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+                    </ScrollViewer>
                 </TabItem>
 
                 <!-- Storage -->
                 <TabItem Header="{x:Static res:Strings.Settings_TabStorage}">
-                    <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,12" Text="{x:Static res:Strings.Settings_StorageHint}" />
-                            <!-- What an uninstall keeps: the data folder is the user's to remove -->
-                            <Border Style="{StaticResource NoteInfo}" Margin="0,0,0,12">
-                                <TextBlock Style="{StaticResource NoteInfoText}" Text="{x:Static res:Strings.Settings_StorageUninstallNote}" />
-                            </Border>
-                            <DataGrid ItemsSource="{Binding Storage}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                      GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0" MaxHeight="260">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageLibrary}" Binding="{Binding Line.Name}" Width="200" />
-                                    <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageFrames}" Binding="{Binding Size}" Width="120" />
-                                    <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageSuperseded}" Binding="{Binding Line.SupersededAnalyses}" Width="180" />
-                                    <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageMissing}" Binding="{Binding Line.MissingItems}" Width="*" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                            <TextBlock Margin="0,8,0,0" FontWeight="SemiBold" Text="{Binding StorageTotalText}" />
-                            <TextBlock Margin="0,4,0,0" FontWeight="SemiBold" Text="{Binding TempFilesText}" />
-                            <WrapPanel Margin="0,12,0,0">
-                                <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{x:Static res:Strings.Common_Refresh}"
-                                           Command="{Binding RefreshStorageCommand}" />
-                                <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Delete24}" Content="{x:Static res:Strings.Settings_PurgeSuperseded}"
-                                           Command="{Binding PurgeSupersededCommand}" />
-                                <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon DeleteDismiss24}" Content="{x:Static res:Strings.Settings_PurgeMissing}"
-                                           Command="{Binding PurgeMissingCommand}" />
-                                <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Broom24}" Content="{x:Static res:Strings.Settings_TempClean}"
-                                           Command="{Binding CleanTempFilesCommand}" />
-                                <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Folder24}" Content="{x:Static res:Strings.Settings_OpenDataFolder}"
-                                           Command="{Binding OpenDataFolderCommand}" />
-                                <ui:ProgressRing Width="22" Height="22" IsIndeterminate="True"
-                                                 Visibility="{Binding IsMaintenanceRunning, Converter={StaticResource Visibility}}" />
-                            </WrapPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource FieldHint}" Margin="0,0,0,12" Text="{x:Static res:Strings.Settings_StorageHint}" />
+                                <!-- What an uninstall keeps: the data folder is the user's to remove -->
+                                <Border Style="{StaticResource NoteInfo}" Margin="0,0,0,12">
+                                    <TextBlock Style="{StaticResource NoteInfoText}" Text="{x:Static res:Strings.Settings_StorageUninstallNote}" />
+                                </Border>
+                                <DataGrid ItemsSource="{Binding Storage}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal" Background="Transparent" BorderThickness="0" MaxHeight="260">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageLibrary}" Binding="{Binding Line.Name}" Width="200" />
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageFrames}" Binding="{Binding Size}" Width="120" />
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageSuperseded}" Binding="{Binding Line.SupersededAnalyses}" Width="180" />
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Settings_StorageMissing}" Binding="{Binding Line.MissingItems}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Margin="0,8,0,0" FontWeight="SemiBold" Text="{Binding StorageTotalText}" />
+                                <TextBlock Margin="0,4,0,0" FontWeight="SemiBold" Text="{Binding TempFilesText}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{x:Static res:Strings.Common_Refresh}"
+                                               Command="{Binding RefreshStorageCommand}" />
+                                    <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Delete24}" Content="{x:Static res:Strings.Settings_PurgeSuperseded}"
+                                               Command="{Binding PurgeSupersededCommand}" />
+                                    <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon DeleteDismiss24}" Content="{x:Static res:Strings.Settings_PurgeMissing}"
+                                               Command="{Binding PurgeMissingCommand}" />
+                                    <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Broom24}" Content="{x:Static res:Strings.Settings_TempClean}"
+                                               Command="{Binding CleanTempFilesCommand}" />
+                                    <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Folder24}" Content="{x:Static res:Strings.Settings_OpenDataFolder}"
+                                               Command="{Binding OpenDataFolderCommand}" />
+                                    <ui:ProgressRing Width="22" Height="22" IsIndeterminate="True"
+                                                     Visibility="{Binding IsMaintenanceRunning, Converter={StaticResource Visibility}}" />
+                                </WrapPanel>
 
-                            <!-- Bitrate & sound graphs -->
-                            <TextBlock Style="{StaticResource GroupHeader}" Margin="0,20,0,8" Text="{x:Static res:Strings.Settings_BitrateHeader}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_BitrateDetail}" />
-                                <StackPanel Grid.Column="1">
-                                    <ComboBox Width="360" HorizontalAlignment="Left" ItemsSource="{Binding BitrateDetailChoices}" SelectedItem="{Binding Settings.Bitrate.Detail}">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=BitrateDetail}" />
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                    <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_BitrateDetailHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                            <CheckBox Margin="260,10,0,0" Content="{x:Static res:Strings.Settings_BitrateAllTracks}" IsChecked="{Binding Settings.Bitrate.AllAudioTracks}" />
-                            <CheckBox Margin="260,8,0,0" Content="{x:Static res:Strings.Settings_BitrateAfterEncode}" IsChecked="{Binding Settings.Bitrate.MeasureAfterEncode}" />
-                            <CheckBox Margin="260,8,0,0" Content="{x:Static res:Strings.Settings_BitrateAfterSync}" IsChecked="{Binding Settings.Bitrate.MeasureAfterSync}" />
-                            <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="{Binding BitrateStoredText}" />
-                            <WrapPanel Margin="0,8,0,0">
-                                <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Delete24}" Content="{x:Static res:Strings.Bitrate_RemoveDeleted}" ToolTip="{x:Static res:Strings.Bitrate_RemoveDeletedHint}"
-                                           Command="{Binding RemoveDeletedBitrateCommand}" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
+                                <!-- Bitrate & sound graphs -->
+                                <TextBlock Style="{StaticResource GroupHeader}" Margin="0,20,0,8" Text="{x:Static res:Strings.Settings_BitrateHeader}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_BitrateDetail}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ComboBox Width="360" HorizontalAlignment="Left" ItemsSource="{Binding BitrateDetailChoices}" SelectedItem="{Binding Settings.Bitrate.Detail}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EnumDisplay}, ConverterParameter=BitrateDetail}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_BitrateDetailHint}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <CheckBox Margin="260,10,0,0" Content="{x:Static res:Strings.Settings_BitrateAllTracks}" IsChecked="{Binding Settings.Bitrate.AllAudioTracks}" />
+                                <CheckBox Margin="260,8,0,0" Content="{x:Static res:Strings.Settings_BitrateAfterEncode}" IsChecked="{Binding Settings.Bitrate.MeasureAfterEncode}" />
+                                <CheckBox Margin="260,8,0,0" Content="{x:Static res:Strings.Settings_BitrateAfterSync}" IsChecked="{Binding Settings.Bitrate.MeasureAfterSync}" />
+                                <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="{Binding BitrateStoredText}" />
+                                <WrapPanel Margin="0,8,0,0">
+                                    <ui:Button Padding="14,8" Margin="0,0,8,8" Icon="{ui:SymbolIcon Delete24}" Content="{x:Static res:Strings.Bitrate_RemoveDeleted}" ToolTip="{x:Static res:Strings.Bitrate_RemoveDeletedHint}"
+                                               Command="{Binding RemoveDeletedBitrateCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
                 </TabItem>
             </TabControl>
         </Grid>
