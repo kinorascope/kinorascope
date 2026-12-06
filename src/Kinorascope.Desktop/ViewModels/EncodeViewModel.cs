@@ -60,6 +60,8 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
     private bool _selectionGoingBack;
 
     private readonly IServiceProvider _services;
+    private readonly FfmpegForEncoding _ffmpeg;
+    private bool _checkingFfmpeg;
 
     /// <summary>Initializes a new instance of the <see cref="EncodeViewModel"/> class.</summary>
     /// <param name="runner">Use-case runner.</param>
@@ -72,6 +74,7 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
     /// <param name="navigator">Navigator.</param>
     /// <param name="logger">Logger.</param>
     /// <param name="services">Services (a graph panel per compare window).</param>
+    /// <param name="ffmpeg">Checks the FFmpeg encodes need before the queue starts.</param>
     public EncodeViewModel(
         UseCaseRunner runner,
         TranscodeQueueRunner queue,
@@ -82,9 +85,11 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
         ToastService toasts,
         Navigator navigator,
         ILogger<EncodeViewModel> logger,
-        IServiceProvider services)
+        IServiceProvider services,
+        FfmpegForEncoding ffmpeg)
     {
         _services = services;
+        _ffmpeg = ffmpeg;
         _runner = runner;
         _queue = queue;
         _suggestions = suggestions;
@@ -576,6 +581,28 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
             {
                 _coordinator.Mode = model.AfterAnalysis ? HeavyWorkMode.OneAfterTheOther : HeavyWorkMode.Together;
                 _logger.LogInformation("Encode queue started while Analyse & suggest runs: {Mode}", _coordinator.Mode);
+            }
+        }
+
+        // Encodes need FFmpeg 9 or newer: an older one is named and a newer one downloaded on one click first.
+        if (!_queue.IsRunning)
+        {
+            if (_checkingFfmpeg)
+            {
+                return;
+            }
+
+            _checkingFfmpeg = true;
+            try
+            {
+                if (!await _ffmpeg.EnsureAsync().ConfigureAwait(true))
+                {
+                    return;
+                }
+            }
+            finally
+            {
+                _checkingFfmpeg = false;
             }
         }
 

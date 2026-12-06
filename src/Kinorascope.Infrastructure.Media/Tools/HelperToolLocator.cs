@@ -122,12 +122,21 @@ public sealed partial class HelperToolLocator(
         var result = new List<HelperToolStatus>();
         foreach (var tool in Enum.GetValues<HelperTool>())
         {
-            var (path, source) = Find(tool);
-            var version = path is null ? null : await VersionAsync(tool, path, cancellationToken).ConfigureAwait(false);
-            result.Add(new HelperToolStatus(tool, path, version, source));
+            result.Add(await FindWithVersionAsync(tool, cancellationToken).ConfigureAwait(false));
         }
 
         return result;
+    }
+
+    /// <summary>Finds one tool with the version it reports.</summary>
+    /// <param name="tool">The tool.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Where it was found and its version.</returns>
+    public async Task<HelperToolStatus> FindWithVersionAsync(HelperTool tool, CancellationToken cancellationToken)
+    {
+        var (path, source) = Find(tool);
+        var version = path is null ? null : await VersionAsync(tool, path, cancellationToken).ConfigureAwait(false);
+        return new HelperToolStatus(tool, path, version, source);
     }
 
     /// <summary>Returns what the tools and the FFmpeg build can do for HDR10+ / Dolby Vision.</summary>

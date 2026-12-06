@@ -147,6 +147,7 @@
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
                                                 </Grid.RowDefinitions>
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
@@ -163,6 +164,10 @@
                                                            Command="{Binding DataContext.DownloadUntestedToolCommand, ElementName=Page}" CommandParameter="{Binding}"
                                                            AutomationProperties.Name="{Binding DownloadUntestedText}"
                                                            Visibility="{Binding HasNewerUntested, Converter={StaticResource Visibility}}" />
+                                                <!-- An FFmpeg too old to encode with (encodes need 9 or newer): said here, asked again at Start queue -->
+                                                <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,6,12,0" Style="{StaticResource WarningText}" FontSize="12" TextWrapping="Wrap"
+                                                           Text="{Binding TooOldText}"
+                                                           Visibility="{Binding IsTooOldToEncode, Converter={StaticResource Visibility}}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

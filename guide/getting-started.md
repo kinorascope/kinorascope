@@ -71,6 +71,10 @@ The easiest way is to let Kinorascope download them:
 The download is unpacked into the `tools` folder inside your data folder. Nothing is installed system-wide and nothing else on your
 PC is changed. A later click on **Download newer…** adds a newer version next to the old one; the newest one is used.
 
+**Encoding needs FFmpeg 9 or newer.** FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode. If the FFmpeg
+Kinorascope finds is older — for example one you installed earlier — scans, checks and graphs still work with it, and **Start queue**
+offers to download a newer one first (see [Encode](encode.md#ffmpeg-too-old-to-encode-with)).
+
 **For re-encoding** you also need **MKVToolNix (mkvmerge, mkvpropedit)** — download it from the same list, or install it yourself;
 Kinorascope finds it in its usual installation folder in Program Files. If its publisher no longer offers the file Kinorascope
 downloads, the app says so and opens the official MKVToolNix download page instead: install it from there, then click **Refresh** (or

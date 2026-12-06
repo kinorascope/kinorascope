@@ -124,6 +124,7 @@ public static class AppHost
         services.AddSingleton<Navigator>();
         services.AddSingleton<QuotaWidgetViewModel>();
         services.AddSingleton<ActivityBoard>();
+        services.AddSingleton<FfmpegForEncoding>();
         services.AddSingleton<TrayStatusViewModel>();
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<DashboardViewModel>();

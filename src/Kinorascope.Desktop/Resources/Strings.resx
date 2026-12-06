@@ -941,6 +941,17 @@ It leaves the queue and is no longer shown among the candidates. Excluded keeps 
   <data name="Encode_ExcludedTickAll" xml:space="preserve"><value>All</value></data>
   <data name="Encode_ExtraParams" xml:space="preserve"><value>Extra x265 parameters</value></data>
   <data name="Encode_ExtraParamsHint" xml:space="preserve"><value>key=value:key=value, e.g. psy-rdoq=2:no-sao. Options that read or write files are not allowed.</value></data>
+  <data name="Encode_FfmpegDownloading" xml:space="preserve"><value>Downloading FFmpeg {0} — the queue starts when it is ready.</value></data>
+  <data name="Encode_FfmpegOldDownload" xml:space="preserve"><value>Download FFmpeg {0} and start</value></data>
+  <data name="Encode_FfmpegOldInSettings" xml:space="preserve"><value>FFmpeg {0}, entered as the FFmpeg path in Settings → Media tools, is too old to encode with: encodes need FFmpeg {1} or newer. Enter a newer FFmpeg there, or clear the path to use one the app downloads.</value></data>
+  <data name="Encode_FfmpegOldNoRelease" xml:space="preserve"><value>FFmpeg {0} is too old to encode with: encodes need FFmpeg {1} or newer. The download could not be found ({2}) — try again later in Settings → Media tools, or install FFmpeg {1} yourself.</value></data>
+  <data name="Encode_FfmpegOldQuestion" xml:space="preserve"><value>Kinorascope found FFmpeg {0} ({1}). Encodes need FFmpeg {2} or newer: FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode.
+
+Download FFmpeg {3} now and start the queue? It goes into the app's tools folder and is used from then on; your own FFmpeg stays as it is. Scans, checks and graphs work with either.
+
+{4}</value></data>
+  <data name="Encode_FfmpegOldTitle" xml:space="preserve"><value>FFmpeg is too old to encode with</value></data>
+  <data name="Encode_FfmpegStillOld" xml:space="preserve"><value>FFmpeg {0} is still the one found — encodes need FFmpeg {1} or newer. See Settings → Media tools.</value></data>
   <data name="Encode_FileSound" xml:space="preserve"><value>sound {0} ({1})</value></data>
   <data name="Encode_FileSubtitles" xml:space="preserve"><value>subtitles {0} ({1})</value></data>
   <data name="Encode_FileVideo" xml:space="preserve"><value>video ≈ {0} ({1:+0;-0} % of the original's video)</value></data>
@@ -1981,6 +1992,7 @@ Open the official download page, install MKVToolNix from there, then come back t
   <data name="Settings_ToolNewerUntested" xml:space="preserve"><value>FFmpeg {0} is available — not tested with this version of the app.</value></data>
   <data name="Settings_ToolNoChecksum" xml:space="preserve"><value>the publisher gives no checksum for this file</value></data>
   <data name="Settings_ToolNoTestedRelease" xml:space="preserve"><value>No release of {0} {1} was found at the official source.</value></data>
+  <data name="Settings_ToolTooOld" xml:space="preserve"><value>Too old to encode with: encodes need FFmpeg {0} or newer (FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode). Scans, checks and graphs work with it. Download… puts a newer one into the app's tools folder, used unless an FFmpeg path is entered here.</value></data>
   <data name="Settings_ToolUntestedWarning" xml:space="preserve"><value>{0} {1} was not tested with this version of the app: scans, checks, measurements and encodes may behave differently. The tested version is {0} {2}.
 
 </value></data>

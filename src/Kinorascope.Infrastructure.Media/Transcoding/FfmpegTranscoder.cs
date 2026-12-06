@@ -240,6 +240,9 @@ public sealed class FfmpegTranscoder(
     /// <summary>Gets how long the share of the processor is measured (shorter in tests).</summary>
     internal TimeSpan MeasureFor { get; init; } = TimeSpan.FromSeconds(60);
 
+    /// <summary>Gets the oldest FFmpeg major version an encode runs with (the tests run on whatever FFmpeg the PC has).</summary>
+    internal int MinimumFfmpegMajor { get; init; } = FfmpegVersionPolicy.MinimumMajorForEncoding;
+
     /// <summary>Returns the parts of a plan by its nominal frame rate (the preview), or <see langword="null"/> when it runs in one piece.</summary>
     /// <param name="plan">The plan.</param>
     /// <returns>The parts.</returns>
@@ -272,6 +275,14 @@ public sealed class FfmpegTranscoder(
         try
         {
             var ffmpeg = ffmpegLocator.FindFfmpeg() ?? throw new TranscodeStepException("ffmpeg.exe was not found (PATH or Settings → Media tools).");
+            var ffmpegVersion = (await tools.FindWithVersionAsync(HelperTool.Ffmpeg, cancellationToken).ConfigureAwait(false)).Version;
+            log.Step($"FFmpeg {ffmpegVersion ?? "(version not reported)"} — {ffmpeg}");
+            if (FfmpegVersionPolicy.IsTooOldForEncoding(ffmpegVersion, MinimumFfmpegMajor))
+            {
+                throw new TranscodeStepException(string.Create(CultureInfo.InvariantCulture,
+                    $"FFmpeg {ffmpegVersion} is too old to encode with: encodes need FFmpeg {MinimumFfmpegMajor} or newer (FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode). Download it in Settings → Media tools."));
+            }
+
             var mkvmerge = tools.Find(HelperTool.MkvToolNix).Path
                 ?? throw new TranscodeStepException("mkvmerge (MKVToolNix) is missing — it puts the encode together; download it in Settings → Media tools.");
             if (File.Exists(targets.OutputPath))

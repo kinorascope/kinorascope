@@ -131,6 +131,8 @@ several films**) has **All waiting** and **Not analysed (N)** to tick many at on
 1. Check the settings of the waiting films (select a film to see them).
 2. Click **Start queue**.
 3. If some waiting films have no accepted suggestion, or an analysis is running, Kinorascope asks first (see below).
+4. If the FFmpeg it would encode with is older than FFmpeg 9, it asks once more (see
+   [FFmpeg too old to encode with](#ffmpeg-too-old-to-encode-with)).
 
 The films are encoded one at a time, in the order of the queue. If you set hours in **Settings → Encode → Start encodes only
 between (hours)**, the queue waits for that time window; a running encode is always finished. The queue does not start by itself
@@ -156,6 +158,16 @@ stay waiting.
 
 While [Analyse & suggest](analyse-and-suggest.md) runs, the same dialog also asks when the queue starts: **After the analysis —
 the queue starts by itself when the last suggestion is ready**, or **Now — both at the same time** (each slower).
+
+### FFmpeg too old to encode with
+
+Encodes need **FFmpeg 9 or newer**: FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode. When the FFmpeg
+Kinorascope found is older (for example one installed on your PC earlier), **Start queue** shows the dialog *FFmpeg is too old to
+encode with*: the version and where it was found, and the newest tested FFmpeg with its source, address, size and checksum — as
+[Settings → Media tools](settings.md#helper-tools-of-the-encoder) shows them. **Download FFmpeg … and start** downloads it into the
+app's tools folder and starts the queue when it is ready; from then on Kinorascope uses it, and your own FFmpeg stays as it is.
+**Cancel** starts nothing. If you typed an **ffmpeg.exe path** in Settings, a message asks you to enter a newer FFmpeg there or to clear
+the path instead. A development build of FFmpeg without a version number is not refused.
 
 <!-- screenshot: encode-start-queue.png | The dialog Start the encode queue: the counts line (4 waiting, none accepted, 4 never analysed) and the three choices for entries without an accepted suggestion, Encode all with their current settings chosen -->
 

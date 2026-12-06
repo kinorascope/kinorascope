@@ -77,6 +77,11 @@ same dialog with a warning first (scans, checks, measurements and encodes may be
 **Download**. Once it is in the tools folder, the newest version is used; to go back, remove it with **Remove downloaded tools…** or set
 **ffmpeg.exe path** to the other copy.
 
+**An FFmpeg too old to encode with:** encodes need FFmpeg 9 or newer. When the FFmpeg found is older, its row says *Too old to encode
+with: encodes need FFmpeg 9 or newer (FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode). …* Scans, checks
+and graphs keep working with it; **Download newer…** puts a newer one into the tools folder, which is used unless you typed an
+**ffmpeg.exe path**.
+
 **MKVToolNix without the download:** if the publisher no longer offers the archive Kinorascope downloads, or does not publish its
 checksum, the app does not download anything unchecked. The dialog **Install MKVToolNix yourself** explains it and **Open the download
 page** opens the official MKVToolNix download page in your browser. Install it from there; an installation in Program Files is found

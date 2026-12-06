@@ -2770,6 +2770,27 @@ public static class Strings
     /// <summary>Gets the text: key=value:key=value, e.g. psy-rdoq=2:no-sao. Options that read or write files are not allowed.</summary>
     public static string Encode_ExtraParamsHint => Get("Encode_ExtraParamsHint");
 
+    /// <summary>Gets the text: Downloading FFmpeg {0} — the queue starts when it is ready.</summary>
+    public static string Encode_FfmpegDownloading => Get("Encode_FfmpegDownloading");
+
+    /// <summary>Gets the text: Download FFmpeg {0} and start</summary>
+    public static string Encode_FfmpegOldDownload => Get("Encode_FfmpegOldDownload");
+
+    /// <summary>Gets the text: FFmpeg {0}, entered as the FFmpeg path in Settings → Media tools, is too old to encode with: encodes need FFmpeg {1} or newer. Enter a newer FFmpeg there, or clear the path to use one the app downloads.</summary>
+    public static string Encode_FfmpegOldInSettings => Get("Encode_FfmpegOldInSettings");
+
+    /// <summary>Gets the text: FFmpeg {0} is too old to encode with: encodes need FFmpeg {1} or newer. The download could not be found ({2}) — try again later in Settings → Media tools, or install FFmpeg {1} yourself.</summary>
+    public static string Encode_FfmpegOldNoRelease => Get("Encode_FfmpegOldNoRelease");
+
+    /// <summary>Gets the text: Kinorascope found FFmpeg {0} ({1}). Encodes need FFmpeg {2} or newer: FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode.  Download FFmpeg {3} now and start the queue? It goes into the app's tools folder and is used from then on; your own FFmpeg stays as it is. Scans, checks and graphs work with either.  {4}</summary>
+    public static string Encode_FfmpegOldQuestion => Get("Encode_FfmpegOldQuestion");
+
+    /// <summary>Gets the text: FFmpeg is too old to encode with</summary>
+    public static string Encode_FfmpegOldTitle => Get("Encode_FfmpegOldTitle");
+
+    /// <summary>Gets the text: FFmpeg {0} is still the one found — encodes need FFmpeg {1} or newer. See Settings → Media tools.</summary>
+    public static string Encode_FfmpegStillOld => Get("Encode_FfmpegStillOld");
+
     /// <summary>Gets the text: sound {0} ({1})</summary>
     public static string Encode_FileSound => Get("Encode_FileSound");
 
@@ -5793,6 +5814,9 @@ public static class Strings
 
     /// <summary>Gets the text: No release of {0} {1} was found at the official source.</summary>
     public static string Settings_ToolNoTestedRelease => Get("Settings_ToolNoTestedRelease");
+
+    /// <summary>Gets the text: Too old to encode with: encodes need FFmpeg {0} or newer (FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode). Scans, checks and graphs work with it. Download… puts a newer one into the app's tools folder, used unless an FFmpeg path is entered here.</summary>
+    public static string Settings_ToolTooOld => Get("Settings_ToolTooOld");
 
     /// <summary>Gets the text: {0} {1} was not tested with this version of the app: scans, checks, measurements and encodes may behave differently. The tested version is {0} {2}.  </summary>
     public static string Settings_ToolUntestedWarning => Get("Settings_ToolUntestedWarning");

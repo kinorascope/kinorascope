@@ -29,7 +29,8 @@ measures. **Your libraries are only read.**
 ## Requirements
 
 - Windows 10 (version 2004) or Windows 11, 64-bit.
-- FFmpeg and FFprobe — downloadable from Settings → *Media tools*; MKVToolNix for re-encoding (downloadable there too).
+- FFmpeg and FFprobe — downloadable from Settings → *Media tools* (re-encoding needs FFmpeg 9 or newer); MKVToolNix for re-encoding
+  (downloadable there too).
 - Optional: an Anthropic API key (the AI assessment; Anthropic charges your API account); Plex Media Server (film ids). In the Full
   edition also the Claude Code command-line tool signed in with a Claude plan (the AI assessment) and a TMDB API key (series and film
   series).

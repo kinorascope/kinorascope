@@ -61,6 +61,10 @@ Settings → Media tools).*; capturing frames fails with a similar message about
 **Files scanned while FFprobe was missing** are not marked as broken: the scan stops reading them and says *FFprobe was not found, so
 … files were not read.* Once FFprobe is there, the next **Scan** or **Sync libraries** reads them.
 
+**An encode fails with *FFmpeg … is too old to encode with*:** encodes need FFmpeg 9 or newer. Click **Start queue** again and
+choose **Download FFmpeg … and start**, or click **Download newer…** in the row **FFmpeg / FFprobe** of Settings → Media tools (see
+[Encode](encode.md#ffmpeg-too-old-to-encode-with)).
+
 **Re-encoding** also needs **MKVToolNix**; the [Encode](encode.md) page cannot put an encode together without it. It is in the same
 list in **Settings → Media tools**. If **Download…** opens the dialog **Install MKVToolNix yourself**, the publisher no
 longer offers the file Kinorascope downloads: install MKVToolNix from the official page the dialog opens, then click **Refresh**

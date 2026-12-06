@@ -28,6 +28,9 @@ public sealed class TranscodeIntegrationTests : IDisposable
     private readonly FfmpegToolLocator _locator;
     private readonly ExternalProcessRunner _runner = new(NullLogger<ExternalProcessRunner>.Instance);
 
+    // The tests run on the PC's own FFmpeg (8 or newer); the encode's refusal of an older one has its own test.
+    private const int AnyFfmpeg = 0;
+
     public TranscodeIntegrationTests()
     {
         _layout = new DataFolderLayout(Path.Combine(_temp, "data"));
@@ -67,7 +70,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t1"), Path.Combine(_layout.LogsRoot, "t1.log"));
 
         var tools = new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance);
-        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance);
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { MinimumFfmpegMajor = AnyFfmpeg };
         var reports = new List<TranscodeProgress>();
         var outcome = await transcoder.Start(plan, targets, new SyncProgress(reports), ct).Completion;
 
@@ -104,6 +107,38 @@ public sealed class TranscodeIntegrationTests : IDisposable
     }
 
     [Fact]
+    public async Task An_encode_refuses_an_ffmpeg_older_than_the_minimum_before_it_writes_anything()
+    {
+        var ffmpeg = _locator.FindFfmpeg();
+        Assert.SkipWhen(ffmpeg is null, "FFmpeg is not installed.");
+        var ct = TestContext.Current.CancellationToken;
+        var tools = new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance);
+        var version = (await tools.FindWithVersionAsync(HelperTool.Ffmpeg, ct)).Version;
+        Assert.SkipWhen(FfmpegVersionPolicy.Major(version) is null, "This FFmpeg reports no plain version number.");
+        var sourcePath = Path.Combine(_temp, "Old Tool (2020)", "Old Tool (2020).mkv");
+        await CreateSourceAsync(ffmpeg!, sourcePath, 2, ct);
+        var probe = new FfprobeTranscodeSourceProbe(_locator, _runner, _settings, _layout, NullLogger<FfprobeTranscodeSourceProbe>.Instance);
+        var source = (await probe.ProbeAsync(sourcePath, ct)).Value;
+        var plan = TranscodePlanner.Plan(source, TranscodeSettings.Default with { Preset = X265Preset.Fast }, new HdrCapabilities(false, false, false)).Value;
+        var output = Path.Combine(_temp, "Encodes", "Old Tool (2020) [x265].mkv");
+        var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t-old"), Path.Combine(_layout.LogsRoot, "t-old.log"));
+
+        // The PC's FFmpeg counts as too old when the minimum is one above its own major version.
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance)
+        {
+            MinimumFfmpegMajor = FfmpegVersionPolicy.Major(version)!.Value + 1,
+        };
+        var outcome = await transcoder.Start(plan, targets, new SyncProgress([]), ct).Completion;
+
+        outcome.Succeeded.ShouldBeFalse();
+        outcome.Error.ShouldNotBeNull().ShouldContain($"FFmpeg {version} is too old to encode with");
+        outcome.Command.ShouldBeEmpty();
+        File.Exists(output).ShouldBeFalse();
+        File.Exists(targets.PartialPath).ShouldBeFalse();
+        (await File.ReadAllTextAsync(targets.LogPath, ct)).ShouldContain($"FFmpeg {version} — {ffmpeg}");
+    }
+
+    [Fact]
     public async Task A_cancelled_encode_removes_only_its_unfinished_output()
     {
         var ffmpeg = _locator.FindFfmpeg();
@@ -119,7 +154,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         var output = Path.Combine(_temp, "Encodes", "Long (2021) [x265].mkv");
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t2"), Path.Combine(_layout.LogsRoot, "t2.log"));
         var tools = new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance);
-        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance);
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { MinimumFfmpegMajor = AnyFfmpeg };
 
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var reports = new List<TranscodeProgress>();
@@ -159,7 +194,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         var output = Path.Combine(_temp, "Encodes", "Parts (2024) [x265].mkv");
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t3"), Path.Combine(_layout.LogsRoot, "encodes", "t3.log"));
         var tools = new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance);
-        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { PartLength = TimeSpan.FromSeconds(4) };
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { MinimumFfmpegMajor = AnyFfmpeg, PartLength = TimeSpan.FromSeconds(4) };
         transcoder.PartsOf(plan).ShouldNotBeNull().Count.ShouldBe(3);
 
         // 1. Stop after the first finished part (as closing the app does).
@@ -216,7 +251,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         var plan = TranscodePlanner.Plan(source, TranscodeSettings.Default with { Preset = X265Preset.Slow, Quality = 28 }, new HdrCapabilities(false, false, false)).Value;
         var output = Path.Combine(_temp, "Encodes", "Together (2024) [x265].mkv");
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t5"), Path.Combine(_layout.LogsRoot, "encodes", "t5.log"));
-        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { PartLength = TimeSpan.FromSeconds(6) };
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { MinimumFfmpegMajor = AnyFfmpeg, PartLength = TimeSpan.FromSeconds(6) };
         transcoder.PartsOf(plan).ShouldNotBeNull().Count.ShouldBe(4);
 
         var reports = new List<TranscodeProgress>();
@@ -276,6 +311,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t6"), Path.Combine(_layout.LogsRoot, "encodes", "t6.log"));
         var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance)
         {
+            MinimumFfmpegMajor = AnyFfmpeg,
             PartLength = TimeSpan.FromSeconds(6),
             MeasureAfter = TimeSpan.FromMilliseconds(300),
             MeasureFor = TimeSpan.FromMilliseconds(700),
@@ -329,7 +365,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         PartPolicy.OnePieceReason(plan).ShouldBeNull();
         var output = Path.Combine(_temp, "Encodes", "Gaps (2022) [x265].mkv");
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "t4"), Path.Combine(_layout.LogsRoot, "encodes", "t4.log"));
-        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { PartLength = TimeSpan.FromSeconds(10) };
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { MinimumFfmpegMajor = AnyFfmpeg, PartLength = TimeSpan.FromSeconds(10) };
 
         var outcome = await transcoder.Start(plan, targets, new SyncProgress([]), ct).Completion;
 
@@ -529,7 +565,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
         output.ShouldEndWith("Av1 (2025) [AV1].mkv");
         var targets = new TranscodeTargets(output, OutputNamingPolicy.PartialPath(output), Path.Combine(_layout.TempRoot, "encode", "av1"), Path.Combine(_layout.LogsRoot, "encodes", "av1.log"));
         var tools = new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance);
-        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { PartLength = TimeSpan.FromSeconds(4) };
+        var transcoder = new FfmpegTranscoder(_locator, tools, _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance) { MinimumFfmpegMajor = AnyFfmpeg, PartLength = TimeSpan.FromSeconds(4) };
         transcoder.PartsOf(plan).ShouldNotBeNull().Count.ShouldBe(3);
 
         var outcome = await transcoder.Start(plan, targets, new SyncProgress([]), ct).Completion;
@@ -1014,6 +1050,7 @@ public sealed class TranscodeIntegrationTests : IDisposable
     private FfmpegTranscoder Transcoder(TimeSpan partLength, Func<int, int, double>? firstPictureShift, Func<int, double>? probeShift = null, Func<int, double>? joinedShift = null) =>
         new(_locator, new HelperToolLocator(_locator, _settings, _layout, _runner, NullLogger<HelperToolLocator>.Instance), _runner, _fileSystem, _settings, NullLogger<FfmpegTranscoder>.Instance)
         {
+            MinimumFfmpegMajor = AnyFfmpeg,
             PartLength = partLength,
             FirstPictureShift = firstPictureShift,
             FirstPictureProbeShift = probeShift,

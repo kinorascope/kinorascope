@@ -371,6 +371,14 @@ public sealed partial class HelperToolRow(HelperToolStatus status) : ObservableO
         ? Strings.Settings_ToolMissing
         : $"{Status.Path} ({Status.Source}{(Status.Version is null ? string.Empty : ", " + Status.Version)})";
 
+    /// <summary>Gets a value indicating whether this is an FFmpeg too old to encode with (encodes need FFmpeg 9 or newer).</summary>
+    public bool IsTooOldToEncode => Status.Tool == HelperTool.Ffmpeg && FfmpegVersionPolicy.IsTooOldForEncoding(Status.Version);
+
+    /// <summary>Gets the note on an FFmpeg too old to encode with, or an empty text.</summary>
+    public string TooOldText => IsTooOldToEncode
+        ? string.Format(CultureInfo.CurrentCulture, Strings.Settings_ToolTooOld, FfmpegVersionPolicy.MinimumMajorForEncoding)
+        : string.Empty;
+
     /// <summary>Gets the download button label (newer copy for an existing tool).</summary>
     public string DownloadText => Status.IsAvailable ? Strings.Settings_ToolDownloadNewer : Strings.Settings_ToolDownload;
 }
