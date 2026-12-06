@@ -164,7 +164,7 @@ the queue starts by itself when the last suggestion is ready**, or **Now — bot
 Encodes need **FFmpeg 9 or newer**: FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode. When the FFmpeg
 Kinorascope found is older (for example one installed on your PC earlier), **Start queue** shows the dialog *FFmpeg is too old to
 encode with*: the version and where it was found, and the newest tested FFmpeg with its source, address, size and checksum — as
-[Settings → Media tools](settings.md#helper-tools-of-the-encoder) shows them. **Download FFmpeg … and start** downloads it into the
+[Settings → Media tools](settings.md#helper-tools-of-the-encoder) shows them. **Download and start** downloads it into the
 app's tools folder and starts the queue when it is ready; from then on Kinorascope uses it, and your own FFmpeg stays as it is.
 **Cancel** starts nothing. If you typed an **ffmpeg.exe path** in Settings, a message asks you to enter a newer FFmpeg there or to clear
 the path instead. A development build of FFmpeg without a version number is not refused.

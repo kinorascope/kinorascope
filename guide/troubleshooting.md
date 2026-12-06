@@ -62,7 +62,7 @@ Settings → Media tools).*; capturing frames fails with a similar message about
 … files were not read.* Once FFprobe is there, the next **Scan** or **Sync libraries** reads them.
 
 **An encode fails with *FFmpeg … is too old to encode with*:** encodes need FFmpeg 9 or newer. Click **Start queue** again and
-choose **Download FFmpeg … and start**, or click **Download newer…** in the row **FFmpeg / FFprobe** of Settings → Media tools (see
+choose **Download and start**, or click **Download newer…** in the row **FFmpeg / FFprobe** of Settings → Media tools (see
 [Encode](encode.md#ffmpeg-too-old-to-encode-with)).
 
 **Re-encoding** also needs **MKVToolNix**; the [Encode](encode.md) page cannot put an encode together without it. It is in the same

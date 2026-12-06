@@ -66,7 +66,7 @@ public sealed class FfmpegForEncoding(
             release.Sha256 is null ? Strings.Settings_ToolNoChecksum : Strings.Settings_ToolChecksum, dataFolder.ToolsRoot);
         var question = string.Format(CultureInfo.CurrentCulture, Strings.Encode_FfmpegOldQuestion, ffmpeg.Version, ffmpeg.Path, minimum, release.Version, details);
         if (!await dialogs.ConfirmAsync(Strings.Encode_FfmpegOldTitle, question,
-                string.Format(CultureInfo.CurrentCulture, Strings.Encode_FfmpegOldDownload, release.Version), Strings.Common_Cancel).ConfigureAwait(true))
+                Strings.Encode_FfmpegOldDownload, Strings.Common_Cancel).ConfigureAwait(true))
         {
             logger.LogInformation("Start queue: FFmpeg {Version} not downloaded — the queue did not start", release.Version);
             return false;

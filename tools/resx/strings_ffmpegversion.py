@@ -8,7 +8,7 @@ STRINGS = {
                                 "MP4 film about 43 ms late in the encode.\n\nDownload FFmpeg {3} now and start the queue? It goes into the "
                                 "app's tools folder and is used from then on; your own FFmpeg stays as it is. Scans, checks and graphs work "
                                 "with either.\n\n{4}",
-    "Encode_FfmpegOldDownload": "Download FFmpeg {0} and start",
+    "Encode_FfmpegOldDownload": "Download and start",
     "Encode_FfmpegOldInSettings": "FFmpeg {0}, entered as the FFmpeg path in Settings → Media tools, is too old to encode with: encodes "
                                   "need FFmpeg {1} or newer. Enter a newer FFmpeg there, or clear the path to use one the app downloads.",
     "Encode_FfmpegOldNoRelease": "FFmpeg {0} is too old to encode with: encodes need FFmpeg {1} or newer. The download could not be "

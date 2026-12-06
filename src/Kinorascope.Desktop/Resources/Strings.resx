@@ -942,7 +942,7 @@ It leaves the queue and is no longer shown among the candidates. Excluded keeps 
   <data name="Encode_ExtraParams" xml:space="preserve"><value>Extra x265 parameters</value></data>
   <data name="Encode_ExtraParamsHint" xml:space="preserve"><value>key=value:key=value, e.g. psy-rdoq=2:no-sao. Options that read or write files are not allowed.</value></data>
   <data name="Encode_FfmpegDownloading" xml:space="preserve"><value>Downloading FFmpeg {0} — the queue starts when it is ready.</value></data>
-  <data name="Encode_FfmpegOldDownload" xml:space="preserve"><value>Download FFmpeg {0} and start</value></data>
+  <data name="Encode_FfmpegOldDownload" xml:space="preserve"><value>Download and start</value></data>
   <data name="Encode_FfmpegOldInSettings" xml:space="preserve"><value>FFmpeg {0}, entered as the FFmpeg path in Settings → Media tools, is too old to encode with: encodes need FFmpeg {1} or newer. Enter a newer FFmpeg there, or clear the path to use one the app downloads.</value></data>
   <data name="Encode_FfmpegOldNoRelease" xml:space="preserve"><value>FFmpeg {0} is too old to encode with: encodes need FFmpeg {1} or newer. The download could not be found ({2}) — try again later in Settings → Media tools, or install FFmpeg {1} yourself.</value></data>
   <data name="Encode_FfmpegOldQuestion" xml:space="preserve"><value>Kinorascope found FFmpeg {0} ({1}). Encodes need FFmpeg {2} or newer: FFmpeg 8 plays the AAC sound of an MP4 film about 43 ms late in the encode.

@@ -2773,7 +2773,7 @@ public static class Strings
     /// <summary>Gets the text: Downloading FFmpeg {0} — the queue starts when it is ready.</summary>
     public static string Encode_FfmpegDownloading => Get("Encode_FfmpegDownloading");
 
-    /// <summary>Gets the text: Download FFmpeg {0} and start</summary>
+    /// <summary>Gets the text: Download and start</summary>
     public static string Encode_FfmpegOldDownload => Get("Encode_FfmpegOldDownload");
 
     /// <summary>Gets the text: FFmpeg {0}, entered as the FFmpeg path in Settings → Media tools, is too old to encode with: encodes need FFmpeg {1} or newer. Enter a newer FFmpeg there, or clear the path to use one the app downloads.</summary>
