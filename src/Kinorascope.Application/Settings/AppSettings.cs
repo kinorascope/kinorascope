@@ -271,6 +271,12 @@ public sealed class CandidateListSettings
     /// <summary>Gets or sets a value indicating whether files already in HEVC / AV1 / VP9 are listed.</summary>
     public bool IncludeEfficient { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether films whose expected saving is below Settings → Encode → <em>Required saving</em> are
+    /// listed too (left out by default: <em>Analyse &amp; suggest</em> would not make them smaller by that much anyway).
+    /// </summary>
+    public bool IncludeSmallSaving { get; set; }
+
     /// <summary>Gets or sets the order.</summary>
     public CandidateSort Sort { get; set; } = CandidateSort.Size;
 
@@ -499,6 +505,12 @@ public sealed class CaptureSettings
     /// <summary>Gets or sets the size of the native crop in pixels.</summary>
     public int NativeCropSize { get; set; } = 1024;
 
+    /// <summary>
+    /// Gets or sets how many native crops an FHD/UHD item gets — one each from the sharpest frames, where the frame shows the most detail
+    /// (<see cref="CropPlacementPolicy"/>).
+    /// </summary>
+    public int NativeCropCount { get; set; } = CropPlacementPolicy.DefaultCropCount;
+
     /// <summary>Converts the settings into a frame placement policy.</summary>
     /// <returns>The policy.</returns>
     public FramePlacementPolicy ToPlacementPolicy() =>
@@ -511,7 +523,7 @@ public sealed class ClaudeSettings
     /// <summary>Gets or sets an explicit <c>claude.exe</c> path; <see langword="null"/> enables auto-discovery.</summary>
     public string? CliPathOverride { get; set; }
 
-    /// <summary>Gets or sets the default model alias.</summary>
+    /// <summary>Gets or sets the default model alias — the model of every library whose model is <em>Default</em>.</summary>
     public string DefaultModel { get; set; } = "sonnet";
 
     /// <summary>Gets or sets the model used for second opinions and Precise mode.</summary>

@@ -236,14 +236,67 @@ public sealed class HandlerTests
     }
 
     [Fact]
-    public async Task Capture_adds_a_native_crop_for_uhd_items()
+    public async Task The_users_re_roll_deletes_the_earlier_analyses_with_their_verdicts_and_a_jobs_new_frames_keep_them()
+    {
+        var (_, item) = SeedProbedItem(Profiles.Divx());
+        var report = new AiCallReport(_clock.UtcNow, "m", new TokenUsage(2, 0, 4000, 250, 0), 1_000_000, 0.02, 2700, 2, null);
+        _assessor.Outcomes.Enqueue(VisionAssessmentOutcome.Success(
+            new VisionVerdict(6.0, SourceType.DvdRip, 0.8, QualityFlags.None, "clean SD", [], "claude-opus-5-5", "v3"), report));
+        (await AssessHandler().HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken)).Value.IsSuccess.ShouldBeTrue();
+        await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, ReRoll: true), TestContext.Current.CancellationToken);
+        _store.Analyses.Count.ShouldBe(2, "a job's new frames keep the earlier analysis as history");
+        var earlier = _store.Analyses.Select(a => a.Id).ToList();
+
+        var reRolled = await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, ReRoll: true, DeleteEarlier: true), TestContext.Current.CancellationToken);
+
+        reRolled.Value.DeletedAnalyses.ShouldBe(2);
+        reRolled.Value.DeletedVerdicts.ShouldBe(1);
+        var analysis = _store.Analyses.ShouldHaveSingleItem();
+        analysis.AiVerdicts.ShouldBeEmpty();
+        analysis.FrameRoll.ShouldBe(2, "the next roll after the highest used — new positions, not the first roll's again");
+        _frames.DeletedAnalyses.ShouldBe(earlier, ignoreOrder: true);
+        item.Quality!.AiScore.ShouldBeNull("the new frames are provisional until assessed");
+    }
+
+    [Fact]
+    public async Task Capture_adds_three_native_crops_for_uhd_items_where_their_frames_show_the_most_detail()
     {
         var (_, item) = SeedProbedItem(Profiles.UhdHdr10());
+        var video = item.MainFile.TechnicalProfile!.Video;
+        var (columns, rows) = (video.Width / 32, video.Height / 32);
+        _capture.Map = new DetailMap(columns, rows, [.. Enumerable.Range(0, columns * rows).Select(i => i % columns >= columns * 3 / 4 ? (byte)200 : (byte)0)]);
 
         await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, false), TestContext.Current.CancellationToken);
 
-        _store.Analyses.Single().Frames.Count(f => f.Kind == FrameKind.NativeCrop).ShouldBe(1);
-        _capture.Requests.ShouldContain(r => r.Kind == FrameKind.NativeCrop);
+        var analysis = _store.Analyses.Single();
+        analysis.NativeCrops.Select(c => c.Index).ShouldBe([1, 2, 3]);
+        analysis.NativeCrops.Select(c => c.Timestamp).Distinct().Count().ShouldBe(3, "each from another frame");
+        var crops = _capture.Requests.Where(r => r.Kind == FrameKind.NativeCrop).ToList();
+        crops.Count.ShouldBe(3);
+        crops.ShouldAllBe(r => r.CropAt != null && r.CropAt.Value.X > (video.Width - 1024) / 2, "to the right, where the detail is");
+        _capture.MeasuredImages.Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task An_analysis_with_fewer_crops_gets_the_missing_ones_before_it_is_assessed_and_keeps_its_frames()
+    {
+        var (_, item) = SeedProbedItem(Profiles.UhdHdr10());
+        _settings.Current.Capture.NativeCropCount = 1;
+        await CaptureHandler().HandleAsync(new CaptureFramesCommand(item.Id, false), TestContext.Current.CancellationToken);
+        var analysis = _store.Analyses.Single();
+        var sampled = analysis.SampledFrames.Select(f => f.Timestamp).ToList();
+        analysis.NativeCrops.ShouldHaveSingleItem();
+
+        _settings.Current.Capture.NativeCropCount = 3;
+        var report = new AiCallReport(_clock.UtcNow, "m", new TokenUsage(2, 0, 4000, 250, 0), 1_000_000, 0.02, 2700, 2, null);
+        _assessor.Outcomes.Enqueue(VisionAssessmentOutcome.Success(
+            new VisionVerdict(9.4, SourceType.BluRay, 0.7, QualityFlags.None, "clean", [], "claude-opus-5-5", "v3"), report));
+        (await AssessHandler().HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken)).Value.IsSuccess.ShouldBeTrue();
+
+        _store.Analyses.ShouldHaveSingleItem("no new analysis");
+        analysis.SampledFrames.Select(f => f.Timestamp).ShouldBe(sampled);
+        analysis.NativeCrops.Select(c => c.Index).ShouldBe([1, 2, 3]);
+        _assessor.Requests.ShouldHaveSingleItem().Images.Count(i => i.Kind == FrameKind.NativeCrop).ShouldBe(3);
     }
 
     [Fact]
@@ -272,6 +325,25 @@ public sealed class HandlerTests
         request.Images.Count.ShouldBe(5);
         request.Metadata.Title.ShouldBe("Movie");
         request.Metadata.Year.ShouldBe(2009);
+    }
+
+    [Fact]
+    public async Task A_library_set_to_default_follows_the_default_model_of_the_settings_and_its_own_choice_wins()
+    {
+        var (library, item) = SeedProbedItem(Profiles.Divx());
+        _settings.Current.Claude.DefaultModel = "opus";
+        var report = new AiCallReport(_clock.UtcNow, "m", new TokenUsage(2, 0, 4000, 250, 0), 1_000_000, 0.02, 2700, 2, null);
+        _assessor.Outcomes.Enqueue(VisionAssessmentOutcome.Success(
+            new VisionVerdict(6.0, SourceType.DvdRip, 0.8, QualityFlags.None, "clean SD", [], "claude-opus-5-5", "v2"), report));
+        _assessor.Outcomes.Enqueue(VisionAssessmentOutcome.Success(
+            new VisionVerdict(6.0, SourceType.DvdRip, 0.8, QualityFlags.None, "clean SD", [], "claude-haiku-5-5", "v2"), report));
+
+        library.AnalysisPolicy.ModelAlias.ShouldBeNull("a new library follows the default");
+        (await AssessHandler().HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken)).Value.IsSuccess.ShouldBeTrue();
+        library.ChangeAnalysisPolicy(AnalysisPolicy.Create(AiMode.AllItems, 5, "haiku", LibraryPriority.High, SeriesSamplingMode.OnePerEncodeGroup));
+        (await AssessHandler().HandleAsync(new AssessQualityCommand(item.Id), TestContext.Current.CancellationToken)).Value.IsSuccess.ShouldBeTrue();
+
+        _assessor.Requests.Select(r => r.ModelAlias).ShouldBe(["opus", "haiku"]);
     }
 
     [Fact]

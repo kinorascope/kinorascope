@@ -580,6 +580,14 @@
                                 </Grid>
                                 <Grid Style="{StaticResource Row}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_NativeCropCount}" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBox Style="{StaticResource NumberBox}" HorizontalAlignment="Left" Text="{Binding Settings.Capture.NativeCropCount}" />
+                                        <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_NativeCropCountHint}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_ThumbnailWidth}" />
                                     <ui:TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Text="{Binding Settings.Capture.ThumbnailWidth}" />
                                 </Grid>
@@ -634,7 +642,10 @@
                                     <Grid Style="{StaticResource Row}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Settings_DefaultModel}" />
-                                        <ComboBox Grid.Column="1" Width="160" HorizontalAlignment="Left" ItemsSource="{Binding Models}" SelectedItem="{Binding Settings.Claude.DefaultModel}" />
+                                        <StackPanel Grid.Column="1">
+                                            <ComboBox Width="160" HorizontalAlignment="Left" ItemsSource="{Binding Models}" SelectedItem="{Binding Settings.Claude.DefaultModel}" />
+                                            <TextBlock Style="{StaticResource FieldHint}" Text="{x:Static res:Strings.Settings_DefaultModelHint}" />
+                                        </StackPanel>
                                     </Grid>
                                     <Grid Style="{StaticResource Row}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

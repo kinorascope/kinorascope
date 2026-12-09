@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<GetStorageHistoryHandler>();
         services.AddScoped<QueryCatalogHandler>();
         services.AddScoped<GetMediaItemDetailHandler>();
+        services.AddScoped<InspectMediaItemHandler>();
         services.AddScoped<SetUserVerdictHandler>();
 
         // Analysis

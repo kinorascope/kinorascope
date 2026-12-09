@@ -1150,23 +1150,22 @@ public sealed class JobRunner(IServiceScopeFactory scopeFactory, ISettingsStore 
 
         var library = await services.GetRequiredService<ILibraryRepository>().GetAsync(item.LibraryId, token).ConfigureAwait(false);
         var analysis = await services.GetRequiredService<IQualityAnalysisRepository>().GetCurrentAsync(itemId, token).ConfigureAwait(false);
-        var promptVersion = services.GetRequiredService<IVisionQualityAssessor>().PromptVersion;
         var title = GetJobOverviewHandler.DisplayName(item.Title, item.Episode);
         var firstModel = options.ModelOverride ?? library?.AnalysisPolicy.ModelAlias ?? settings.Current.Claude.DefaultModel;
         if (primaryDoneInJob)
         {
             // The primary verdict was saved before a stop: only a pending escalation is left, never a second primary call.
-            var owed = options.PreciseMode && analysis is not null && NeedsEscalation(analysis, promptVersion);
+            var owed = options.PreciseMode && analysis is not null && NeedsEscalation(analysis);
             return new AiDecision(owed, AiSelectionReason.AlreadyAssessed, title, firstModel, owed);
         }
 
         var (needsAi, reason) = AiSelectionPolicy.Decide(
-            library?.AnalysisPolicy.AiMode ?? Domain.Catalog.AiMode.AllItems, item.TechnicalScore, analysis, promptVersion,
+            library?.AnalysisPolicy.AiMode ?? Domain.Catalog.AiMode.AllItems, item.TechnicalScore, analysis,
             options.SkipAlreadyAssessed, options.ForceReanalysis);
 
         // Precise mode: a verdict that should have been escalated but was not (quota stop, pause, failure) gets its
         // second opinion now instead of being skipped as "already assessed".
-        if (!needsAi && reason == AiSelectionReason.AlreadyAssessed && options.PreciseMode && analysis is not null && NeedsEscalation(analysis, promptVersion))
+        if (!needsAi && reason == AiSelectionReason.AlreadyAssessed && options.PreciseMode && analysis is not null && NeedsEscalation(analysis))
         {
             return new AiDecision(true, AiSelectionReason.Suspect, title, firstModel, true);
         }
@@ -1174,17 +1173,17 @@ public sealed class JobRunner(IServiceScopeFactory scopeFactory, ISettingsStore 
         return new AiDecision(needsAi, reason, title, firstModel, false);
     }
 
-    private bool NeedsEscalation(QualityAnalysis analysis, string promptVersion)
+    /// <summary>The newest primary verdict should have had its second opinion and has none since (any prompt version).</summary>
+    private bool NeedsEscalation(QualityAnalysis analysis)
     {
         var claude = settings.Current.Claude;
-        if (analysis.AiVerdicts.Any(v => v.IsSecondOpinion && v.PromptVersion == promptVersion))
+        var primary = analysis.AiVerdicts.Where(v => !v.IsSecondOpinion).OrderByDescending(v => v.AssessedAtUtc).FirstOrDefault();
+        if (primary is null || analysis.AiVerdicts.Any(v => v.IsSecondOpinion && v.AssessedAtUtc >= primary.AssessedAtUtc))
         {
             return false;
         }
 
-        var primary = analysis.AiVerdicts.Where(v => !v.IsSecondOpinion && v.PromptVersion == promptVersion).OrderByDescending(v => v.AssessedAtUtc).FirstOrDefault();
-        return primary is not null
-               && !IsSameModel(primary.ModelId, claude.PreciseModel)
+        return !IsSameModel(primary.ModelId, claude.PreciseModel)
                && PreciseModePolicy.ShouldEscalate(primary.SourceType, primary.Confidence, false, claude.PreciseConfidenceThreshold);
     }
 

@@ -131,8 +131,9 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="{x:Static res:Strings.Detail_TabTechnical}">
+            <TabItem Header="{x:Static res:Strings.Detail_TabTechnical}" IsSelected="{Binding IsTechnicalTab}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
                     <Border Style="{StaticResource Card}">
                         <ItemsControl ItemsSource="{Binding TechnicalLines}">
                             <ItemsControl.ItemTemplate>
@@ -155,6 +156,37 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Border>
+                    <!-- Everything the file says about itself: read from the file when the tab is shown, nothing stored -->
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static res:Strings.FileDetails_Title}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource Footnote}" Margin="0,2,0,8" Text="{x:Static res:Strings.FileDetails_Hint}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Footnote}" Text="{Binding FileDetailsStatus}" TextWrapping="Wrap"
+                                       Visibility="{Binding FileDetailsStatus, Converter={StaticResource Visibility}}" />
+                            <ItemsControl ItemsSource="{Binding FileDetailLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PropertyLine}">
+                                        <Grid x:Name="Line" Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="230" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="Label" Text="{Binding Label}" Style="{StaticResource CardCaption}" TextWrapping="Wrap" Margin="0,0,10,0" />
+                                            <TextBlock x:Name="Value" Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                                <Setter TargetName="Line" Property="Margin" Value="0,10,0,2" />
+                                                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                                                <Setter TargetName="Value" Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
@@ -181,6 +213,15 @@
                                                 <Run Text="{Binding PromptVersion, Mode=OneWay, StringFormat={x:Static res:Strings.Detail_PromptVersion}}" />
                                                 <Run Text=" · " />
                                                 <Run Text="{Binding AssessedAtUtc, Mode=OneWay, Converter={StaticResource LocalTime}}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource CardCaption}" Margin="0,0,0,6" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       Visibility="{Binding IsEffective, Converter={StaticResource Visibility}}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{x:Static res:Strings.Detail_VerdictCounts}">
+                                                        <Binding Path="EffectiveOf" />
+                                                        <Binding Path="EffectiveAiScore" />
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
                                             </TextBlock>
                                             <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" />
                                             <TextBlock Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="{Binding Flags, Converter={StaticResource QualityFlags}}" TextWrapping="Wrap" />

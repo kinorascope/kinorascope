@@ -116,7 +116,7 @@
   <data name="Analysis_ScopeClearSelection" xml:space="preserve"><value>Use libraries instead</value></data>
   <data name="Analysis_ScopeSelection" xml:space="preserve"><value>{0:N0} items chosen in the catalogue</value></data>
   <data name="Analysis_SelectionJobName" xml:space="preserve"><value>Selection of {0:N0} items</value></data>
-  <data name="Analysis_SkipAssessed" xml:space="preserve"><value>Skip items that already have an AI verdict (same prompt version)</value></data>
+  <data name="Analysis_SkipAssessed" xml:space="preserve"><value>Skip items that already have an AI verdict</value></data>
   <data name="Analysis_StageAi" xml:space="preserve"><value>AI assessment</value></data>
   <data name="Analysis_StageAiOption" xml:space="preserve"><value>AI assessment (library AI mode decides which items)</value></data>
   <data name="Analysis_StageCapture" xml:space="preserve"><value>Capture &amp; metrics</value></data>
@@ -774,6 +774,7 @@ Nothing is sent until you agree. You can turn Claude off at any time in Settings
   <data name="Detail_Tonemapped" xml:space="preserve"><value>HDR tonemapped ({0})</value></data>
   <data name="Detail_VerdictBad" xml:space="preserve"><value>Confirmed bad</value></data>
   <data name="Detail_VerdictClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Detail_VerdictCounts" xml:space="preserve"><value>Counts for the score — the middle of this model's verdicts with this question ({0}); AI score {1:0.0}</value></data>
   <data name="Detail_VerdictHeader" xml:space="preserve"><value>Your verdict</value></data>
   <data name="Detail_VerdictIgnore" xml:space="preserve"><value>Ignore</value></data>
   <data name="Detail_VerdictNote" xml:space="preserve"><value>Note</value></data>
@@ -867,13 +868,15 @@ Both at the same time: the analysis starts now; both are slower and the analysis
   <data name="Encode_CancelText" xml:space="preserve"><value>The encode stops and its unfinished file and the finished parts are removed (to keep them, use Stop – continue later). The original is not touched. The queue continues with the next film.</value></data>
   <data name="Encode_CancelTitle" xml:space="preserve"><value>Cancel the current encode?</value></data>
   <data name="Encode_CancelYes" xml:space="preserve"><value>Cancel the encode</value></data>
-  <data name="Encode_CandidateCompact" xml:space="preserve"><value>{0} · {1} {2} · saves ≈ {3:0.0} GB</value></data>
+  <data name="Encode_CandidateCompact" xml:space="preserve"><value>{0} · {1} · saves ≈ {2} ({3:0} %)</value></data>
   <data name="Encode_CandidateInQueue" xml:space="preserve"><value> · in the queue</value></data>
-  <data name="Encode_CandidateSaving" xml:space="preserve"><value>Expected saving ≈ {0:0.0} GB (to ≈ {1:0.0} GB)</value></data>
+  <data name="Encode_CandidateSaving" xml:space="preserve"><value>Expected saving ≈ {0} ({2:0} %, to ≈ {1})</value></data>
+  <data name="Encode_CandidateSeason" xml:space="preserve"><value>{0} · season {1} · {2} episodes</value></data>
   <data name="Encode_CandidatesFirst" xml:space="preserve"><value> — the first {0:N0} are listed</value></data>
   <data name="Encode_CandidatesHint" xml:space="preserve"><value>Films where re-encoding pays off (H.264 / MPEG-2 / VC-1, lossless or DTS audio). Tick films and add them to the queue.</value></data>
   <data name="Encode_CandidatesRefresh" xml:space="preserve"><value>Read the candidates again (the list also follows a sync, the queue and finished encodes by itself)</value></data>
-  <data name="Encode_CandidatesSummary" xml:space="preserve"><value>{0:N0} films · {1:N0} GB · expected saving ≈ {2:N0} GB</value></data>
+  <data name="Encode_CandidatesSmallSavingHidden" xml:space="preserve"><value> · {0:N0} saving under {1:0} % not listed</value></data>
+  <data name="Encode_CandidatesSummary" xml:space="preserve"><value>{0:N0} films and episodes in {1:N0} rows · {2:N0} GB · expected saving ≈ {3:N0} GB</value></data>
   <data name="Encode_ChangeFolder" xml:space="preserve"><value>Change…</value></data>
   <data name="Encode_Chapters" xml:space="preserve"><value>{0} chapters</value></data>
   <data name="Encode_ChartLegend" xml:space="preserve"><value>{0} CRF search|{1} CRF search|test segments|other speeds</value></data>
@@ -1117,6 +1120,8 @@ The Encode page shows what is wrong with each one: keep a file you compared and 
   <data name="Encode_SampleOne" xml:space="preserve"><value>sample {0}</value></data>
   <data name="Encode_SampleRange" xml:space="preserve"><value>samples {0}–{1}</value></data>
   <data name="Encode_SaveScopeNote" xml:space="preserve"><value>Save keeps this film's settings — only this film. Ticked tracks and languages are saved at once; Accept and Use save at once too. Films added later start with the defaults in Settings → Encode.</value></data>
+  <data name="Encode_SeasonEncodedBefore" xml:space="preserve"><value>{0} of these episodes were encoded before (see the history).</value></data>
+  <data name="Encode_SeasonInQueue" xml:space="preserve"><value>{0} of these episodes are in the encode queue already.</value></data>
   <data name="Encode_Segment" xml:space="preserve"><value>Test segment</value></data>
   <data name="Encode_SegmentCancelled" xml:space="preserve"><value>The test segment was cancelled.</value></data>
   <data name="Encode_SegmentHint" xml:space="preserve"><value>Encode a short part of the film with these settings before the whole film: the size and time are projected onto the film, VMAF shows the quality, Compare shows the frames.</value></data>
@@ -1132,6 +1137,8 @@ The Encode page shows what is wrong with each one: keep a file you compared and 
   <data name="Encode_ShowEfficientHint" xml:space="preserve"><value>Files already in HEVC / AV1 — re-encoding loses a generation of quality for a small saving</value></data>
   <data name="Encode_ShowHdr" xml:space="preserve"><value>HDR / Dolby Vision</value></data>
   <data name="Encode_ShowHdrHint" xml:space="preserve"><value>HDR10, HDR10+ and Dolby Vision files</value></data>
+  <data name="Encode_ShowSmallSaving" xml:space="preserve"><value>Saving under {0:0} %</value></data>
+  <data name="Encode_ShowSmallSavingHint" xml:space="preserve"><value>Also list films expected to save less than {0:0} % of their size (Settings → Encode → Required saving): Analyse &amp; suggest would not make them that much smaller. The estimate is rough — the analysis measures it.</value></data>
   <data name="Encode_SortDirectionHint" xml:space="preserve"><value>Largest / newest / Z first, or the other way round</value></data>
   <data name="Encode_SortLabel" xml:space="preserve"><value>Sort:</value></data>
   <data name="Encode_SortSaving" xml:space="preserve"><value>Expected saving</value></data>
@@ -1306,6 +1313,53 @@ If you close Kinorascope, the encode stops. Nothing is lost: the finished parts 
   <data name="Feature_FilmLengthCheck" xml:space="preserve"><value>Length of films (Health)</value></data>
   <data name="Feature_FilmSeries" xml:space="preserve"><value>Missing films of a film series (Film series)</value></data>
   <data name="Feature_SeriesCompleteness" xml:space="preserve"><value>Missing episodes (Completeness)</value></data>
+  <data name="FileDetails_Hint" xml:space="preserve"><value>Read from the file now, when this tab is shown — nothing is stored. Tags are listed as the file names them.</value></data>
+  <data name="FileDetails_Reading" xml:space="preserve"><value>Reading the file…</value></data>
+  <data name="FileDetails_Title" xml:space="preserve"><value>Everything the file says</value></data>
+  <data name="FileFact_AllSettings" xml:space="preserve"><value>All settings</value></data>
+  <data name="FileFact_AspectRatio" xml:space="preserve"><value>Aspect ratio</value></data>
+  <data name="FileFact_BitDepth" xml:space="preserve"><value>Bit depth</value></data>
+  <data name="FileFact_Bitrate" xml:space="preserve"><value>Bitrate</value></data>
+  <data name="FileFact_Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="FileFact_Chapter" xml:space="preserve"><value>Chapter</value></data>
+  <data name="FileFact_ChromaLocation" xml:space="preserve"><value>Chroma location</value></data>
+  <data name="FileFact_Codec" xml:space="preserve"><value>Codec</value></data>
+  <data name="FileFact_Colour" xml:space="preserve"><value>Colour</value></data>
+  <data name="FileFact_ContentLightLevel" xml:space="preserve"><value>HDR light level</value></data>
+  <data name="FileFact_Delay" xml:space="preserve"><value>Delay</value></data>
+  <data name="FileFact_DolbyVision" xml:space="preserve"><value>Dolby Vision</value></data>
+  <data name="FileFact_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="FileFact_Encoder" xml:space="preserve"><value>Encoder</value></data>
+  <data name="FileFact_FieldOrder" xml:space="preserve"><value>Field order</value></data>
+  <data name="FileFact_FileName" xml:space="preserve"><value>File name</value></data>
+  <data name="FileFact_Flags" xml:space="preserve"><value>Flags</value></data>
+  <data name="FileFact_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="FileFact_FrameCount" xml:space="preserve"><value>Frames</value></data>
+  <data name="FileFact_FrameRate" xml:space="preserve"><value>Frame rate</value></data>
+  <data name="FileFact_Hdr10Plus" xml:space="preserve"><value>HDR10+</value></data>
+  <data name="FileFact_KeySettings" xml:space="preserve"><value>Settings that shape the picture</value></data>
+  <data name="FileFact_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="FileFact_Level" xml:space="preserve"><value>Level</value></data>
+  <data name="FileFact_MasteringDisplay" xml:space="preserve"><value>HDR mastering display</value></data>
+  <data name="FileFact_MaximumBitrate" xml:space="preserve"><value>Maximum bitrate</value></data>
+  <data name="FileFact_MimeType" xml:space="preserve"><value>Type</value></data>
+  <data name="FileFact_PixelFormat" xml:space="preserve"><value>Pixel format</value></data>
+  <data name="FileFact_Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="FileFact_RateControl" xml:space="preserve"><value>Rate control</value></data>
+  <data name="FileFact_Resolution" xml:space="preserve"><value>Resolution</value></data>
+  <data name="FileFact_SampleRate" xml:space="preserve"><value>Sample rate</value></data>
+  <data name="FileFact_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="FileFact_StreamSize" xml:space="preserve"><value>Stream size</value></data>
+  <data name="FileFact_Title" xml:space="preserve"><value>Title</value></data>
+  <data name="FileFact_WritingLibrary" xml:space="preserve"><value>Writing library</value></data>
+  <data name="FileSection_Attachment" xml:space="preserve"><value>Attachment {0}</value></data>
+  <data name="FileSection_Audio" xml:space="preserve"><value>Audio {0}</value></data>
+  <data name="FileSection_Chapters" xml:space="preserve"><value>Chapters</value></data>
+  <data name="FileSection_Data" xml:space="preserve"><value>Other stream {0}</value></data>
+  <data name="FileSection_Encoder" xml:space="preserve"><value>Video encoder (as written into the video)</value></data>
+  <data name="FileSection_General" xml:space="preserve"><value>File</value></data>
+  <data name="FileSection_Subtitle" xml:space="preserve"><value>Subtitles {0}</value></data>
+  <data name="FileSection_Video" xml:space="preserve"><value>Video {0}</value></data>
   <data name="FilmSeries_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="FilmSeries_Candidates" xml:space="preserve"><value>TMDB candidates</value></data>
   <data name="FilmSeries_Check" xml:space="preserve"><value>Check films</value></data>
@@ -1541,6 +1595,7 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Libraries_Kind" xml:space="preserve"><value>Kind</value></data>
   <data name="Libraries_LastScan" xml:space="preserve"><value>Last scan: {0}</value></data>
   <data name="Libraries_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Libraries_ModelDefault" xml:space="preserve"><value>Default ({0})</value></data>
   <data name="Libraries_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Libraries_NeverScanned" xml:space="preserve"><value>Never scanned</value></data>
   <data name="Libraries_NotProbed" xml:space="preserve"><value>FFprobe was not found, so {0} files were not read. Download it in Settings → Media tools — the next scan reads them.</value></data>
@@ -1728,6 +1783,10 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Quota_ResetsAt" xml:space="preserve"><value>resets {0}</value></data>
   <data name="Quota_Unknown" xml:space="preserve"><value>Quota unknown — no Claude call yet</value></data>
   <data name="Quota_Weekly" xml:space="preserve"><value>Week</value></data>
+  <data name="ReRoll_CatalogQuestion" xml:space="preserve"><value>New frames replace the current ones of the selected titles ({0}). Their earlier frames and AI verdicts are deleted — titles with a verdict: {1}. This cannot be undone.</value></data>
+  <data name="ReRoll_FilmQuestion" xml:space="preserve"><value>New frames replace the current ones. The current frames and their AI verdicts ({0}) are deleted, together with the earlier frame sets ({1}) and their verdicts. This cannot be undone — the new frames need a new verdict.</value></data>
+  <data name="ReRoll_Title" xml:space="preserve"><value>Re-roll frames?</value></data>
+  <data name="ReRoll_Yes" xml:space="preserve"><value>Re-roll and delete</value></data>
   <data name="Report_ByIssue" xml:space="preserve"><value>Open a GitHub issue</value></data>
   <data name="Report_ByMail" xml:space="preserve"><value>Send by e-mail</value></data>
   <data name="Report_Close" xml:space="preserve"><value>Close</value></data>
@@ -1812,6 +1871,7 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Settings_DataFolderChanged" xml:space="preserve"><value>Data folder changed to {0}. Restart Kinorascope to use it.</value></data>
   <data name="Settings_DataFolderHint" xml:space="preserve"><value>Database, frames, logs and exports live here. Changing it requires a restart.</value></data>
   <data name="Settings_DefaultModel" xml:space="preserve"><value>Default model</value></data>
+  <data name="Settings_DefaultModelHint" xml:space="preserve"><value>The model of every library set to Default on the Libraries page — a library can choose its own model there. Second opinions use the precise model below.</value></data>
   <data name="Settings_DoviToolPath" xml:space="preserve"><value>dovi_tool.exe</value></data>
   <data name="Settings_Effort" xml:space="preserve"><value>Effort</value></data>
   <data name="Settings_EncodeAimItem" xml:space="preserve"><value>{0} {1:+0.0#;-0.0#;0}</value></data>
@@ -1895,6 +1955,8 @@ The file is a {2} file. This is the only change Kinorascope makes in a library: 
   <data name="Settings_MetadataLanguageHint" xml:space="preserve"><value>TMDB language code, e.g. en-US or sr-RS.</value></data>
   <data name="Settings_MkvToolNixFolder" xml:space="preserve"><value>MKVToolNix folder</value></data>
   <data name="Settings_NativeCrop" xml:space="preserve"><value>Native 1:1 crop for 1080p/2160p</value></data>
+  <data name="Settings_NativeCropCount" xml:space="preserve"><value>Native crops per film</value></data>
+  <data name="Settings_NativeCropCountHint" xml:space="preserve"><value>1–5 (3 by default): one from each of the sharpest frames, where the frame shows the most detail. More crops judge the detail of a 1080p or 2160p film more surely and cost more usage per verdict.</value></data>
   <data name="Settings_NativeCropSize" xml:space="preserve"><value>Native crop size (px)</value></data>
   <data name="Settings_OpenDataFolder" xml:space="preserve"><value>Open data folder</value></data>
   <data name="Settings_OpenLogs" xml:space="preserve"><value>Open log folder</value></data>

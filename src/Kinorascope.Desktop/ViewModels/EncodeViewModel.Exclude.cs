@@ -103,16 +103,17 @@ public sealed partial class EncodeViewModel
             return;
         }
 
-        var model = new RemovalListModel(string.Format(CultureInfo.CurrentCulture, Strings.Encode_ExcludeListQuestion, rows.Count), null,
-            [.. rows.Select(row => new RemovalListRow(row.Candidate.Title, row.CompactText, row.Candidate.Path, null, null))]);
+        var ticked = rows.SelectMany(row => row.Candidates).ToList();
+        var model = new RemovalListModel(string.Format(CultureInfo.CurrentCulture, Strings.Encode_ExcludeListQuestion, ticked.Count), null,
+            [.. ticked.Select(file => new RemovalListRow(file.Title, EncodeCandidateRow.FileText(file), file.Path, null, null))]);
         if (!await _dialogs.ConfirmAsync(Strings.Encode_ExcludeTitle, model, Strings.Encode_ExcludeYes, Strings.Common_Cancel).ConfigureAwait(true))
         {
             return;
         }
 
-        var files = rows.Select(row => new ExcludedFile(row.Candidate.ItemId, row.Candidate.Title, row.Candidate.Path, row.Candidate.SizeBytes)).ToList();
+        var files = ticked.Select(file => new ExcludedFile(file.ItemId, file.Title, file.Path, file.SizeBytes)).ToList();
         await ExcludeAsync(() => _runner.RunAsync<ExcludeFilesHandler, int>(handler => handler.HandleAsync(new ExcludeFilesCommand(files), CancellationToken.None)),
-            rows.Any(row => row.Candidate.InQueue)).ConfigureAwait(true);
+            ticked.Any(file => file.InQueue)).ConfigureAwait(true);
     }
 
     /// <summary>Takes the ticked excluded films back among the candidates.</summary>

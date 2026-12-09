@@ -98,8 +98,9 @@ public sealed class ScoringPolicy
     /// <param name="metrics">Metrics score, when frames were captured.</param>
     /// <param name="verdict">The effective AI verdict, when assessed.</param>
     /// <param name="weights">Library weights.</param>
+    /// <param name="aiScore">The AI score to blend, when it is not the verdict's own (the median of several verdicts).</param>
     /// <returns>The result, or <see langword="null"/> when there is nothing to score.</returns>
-    public ScoringResult? Compute(QualityScore? technical, QualityScore? metrics, AiVerdict? verdict, ScoringWeights weights)
+    public ScoringResult? Compute(QualityScore? technical, QualityScore? metrics, AiVerdict? verdict, ScoringWeights weights, QualityScore? aiScore = null)
     {
         ArgumentNullException.ThrowIfNull(weights);
         if (verdict is null)
@@ -118,7 +119,8 @@ public sealed class ScoringPolicy
                 provisionalScore, Bands.Classify(provisionalScore), true, provisionalScore.Tenths <= CamSuspectScoreTenths, provisionalBreakdown);
         }
 
-        var blended = Blend((verdict.Score, weights.Ai), (technical, weights.Technical), (metrics, weights.Metrics))!.Value;
+        var ai = aiScore ?? verdict.Score;
+        var blended = Blend((ai, weights.Ai), (technical, weights.Technical), (metrics, weights.Metrics))!.Value;
         var final = QualityScore.Clamp(blended);
         var isConfident = verdict.Confidence >= CamConfidenceThreshold;
         double? capApplied = null;
@@ -130,7 +132,7 @@ public sealed class ScoringPolicy
 
         var isCamSource = isConfident && verdict.SourceType is SourceType.Cam or SourceType.Telesync;
         var breakdown = new ScoreBreakdown(
-            Version, false, technical?.Value, metrics?.Value, verdict.Score.Value, verdict.SourceType, verdict.Confidence, verdict.ModelId,
+            Version, false, technical?.Value, metrics?.Value, ai.Value, verdict.SourceType, verdict.Confidence, verdict.ModelId,
             weights.Ai, weights.Technical, weights.Metrics, blended, capApplied, final.Value);
         return new ScoringResult(final, Bands.Classify(final), false, isCamSource || final.Tenths <= CamSuspectScoreTenths, breakdown);
     }

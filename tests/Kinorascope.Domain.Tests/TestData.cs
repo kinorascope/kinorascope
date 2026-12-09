@@ -54,8 +54,9 @@ internal static class TestData
     public static MediaItem Movie(string folder = "Hazelmere Rise (1979)", params string[] fileNames) =>
         MediaItem.Discover(LibraryId.New(), MovieCandidate(folder, fileNames.Length == 0 ? [$"{folder}.avi"] : fileNames), Now);
 
-    public static AiVerdict Verdict(double score, SourceType sourceType, double confidence = 0.9, string model = "claude-sonnet-5-5", DateTime? at = null) =>
-        AiVerdict.Create(QualityScore.From(score), sourceType, confidence, QualityFlags.None, "test", null, model, "v1", false, null, at ?? Now);
+    public static AiVerdict Verdict(double score, SourceType sourceType, double confidence = 0.9, string model = "claude-sonnet-5-5", DateTime? at = null,
+        string prompt = "v1") =>
+        AiVerdict.Create(QualityScore.From(score), sourceType, confidence, QualityFlags.None, "test", null, model, prompt, false, null, at ?? Now);
 
     public static MetricsEvaluation Metrics(double score, double lowestLuma = 8, double range = 200) =>
         new(score, 5, 1.8, 5.2, lowestLuma + 2, lowestLuma, range, 9.0, 6.0, 7.0, 0, 0, MetricsScoringPolicy.Version);

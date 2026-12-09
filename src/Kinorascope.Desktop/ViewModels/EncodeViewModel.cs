@@ -174,6 +174,18 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     public partial bool ShowEfficient { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether films expected to save less than Settings → Encode → <em>Required saving</em> are listed.</summary>
+    [ObservableProperty]
+    public partial bool ShowSmallSaving { get; set; }
+
+    /// <summary>Gets the tick's text: the required saving of the settings.</summary>
+    public string ShowSmallSavingText => string.Format(CultureInfo.CurrentCulture, Strings.Encode_ShowSmallSaving, RequiredSavingPercent);
+
+    /// <summary>Gets the tick's tooltip.</summary>
+    public string ShowSmallSavingHint => string.Format(CultureInfo.CurrentCulture, Strings.Encode_ShowSmallSavingHint, RequiredSavingPercent);
+
+    private double RequiredSavingPercent => _settings.Current.Encode?.RequiredSavingPercent ?? SuggestionPolicy.DefaultRequiredSavingPercent;
+
     /// <summary>Gets the orders of the candidate list.</summary>
     public IReadOnlyList<Option<CandidateSort>> CandidateSorts { get; } =
     [
@@ -1107,6 +1119,8 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
 
     partial void OnShowEfficientChanged(bool value) => CandidateChoiceChanged();
 
+    partial void OnShowSmallSavingChanged(bool value) => CandidateChoiceChanged();
+
     partial void OnSelectedCandidateSortChanged(Option<CandidateSort>? value) => CandidateChoiceChanged();
 
     partial void OnSortDescendingChanged(bool value)
@@ -1132,6 +1146,7 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
             Show4K = groups.Contains(ResolutionClass.Uhd2160);
             ShowHdr = choice.IncludeHdr;
             ShowEfficient = choice.IncludeEfficient;
+            ShowSmallSaving = choice.IncludeSmallSaving;
             SelectedCandidateSort = CandidateSorts.FirstOrDefault(option => option.Value == choice.Sort) ?? CandidateSorts[0];
             SortDescending = choice.Descending;
         }
@@ -1147,6 +1162,7 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
             .Where(pair => pair.Item1).Select(pair => pair.Item2)],
         IncludeHdr = ShowHdr,
         IncludeEfficient = ShowEfficient,
+        IncludeSmallSaving = ShowSmallSaving,
         Sort = SelectedCandidateSort?.Value ?? CandidateSort.Size,
         Descending = SortDescending,
     };
@@ -1180,23 +1196,36 @@ public sealed partial class EncodeViewModel : PageViewModel, IDisposable
 
     private void FillCandidates()
     {
-        var ticked = Candidates.Where(row => row.IsSelected).Select(row => row.Candidate.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var listed = CandidateList.Apply(_allCandidates, CandidateChoice());
-        Candidates.Clear();
-        foreach (var candidate in listed.Take(MaxCandidateRows))
+        var ticked = Candidates.Where(row => row.IsSelected).Select(row => row.Group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var choice = CandidateChoice();
+        var required = RequiredSavingPercent;
+        var listed = CandidateList.Apply(_allCandidates, choice, required);
+        var hidden = ShowSmallSaving ? 0 : CandidateList.Apply(_allCandidates, new CandidateListSettings
         {
-            Candidates.Add(new EncodeCandidateRow(candidate) { IsSelected = ticked.Contains(candidate.Path) });
+            Resolutions = choice.Resolutions,
+            IncludeHdr = choice.IncludeHdr,
+            IncludeEfficient = choice.IncludeEfficient,
+            IncludeSmallSaving = true,
+        }).Count - listed.Count;
+        OnPropertyChanged(nameof(ShowSmallSavingText));
+        OnPropertyChanged(nameof(ShowSmallSavingHint));
+        var rows = CandidateList.Group(listed, choice);
+        Candidates.Clear();
+        foreach (var row in rows.Take(MaxCandidateRows))
+        {
+            Candidates.Add(new EncodeCandidateRow(row) { IsSelected = ticked.Contains(row.Key) });
         }
 
         CandidatesSummary = string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidatesSummary,
-                listed.Count, listed.Sum(candidate => candidate.SizeBytes) / 1e9, listed.Sum(candidate => candidate.Estimate.ExpectedSavingBytes) / 1e9) +
-            (listed.Count > MaxCandidateRows ? string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidatesFirst, MaxCandidateRows) : string.Empty);
+                listed.Count, rows.Count, listed.Sum(candidate => candidate.SizeBytes) / 1e9, listed.Sum(candidate => candidate.Estimate.ExpectedSavingBytes) / 1e9) +
+            (rows.Count > MaxCandidateRows ? string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidatesFirst, MaxCandidateRows) : string.Empty) +
+            (hidden > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidatesSmallSavingHidden, hidden, required) : string.Empty);
     }
 
     [RelayCommand]
     private Task AddSelectedCandidatesAsync()
     {
-        var items = Candidates.Where(row => row.IsSelected).Select(row => row.Candidate.ItemId).Distinct().ToList();
+        var items = Candidates.Where(row => row.IsSelected).SelectMany(row => row.Candidates).Select(candidate => candidate.ItemId).Distinct().ToList();
         return items.Count == 0 ? Task.CompletedTask : AddAsync(items, []);
     }
 
@@ -1947,29 +1976,90 @@ internal static class EncodeProgressText
             : string.Format(CultureInfo.CurrentCulture, Strings.Encode_PartLabel, diagnostics.Part, diagnostics.Parts);
 }
 
-/// <summary>One candidate row.</summary>
-/// <param name="candidate">The candidate.</param>
-public sealed partial class EncodeCandidateRow(TranscodeCandidate candidate) : ObservableObject
+/// <summary>One candidate row: a film (or a lone episode), or the listed episodes of one season together — ticked, queued and left out as one.</summary>
+/// <param name="group">The row.</param>
+public sealed partial class EncodeCandidateRow(CandidateGroup group) : ObservableObject
 {
-    /// <summary>Gets the candidate.</summary>
-    public TranscodeCandidate Candidate { get; } = candidate;
+    /// <summary>Gets the row.</summary>
+    public CandidateGroup Group { get; } = group;
+
+    /// <summary>Gets the row's files (a season's episodes).</summary>
+    public IReadOnlyList<TranscodeCandidate> Candidates => Group.Files;
+
+    /// <summary>Gets the first file (the film of a single row).</summary>
+    public TranscodeCandidate Candidate => Group.Files[0];
 
     /// <summary>Gets or sets a value indicating whether the row is ticked for queuing.</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
 
-    /// <summary>Gets the size text.</summary>
-    public string SizeText => $"{Candidate.SizeBytes / 1e9:0.00} GB";
+    /// <summary>Gets the title: the film or episode, or <em>Show · season N · M episodes</em>.</summary>
+    public string Title => Group.IsSeason
+        ? string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidateSeason, Group.Show, Group.Season, Group.Files.Count)
+        : Candidate.Title;
 
-    /// <summary>Gets the expected saving text.</summary>
-    public string SavingText => string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidateSaving, Candidate.Estimate.ExpectedSavingBytes / 1e9, Candidate.Estimate.ExpectedBytes / 1e9);
+    /// <summary>Gets the video badge and codec (each kind once for a season: <c>720p h264 / 1080p h264</c>).</summary>
+    public string FormatText => string.Join(" / ", Group.Files.Select(file => $"{file.FormatLabel} {file.VideoCodec}").Distinct(StringComparer.OrdinalIgnoreCase));
 
-    /// <summary>Gets the "in the queue" or "encoded before" note, or the warning of a hidden kind.</summary>
-    public string? Note => Candidate.InQueue ? Strings.Encode_InQueue : Candidate.EncodedBefore ? Strings.Encode_EncodedBefore : Candidate.Estimate.Warning;
+    /// <summary>Gets the sound (the first two kinds of a season, then …).</summary>
+    public string AudioText
+    {
+        get
+        {
+            var kinds = Group.Files.Select(file => file.AudioSummary).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            return string.Join(" / ", kinds.Take(2)) + (kinds.Count > 2 ? " / …" : string.Empty);
+        }
+    }
 
-    /// <summary>Gets the one line of the compact list: size, format and the expected saving; a note shows as ⚠.</summary>
-    public string CompactText => string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidateCompact, SizeText, Candidate.FormatLabel, Candidate.VideoCodec,
-        Candidate.Estimate.ExpectedSavingBytes / 1e9) + (Candidate.InQueue ? Strings.Encode_CandidateInQueue : Note is null ? string.Empty : " · ⚠");
+    /// <summary>Gets the size text (MB under a gigabyte).</summary>
+    public string SizeText => Format.CandidateSize(Group.SizeBytes);
+
+    /// <summary>Gets the expected saving text with its share of the size.</summary>
+    public string SavingText => string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidateSaving,
+        Format.CandidateSize(Group.SavingBytes), Format.CandidateSize(Group.ExpectedBytes), Group.SavingPercent);
+
+    /// <summary>Gets the "in the queue" or "encoded before" note (counted for a season), or the warning of a hidden kind.</summary>
+    public string? Note
+    {
+        get
+        {
+            if (!Group.IsSeason)
+            {
+                return Candidate.InQueue ? Strings.Encode_InQueue : Candidate.EncodedBefore ? Strings.Encode_EncodedBefore : Candidate.Estimate.Warning;
+            }
+
+            var queued = Group.Files.Count(file => file.InQueue);
+            var encoded = Group.Files.Count(file => file.EncodedBefore);
+            var notes = new List<string>();
+            if (queued > 0)
+            {
+                notes.Add(string.Format(CultureInfo.CurrentCulture, Strings.Encode_SeasonInQueue, queued));
+            }
+
+            if (encoded > 0)
+            {
+                notes.Add(string.Format(CultureInfo.CurrentCulture, Strings.Encode_SeasonEncodedBefore, encoded));
+            }
+
+            if (Group.Files.Select(file => file.Estimate.Warning).FirstOrDefault(warning => warning is not null) is { } warning)
+            {
+                notes.Add(warning);
+            }
+
+            return notes.Count == 0 ? null : string.Join(" ", notes);
+        }
+    }
+
+    /// <summary>Gets the one line of the compact list: size, format and the expected saving with its share; a note shows as ⚠.</summary>
+    public string CompactText => string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidateCompact, SizeText, FormatText,
+        Format.CandidateSize(Group.SavingBytes), Group.SavingPercent) + (Group.Files.Any(file => file.InQueue) ? Strings.Encode_CandidateInQueue : Note is null ? string.Empty : " · ⚠");
+
+    /// <summary>The compact line of one file (the list shown before files are left out).</summary>
+    /// <param name="file">The file.</param>
+    /// <returns>The text.</returns>
+    internal static string FileText(TranscodeCandidate file) => string.Format(CultureInfo.CurrentCulture, Strings.Encode_CandidateCompact,
+        Format.CandidateSize(file.SizeBytes), $"{file.FormatLabel} {file.VideoCodec}", Format.CandidateSize(file.Estimate.ExpectedSavingBytes),
+        file.Estimate.SavingPercent(file.SizeBytes));
 }
 
 /// <summary>Formatting helpers of the Encode page.</summary>
@@ -1988,6 +2078,14 @@ internal static class Format
     /// <returns>The text.</returns>
     public static string Clock(TimeSpan value) =>
         value.TotalHours >= 1 ? value.ToString(@"h\:mm\:ss", CultureInfo.CurrentCulture) : value.ToString(@"m\:ss", CultureInfo.CurrentCulture);
+
+    /// <summary>Formats a candidate's size or saving: <c>1.51 GB</c> from a gigabyte, <c>106 MB</c> below (0.04 GB read as <c>0.0 GB</c>).</summary>
+    /// <param name="bytes">The bytes.</param>
+    /// <returns>The text.</returns>
+    public static string CandidateSize(long bytes) =>
+        bytes >= 1_000_000_000 ? string.Format(CultureInfo.CurrentCulture, "{0:0.00} GB", bytes / 1e9)
+        : bytes >= 1_000_000 ? string.Format(CultureInfo.CurrentCulture, "{0:0} MB", bytes / 1e6)
+        : string.Format(CultureInfo.CurrentCulture, "{0:0} kB", Math.Max(bytes, 0) / 1e3);
 
     /// <summary>Formats a size as <c>7.00 GB</c>, a small one as <c>6.5 MB</c> or <c>90 kB</c> (a subtitle track).</summary>
     /// <param name="bytes">The bytes.</param>

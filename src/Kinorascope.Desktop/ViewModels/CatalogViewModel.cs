@@ -274,7 +274,19 @@ public sealed partial class CatalogViewModel : PageViewModel
     private Task CaptureFramesAsync() => RunBatchAsync(capture: true, assess: false, reRoll: false);
 
     [RelayCommand]
-    private Task ReRollFramesAsync() => RunBatchAsync(capture: true, assess: false, reRoll: true);
+    private async Task ReRollFramesAsync()
+    {
+        // New frames delete the earlier ones with their AI verdicts — asked when verdicts (usage spent) would go.
+        var withVerdict = SelectedRows.Count(row => row.AiScore is not null);
+        if (withVerdict > 0 && !await _dialogs.ConfirmAsync(Strings.ReRoll_Title,
+                string.Format(CultureInfo.CurrentCulture, Strings.ReRoll_CatalogQuestion, SelectedRows.Count, withVerdict),
+                Strings.ReRoll_Yes, Strings.Common_Cancel).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        await RunBatchAsync(capture: true, assess: false, reRoll: true).ConfigureAwait(true);
+    }
 
     [RelayCommand]
     private Task AssessAsync() => RunBatchAsync(capture: true, assess: true, reRoll: false);
@@ -438,7 +450,7 @@ public sealed partial class CatalogViewModel : PageViewModel
         try
         {
             var report = await _runner.RunAsync<AnalyzeItemsHandler, BatchReport>(h =>
-                Task.Run(() => h.HandleAsync(new AnalyzeItemsCommand(ids, capture, assess, reRoll, SkipAssessed: !reRoll), progress, token), token)).ConfigureAwait(true);
+                Task.Run(() => h.HandleAsync(new AnalyzeItemsCommand(ids, capture, assess, reRoll, SkipAssessed: !reRoll, DeleteEarlier: reRoll), progress, token), token)).ConfigureAwait(true);
             var message = string.Format(CultureInfo.CurrentCulture, Strings.Catalog_BatchDone, report.Processed, report.Captured, report.Assessed, report.Failed);
             _toasts.Show(report.Failed > 0 ? ToastKind.Warning : ToastKind.Success, Strings.Nav_Catalog, message);
             if (report.ClaudeNotConnected)

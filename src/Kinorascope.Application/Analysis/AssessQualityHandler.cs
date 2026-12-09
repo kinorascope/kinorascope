@@ -87,8 +87,14 @@ public sealed class AssessQualityHandler(
             return Result.Success(new AssessmentReport(null, null, null, AiFailureKind.ProviderUnavailable, "The AI service is turned off in Settings → Online services.", null));
         }
 
+        // An analysis captured with fewer native crops than asked for now gets the rest first (its sampled frames stay).
+        if (await captureHandler.CaptureMissingCropsAsync(item, library, current, cancellationToken).ConfigureAwait(false) > 0)
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         var claude = settings.Current.Claude;
-        var model = command.ModelOverride ?? (command.IsSecondOpinion ? claude.PreciseModel : library.AnalysisPolicy.ModelAlias);
+        var model = command.ModelOverride ?? (command.IsSecondOpinion ? claude.PreciseModel : library.AnalysisPolicy.ModelOr(claude.DefaultModel));
         var purpose = command.IsSecondOpinion ? AiCallPurpose.SecondOpinion : AiCallPurpose.Assessment;
         var request = BuildRequest(item, library, current, model, claude, purpose);
 

@@ -94,7 +94,8 @@ public sealed class FfmpegFrameCaptureService(
                 request.ThumbnailWidth,
                 request.NativeCropSize,
                 seekMode,
-                hybridPreRoll);
+                hybridPreRoll,
+                request.CropAt);
 
             var timeout = TimeSpan.FromSeconds(Math.Max(15, settings.Current.MediaTools.CaptureTimeoutSeconds));
             var process = await runner.RunAsync(new ProcessRequest(ffmpeg, arguments, workingDirectory, timeout), null, cancellationToken).ConfigureAwait(false);
@@ -118,6 +119,54 @@ public sealed class FfmpegFrameCaptureService(
         finally
         {
             // Best effort: a cleanup error must never hide the real outcome (e.g. the cancellation of a stopped job).
+            try
+            {
+                fileSystem.DeleteDirectoryIfExists(workingDirectory);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning(ex, "Temporary capture folder {Folder} could not be deleted", workingDirectory);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<DetailMap>> MeasureDetailAsync(string imageAbsolutePath, int width, int height, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(imageAbsolutePath);
+        var ffmpeg = locator.FindFfmpeg();
+        if (ffmpeg is null)
+        {
+            return Result.Failure<DetailMap>(new Error("Media.FfmpegMissing", "ffmpeg.exe was not found (PATH or Settings → Media tools)."));
+        }
+
+        if (!File.Exists(imageAbsolutePath))
+        {
+            return Result.Failure<DetailMap>(new Error("Media.FrameMissing", $"The frame {imageAbsolutePath} is not in the frame store."));
+        }
+
+        var (columns, rows) = FfmpegCapturePlan.DetailMapSize(width, height);
+        var workingDirectory = Path.Combine(dataFolder.TempRoot, Guid.NewGuid().ToString("N"));
+        fileSystem.CreateDirectory(workingDirectory);
+        try
+        {
+            var arguments = FfmpegCapturePlan.BuildDetailMapArguments(imageAbsolutePath, columns, rows);
+            var timeout = TimeSpan.FromSeconds(Math.Max(15, settings.Current.MediaTools.CaptureTimeoutSeconds));
+            var process = await runner.RunAsync(new ProcessRequest(ffmpeg, arguments, workingDirectory, timeout), null, cancellationToken).ConfigureAwait(false);
+            var mapPath = Path.Combine(workingDirectory, FfmpegCapturePlan.DetailMapFileName);
+            var map = process.Succeeded && File.Exists(mapPath)
+                ? FfmpegCapturePlan.ParsePgm(await File.ReadAllBytesAsync(mapPath, cancellationToken).ConfigureAwait(false))
+                : null;
+            if (map is null || map.Columns != columns || map.Rows != rows)
+            {
+                var reason = process.TimedOut ? "timed out" : FirstLine(process.StandardError) ?? $"exit code {process.ExitCode}";
+                return Result.Failure<DetailMap>(new Error("Media.DetailMapFailed", $"ffmpeg could not measure the detail of {imageAbsolutePath}: {reason}"));
+            }
+
+            return Result.Success(map);
+        }
+        finally
+        {
             try
             {
                 fileSystem.DeleteDirectoryIfExists(workingDirectory);

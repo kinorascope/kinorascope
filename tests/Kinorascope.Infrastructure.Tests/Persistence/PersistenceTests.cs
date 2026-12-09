@@ -67,7 +67,7 @@ public sealed class PersistenceTests : IAsyncLifetime
             var loadedLibrary = await new LibraryRepository(db).GetAsync(library.Id, ct);
             loadedLibrary!.RootPath.ShouldBe(@"D:\Movies DivX\");
             loadedLibrary.ScanOptions.ExcludedFolderNames.ShouldContain("Featurettes");
-            loadedLibrary.AnalysisPolicy.ModelAlias.ShouldBe("sonnet");
+            loadedLibrary.AnalysisPolicy.ModelAlias.ShouldBeNull("a new library follows the default model of the settings");
             loadedLibrary.ScoringWeights.Ai.ShouldBe(0.70);
             loadedLibrary.CreatedAtUtc.Kind.ShouldBe(DateTimeKind.Utc);
 

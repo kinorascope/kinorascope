@@ -96,7 +96,7 @@ public sealed class AddLibraryHandler(
 /// <param name="IsEnabled">Enabled flag.</param>
 /// <param name="AiMode">AI mode.</param>
 /// <param name="FramesPerItem">Frames per item.</param>
-/// <param name="ModelAlias">Model alias.</param>
+/// <param name="ModelAlias">Model alias, or <see langword="null"/> to follow the default model of the settings.</param>
 /// <param name="Priority">Priority.</param>
 /// <param name="SeriesSampling">Series sampling mode.</param>
 /// <param name="Weights">Scoring weights (Ai, Technical, Metrics, ProvisionalTechnical, ProvisionalMetrics), or <see langword="null"/> to keep.</param>
@@ -108,7 +108,7 @@ public sealed record UpdateLibraryCommand(
     bool IsEnabled,
     AiMode AiMode,
     int FramesPerItem,
-    string ModelAlias,
+    string? ModelAlias,
     LibraryPriority Priority,
     SeriesSamplingMode SeriesSampling,
     double[]? Weights,

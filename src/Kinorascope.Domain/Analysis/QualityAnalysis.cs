@@ -83,12 +83,69 @@ public sealed class QualityAnalysis : AggregateRoot<QualityAnalysisId>
     public IEnumerable<FrameSample> SampledFrames => _frames.Where(f => f.Kind == FrameKind.Sampled).OrderBy(f => f.Index);
 
     /// <summary>
-    /// Gets the verdict used for scoring: the strongest model wins, the newest verdict breaks ties.
+    /// Gets the verdicts the score is chosen from: those of the strongest model with the prompt version of its newest verdict
+    /// (empty without a verdict).
     /// </summary>
-    public AiVerdict? EffectiveVerdict => _aiVerdicts
-        .OrderByDescending(v => v.ModelRank)
-        .ThenByDescending(v => v.AssessedAtUtc)
-        .FirstOrDefault();
+    public IReadOnlyList<AiVerdict> EffectiveVerdictGroup
+    {
+        get
+        {
+            if (_aiVerdicts.Count == 0)
+            {
+                return [];
+            }
+
+            var rank = _aiVerdicts.Max(v => v.ModelRank);
+            var strongest = _aiVerdicts.Where(v => v.ModelRank == rank).ToList();
+            var version = strongest.OrderByDescending(v => v.AssessedAtUtc).First().PromptVersion;
+            return [.. strongest.Where(v => v.PromptVersion == version)];
+        }
+    }
+
+    /// <summary>
+    /// Gets the verdict used for scoring (its source, confidence and flags): of <see cref="EffectiveVerdictGroup"/> the one in the middle by
+    /// score — with an even number the newer of the two in the middle; the score itself is <see cref="EffectiveAiScore"/>. Asking the same
+    /// model again with the same question settles the score instead of replacing it: the same frames get answers a few tenths apart
+    /// (7.5, 8.4, 8.5, 8.6, 8.5, 8.5 in a row).
+    /// </summary>
+    public AiVerdict? EffectiveVerdict
+    {
+        get
+        {
+            var group = EffectiveVerdictGroup;
+            if (group.Count == 0)
+            {
+                return null;
+            }
+
+            var byScore = group.OrderBy(v => v.Score.Tenths).ThenBy(v => v.AssessedAtUtc).ToList();
+            var middle = byScore.Count / 2;
+            return byScore.Count % 2 == 1
+                ? byScore[middle]
+                : new[] { byScore[middle - 1], byScore[middle] }.MaxBy(v => v.AssessedAtUtc);
+        }
+    }
+
+    /// <summary>
+    /// Gets the AI score used for scoring: the median of <see cref="EffectiveVerdictGroup"/>'s scores — with an even number the mean of the
+    /// two in the middle, to a tenth (halves up), so a second answer no longer replaces the first (8.3 and 8.8 → 8.6).
+    /// </summary>
+    public QualityScore? EffectiveAiScore
+    {
+        get
+        {
+            var tenths = EffectiveVerdictGroup.Select(v => v.Score.Tenths).Order().ToList();
+            if (tenths.Count == 0)
+            {
+                return null;
+            }
+
+            var middle = tenths.Count / 2;
+            return tenths.Count % 2 == 1
+                ? QualityScore.FromTenths(tenths[middle])
+                : QualityScore.FromTenths((int)Math.Round((tenths[middle - 1] + tenths[middle]) / 2.0, MidpointRounding.AwayFromZero));
+        }
+    }
 
     /// <summary>Starts a new analysis.</summary>
     /// <param name="mediaItemId">The analysed item.</param>
@@ -113,6 +170,43 @@ public sealed class QualityAnalysis : AggregateRoot<QualityAnalysisId>
 
         _frames.Add(frame);
     }
+
+    /// <summary>
+    /// Adds a native crop to an analysis whose frames are already captured (an analysis made with fewer crops than asked for now gets
+    /// the missing ones before it is assessed again; its sampled frames stay as they are).
+    /// </summary>
+    /// <param name="crop">The crop.</param>
+    /// <param name="nowUtc">Current time (UTC).</param>
+    public void AddNativeCrop(FrameSample crop, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(crop);
+        if (crop.Kind != FrameKind.NativeCrop)
+        {
+            throw new DomainException($"Only a native crop can be added to analysis {Id} after its capture.");
+        }
+
+        if (Status == AnalysisStatus.Pending)
+        {
+            AddFrame(crop);
+            return;
+        }
+
+        if (Status is not (AnalysisStatus.FramesCaptured or AnalysisStatus.Completed))
+        {
+            throw new DomainException($"Analysis {Id} is {Status}: no crop can be added.");
+        }
+
+        if (_frames.Any(f => f.Kind == crop.Kind && f.Index == crop.Index))
+        {
+            throw new DomainException($"Frame {crop.Kind} #{crop.Index} already exists in analysis {Id}.");
+        }
+
+        _frames.Add(crop);
+        UpdatedAtUtc = Guard.Utc(nowUtc, nameof(nowUtc));
+    }
+
+    /// <summary>Gets the native crops in index order.</summary>
+    public IEnumerable<FrameSample> NativeCrops => _frames.Where(f => f.Kind == FrameKind.NativeCrop).OrderBy(f => f.Index);
 
     /// <summary>Records a capture attempt that was not used (only while frames are being captured).</summary>
     /// <param name="rejection">The rejected attempt.</param>
@@ -188,7 +282,7 @@ public sealed class QualityAnalysis : AggregateRoot<QualityAnalysisId>
             throw new DomainException($"Analysis {Id} cannot be scored in status {Status}.");
         }
 
-        var result = policy.Compute(TechnicalScore, MetricsScore, EffectiveVerdict, weights);
+        var result = policy.Compute(TechnicalScore, MetricsScore, EffectiveVerdict, weights, EffectiveAiScore);
         if (result is null)
         {
             return null;

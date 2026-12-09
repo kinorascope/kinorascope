@@ -91,6 +91,7 @@ internal static class FfmpegCapturePlan
     /// keyframe and the metrics see only the requested frame.
     /// </param>
     /// <param name="hybridPreRoll">Pre-roll of a hybrid seek (default <see cref="HybridPreRoll"/>).</param>
+    /// <param name="cropAt">Where a native crop starts in the displayed frame, or <see langword="null"/> for the middle.</param>
     /// <returns>The arguments.</returns>
     public static IReadOnlyList<string> BuildArguments(
         string sourcePath,
@@ -105,7 +106,8 @@ internal static class FfmpegCapturePlan
         int thumbnailWidth,
         int cropSize,
         FrameSeekMode seekMode = FrameSeekMode.Fast,
-        TimeSpan? hybridPreRoll = null)
+        TimeSpan? hybridPreRoll = null,
+        CropOffset? cropAt = null)
     {
         var chain = new List<string>();
         var preRoll = seekMode == FrameSeekMode.Hybrid ? Math.Min((hybridPreRoll ?? HybridPreRoll).TotalSeconds, timestamp.TotalSeconds) : 0;
@@ -135,8 +137,9 @@ internal static class FfmpegCapturePlan
         {
             var cropWidth = Math.Min(cropSize, displayWidth) / 2 * 2;
             var cropHeight = Math.Min(cropSize, video.Height) / 2 * 2;
-            chain.Add(string.Create(CultureInfo.InvariantCulture,
-                $"crop={cropWidth}:{cropHeight}:{(displayWidth - cropWidth) / 2}:{(video.Height - cropHeight) / 2}"));
+            var x = cropAt is { } at ? Math.Clamp(at.X, 0, displayWidth - cropWidth) : (displayWidth - cropWidth) / 2;
+            var y = cropAt is { } atY ? Math.Clamp(atY.Y, 0, video.Height - cropHeight) : (video.Height - cropHeight) / 2;
+            chain.Add(string.Create(CultureInfo.InvariantCulture, $"crop={cropWidth}:{cropHeight}:{x}:{y}"));
         }
 
         chain.Add("signalstats");
@@ -174,5 +177,74 @@ internal static class FfmpegCapturePlan
 
         arguments.AddRange(["-map", "[thumb]", "-frames:v", "1", "-q:v", "5", thumbnailPath]);
         return arguments;
+    }
+
+    /// <summary>Name of the detail map inside the per-call working directory.</summary>
+    public const string DetailMapFileName = "detail.pgm";
+
+    /// <summary>Pixels per side of a detail map's cell.</summary>
+    public const int DetailCellSize = 32;
+
+    /// <summary>The detail map's size for an image: one cell per <see cref="DetailCellSize"/> pixels each way (at least one).</summary>
+    /// <param name="width">Image width.</param>
+    /// <param name="height">Image height.</param>
+    /// <returns>Columns and rows.</returns>
+    public static (int Columns, int Rows) DetailMapSize(int width, int height) =>
+        (Math.Max(1, width / DetailCellSize), Math.Max(1, height / DetailCellSize));
+
+    /// <summary>
+    /// Builds the arguments that measure a captured frame's detail: grey, halved (film grain counts less), the gradient's strength
+    /// (<c>sobel</c>), then each cell's mean by an area scale-down — written as a PGM into the working directory. Canny's edges
+    /// (<c>edgedetect</c>) were tried first: thin lines of 0 / 255 averaged to 2 – 8 in every cell and told a pattern from a flat grey hardly.
+    /// </summary>
+    /// <param name="imagePath">The captured frame (absolute; an input, never inside a filter).</param>
+    /// <param name="columns">Cells across.</param>
+    /// <param name="rows">Cells down.</param>
+    /// <returns>The arguments.</returns>
+    public static IReadOnlyList<string> BuildDetailMapArguments(string imagePath, int columns, int rows) =>
+        ["-v", "error", "-nostdin", "-y", "-i", imagePath,
+            "-vf", string.Create(CultureInfo.InvariantCulture, $"format=gray,scale=iw/2:ih/2:flags=area,sobel,scale={columns}:{rows}:flags=area,format=gray"),
+            "-frames:v", "1", "-c:v", "pgm", DetailMapFileName];
+
+    /// <summary>Reads a binary 8-bit grey PGM into a detail map.</summary>
+    /// <param name="bytes">The file.</param>
+    /// <returns>The map, or <see langword="null"/> when the file is not one.</returns>
+    public static DetailMap? ParsePgm(byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        var position = 0;
+        string? Next()
+        {
+            while (position < bytes.Length && (char.IsWhiteSpace((char)bytes[position]) || bytes[position] == '#'))
+            {
+                if (bytes[position] == '#')
+                {
+                    while (position < bytes.Length && bytes[position] != '\n')
+                    {
+                        position++;
+                    }
+                }
+
+                position++;
+            }
+
+            var start = position;
+            while (position < bytes.Length && !char.IsWhiteSpace((char)bytes[position]))
+            {
+                position++;
+            }
+
+            return position > start ? System.Text.Encoding.ASCII.GetString(bytes, start, position - start) : null;
+        }
+
+        if (Next() is not ['P', '5'] || !int.TryParse(Next(), CultureInfo.InvariantCulture, out var columns) ||
+            !int.TryParse(Next(), CultureInfo.InvariantCulture, out var rows) || Next() != "255")
+        {
+            return null;
+        }
+
+        position++; // the single whitespace after the maximum value
+        var cells = columns * rows;
+        return columns > 0 && rows > 0 && bytes.Length - position >= cells ? new DetailMap(columns, rows, bytes[position..(position + cells)]) : null;
     }
 }

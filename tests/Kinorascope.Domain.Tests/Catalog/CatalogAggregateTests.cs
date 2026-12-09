@@ -20,6 +20,10 @@ public sealed class CatalogAggregateTests
         divx.ScoringWeights.ShouldBe(ScoringWeights.StandardDefinition);
         hd.AnalysisPolicy.AiMode.ShouldBe(AiMode.SuspectsOnly);
         hd.ScoringWeights.Ai.ShouldBe(0.50);
+        divx.AnalysisPolicy.ModelAlias.ShouldBeNull("a new library follows the default model of the settings");
+        divx.AnalysisPolicy.ModelOr("opus").ShouldBe("opus");
+        AnalysisPolicy.Create(AiMode.AllItems, 5, "haiku", LibraryPriority.High, SeriesSamplingMode.OnePerEncodeGroup).ModelOr("opus").ShouldBe("haiku");
+        Should.Throw<DomainException>(() => AnalysisPolicy.Create(AiMode.AllItems, 5, " ", LibraryPriority.High, SeriesSamplingMode.OnePerEncodeGroup));
         divx.Contains(@"D:\Movies DivX\Hazelmere Rise (1979)\Hazelmere Rise (1979).avi").ShouldBeTrue();
         divx.Contains(@"D:\Movies HD\x.mkv").ShouldBeFalse();
     }

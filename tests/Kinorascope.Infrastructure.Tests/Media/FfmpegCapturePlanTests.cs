@@ -70,6 +70,38 @@ public sealed class FfmpegCapturePlanTests
     }
 
     [Fact]
+    public void A_native_crop_can_be_placed_and_stays_inside_the_picture()
+    {
+        string Crop(CropOffset at)
+        {
+            var args = FfmpegCapturePlan.BuildArguments("s", TimeSpan.Zero, FrameKind.NativeCrop, Video(3840, 1600), TonemapMethod.None, "i", null, "t", 1280, 320, 1024,
+                cropAt: at);
+            return args[args.ToList().IndexOf("-filter_complex") + 1];
+        }
+
+        Crop(new CropOffset(2560, 100)).ShouldContain("crop=1024:1024:2560:100");
+        Crop(new CropOffset(5000, 900)).ShouldContain("crop=1024:1024:2816:576", Case.Sensitive, "clamped to the picture");
+    }
+
+    [Fact]
+    public void The_detail_map_is_measured_into_a_pgm_and_read_back()
+    {
+        FfmpegCapturePlan.DetailMapSize(3840, 1608).ShouldBe((120, 50));
+        FfmpegCapturePlan.DetailMapSize(20, 20).ShouldBe((1, 1));
+        var args = FfmpegCapturePlan.BuildDetailMapArguments(@"I:\data\frames\f1.jpg", 120, 50);
+        args[args.ToList().IndexOf("-vf") + 1].ShouldBe("format=gray,scale=iw/2:ih/2:flags=area,sobel,scale=120:50:flags=area,format=gray");
+        args[^1].ShouldBe(FfmpegCapturePlan.DetailMapFileName, "relative to the working folder");
+        args[args.ToList().IndexOf("-vf") + 1].ShouldNotContain(":\\", Case.Sensitive, "no drive path inside a filter");
+
+        byte[] pgm = [.. Pgm('5', "# made by a test\n3 2\n255\n"), 0, 10, 20, 30, 40, 250];
+        var map = FfmpegCapturePlan.ParsePgm(pgm)!;
+        (map.Columns, map.Rows).ShouldBe((3, 2));
+        map[2, 1].ShouldBe((byte)250);
+        FfmpegCapturePlan.ParsePgm([.. Pgm('5', "3 2\n255\n"), 1, 2]).ShouldBeNull("too short");
+        FfmpegCapturePlan.ParsePgm([.. Pgm('6', "1 1\n255\n"), 0, 0, 0]).ShouldBeNull("a colour picture");
+    }
+
+    [Fact]
     public void Metrics_parser_reads_the_first_frame_block()
     {
         const string text = """
@@ -111,4 +143,7 @@ public sealed class FfmpegCapturePlanTests
         metrics.Blockiness.ShouldBe(0);
         double.IsFinite(metrics.LumaAverage).ShouldBeTrue();
     }
+
+    /// <summary>A PGM header: <c>P</c>, the kind (5 = binary grey, 6 = binary colour), then the rest.</summary>
+    private static byte[] Pgm(char kind, string rest) => System.Text.Encoding.ASCII.GetBytes($"P{kind}\n{rest}");
 }

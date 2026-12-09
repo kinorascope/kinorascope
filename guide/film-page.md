@@ -27,7 +27,7 @@ The buttons on the right:
 | Button | What it does |
 |---|---|
 | **Capture frames** | Captures frames of the title and scores it. Frames that exist already are kept. |
-| **Re-roll frames** | Captures new frames at new random positions. The earlier analysis is kept in the **History** tab. |
+| **Re-roll frames** | Captures new frames at new random positions and **deletes the earlier analyses** of the title with their frames and AI verdicts. When AI verdicts would be lost it asks first (*Re-roll frames?*); the new frames then need a new verdict. |
 | **Assess with Claude** | Sends the frames to Claude for a verdict (capturing them first if needed). Greyed out while Claude is not connected. |
 | **Second opinion (precise model)** | Asks Claude's precise model (set in [Settings → Claude & quota](settings.md#claude--quota)) for another verdict. Greyed out while Claude is not connected. |
 | Play (▶) | Plays the title's first file in your default video player. |
@@ -70,8 +70,9 @@ captured yet. Use “Capture frames”.*
 **How frames are chosen.** Kinorascope spreads the frames over the film — by default between 8 % and 92 % of its length, so that
 opening titles and end credits are left out — and picks one random moment in each stretch. A film in several parts counts as one long
 timeline. A frame that is almost black, almost white or broken is replaced by one a few seconds later. Each library sets how many
-frames a title gets (one to five). For 1080p and 4K files there is one extra picture: a **native 1:1 crop**, a piece from the centre
-of a frame at its full resolution, so that fine detail can be judged without scaling.
+frames a title gets (one to five). For 1080p and 4K files there are extra pictures: **native 1:1 crops** — pieces of the frames at
+their full resolution, so that fine detail can be judged without scaling. By default three, each from one of the sharpest frames and
+placed where that frame shows the most detail (the number is set in [Settings → Capture](settings.md#capture)).
 
 ### Technical
 
@@ -79,6 +80,14 @@ The technical facts of each file (each part): its path and size, container, dura
 picture size and aspect ratio, frame rate, bit depth and pixel format), the dynamic range (SDR or the HDR kind, with colour
 primaries and transfer), the format with the bits per pixel, and every audio track with its codec, channels and language. When a file
 could not be read, a **Probe error** line says why. Subtitle files found next to the title are listed with their language and format.
+
+Below, **Everything the file says** is read from the file each time you open the tab (nothing is stored): the container with its tags,
+**the video encoder as written into the video** (for example *x265 3.4 · CRF 16.0 · Maximum bitrate 18,000 kbit/s (VBV)*, the settings
+that shape the picture — deblock, psy, AQ, SAO, B-frames — and every setting as written; x264, XviD and DivX are recognised too; a disc
+remux has none), every video stream (codec, profile and level, size, aspect ratio, frame rate and frame count, bit depth, pixel format,
+colour, chroma location, field order, the HDR mastering display and light level, Dolby Vision and HDR10+), every audio, subtitle and
+attachment stream (codec, channels and sample rate, delay, language, title, flags such as *default* or *forced*, bitrate and size), the
+chapters with their start times, and every tag as the file names it (for example the muxing application).
 
 ### AI verdict
 
@@ -102,13 +111,14 @@ app gives Claude. To correct a verdict for yourself, use [Your verdict](#your-ve
 
 <!-- screenshot: film-page-report-verdict.png | The question "Report a wrong AI verdict" with the report text and the buttons Send by e-mail, Open a GitHub issue and Close -->
 
-<!-- screenshot: film-page-ai-verdict.png | The AI verdict tab of Glass Orchard (2008), recorded off a cinema screen: Final 2.5 Bad (recorded off a screen), and the verdict card with 1.8 · Screen recording · 0.95, the model and date, the reason, the flags, notes per image and Report a wrong verdict… -->
+<!-- screenshot: film-page-ai-verdict.png | The AI verdict tab of Glass Orchard (2008), recorded off a cinema screen: Final 2.5 Bad (recorded off a screen), and the verdict card with 1.8 · Screen recording · 0.95, the model, question and date, Counts for the score — the middle of this model's verdicts with this question (1); AI score 1.8, the reason, the flags, notes per image and Report a wrong verdict… -->
 
 ### History
 
 Every analysis of the title, newest first: when it was created, its status (*Waiting*, *Frames captured*, *Completed*, *Failed* or
 *Replaced by a newer one*), its final score and tier, how many AI verdicts it has, and an error when it failed. A new analysis
-replaces the earlier one when you re-roll the frames or when the file changed on disk; the earlier ones stay here as history.
+replaces the earlier one when the file changed on disk or an analysis job captured new frames; the earlier ones stay here as history.
+**Re-roll frames** deletes the earlier analyses instead.
 
 ### Health
 
@@ -153,7 +163,11 @@ Colour saturation is measured but not scored, so that black-and-white films are 
 the metrics score weighs little.
 
 **The AI verdict** is Claude's judgement of the frames: a score, a source type (where the copy most likely came from), a confidence
-and the defects it saw. It needs Claude to be connected.
+and the defects it saw. It needs Claude to be connected. The score says what **this copy** has lost: a 10 is a reference copy — a better
+release of the film would add nothing. Softness that belongs to the film itself (an older film, soft lenses, grain, a film finished at
+2K and released in 4K) is not held against the copy; compression that shows (blocking, smearing, banding), processing the film does
+not have and a capture from a screen or a tape are. A low bitrate lowers the score only through what it visibly does to the picture —
+the technical score counts the bitrate already.
 
 **The final score** is a weighted average of the signals a title has. The weights depend on the library's scoring profile:
 
@@ -178,8 +192,11 @@ decision **Confirmed OK** or **Ignore** takes the mark away; the score itself st
 [Score and tier](glossary.md#score-and-tier). The tier limits can be changed in [Settings → Scoring](settings.md#scoring).
 
 **When the score changes.** A title is scored again when its frames are captured or re-rolled and when Claude gives a new verdict.
-When there are several verdicts, the one from the more capable model counts — so a **Second opinion (precise model)** takes over
-from the default model's verdict. Changed weights, tier limits or the confidence limit are applied to the stored scores by a
+When there are several verdicts, the more capable model's count — so a **Second opinion (precise model)** takes over from the
+default model's verdicts. Of that model's verdicts with the newest version of Kinorascope's question, **the middle score** counts
+(with an even number, the mean of the two in the middle — 8.3 and 8.8 count as 8.6): asking Claude again settles the score instead of
+replacing it, since the same frames get answers a few tenths apart. The card of the verdict in the middle says *Counts for the score —
+the middle of this model's verdicts with this question (N); AI score X*. Changed weights, tier limits or the confidence limit are applied to the stored scores by a
 rescore (offered on the Libraries page and in Settings), which makes no AI calls. When a file changes on disk, its analysis starts
 again from scratch.
 
@@ -194,7 +211,7 @@ again from scratch.
 
 While you type in the **Note** box (or a drop-down is open), the keys go there; `Esc` hands them back to the page.
 
-<!-- screenshot: film-page-technical.png | The Technical tab of Tears of Steel (2012): part 1 with its path, size, container, duration, overall bitrate, video (HEVC Main 10, 1920×800, 24 fps), dynamic range (HDR10), format and audio -->
+<!-- screenshot: film-page-technical.png | The Technical tab of Tears of Steel (2012): part 1 with its path, size, container, duration, overall bitrate, video (HEVC Main 10, 1920×800, 24 fps), dynamic range (HDR10), format and audio; below, Everything the file says — the file's format, size, duration, bitrate and tags, and the video encoder as written into the video: x265 4.1, the writing library, CRF 20.0 and the settings that shape the picture -->
 
 ## Good to know
 

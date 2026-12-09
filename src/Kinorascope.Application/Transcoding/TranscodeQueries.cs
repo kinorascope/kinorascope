@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Catalog;
@@ -145,6 +146,8 @@ public sealed class GetTranscodeHistoryHandler(ITranscodeEntryRepository entries
 /// <param name="Resolution">Resolution class of the file.</param>
 /// <param name="Hdr">Dynamic range of the file.</param>
 /// <param name="InQueue">Whether the item waits or runs in the encode queue.</param>
+/// <param name="Show">The show of an episode (its title as displayed), or <see langword="null"/> for a film.</param>
+/// <param name="Season">The season of an episode, when recognised.</param>
 public sealed record TranscodeCandidate(
     MediaItemId ItemId,
     string Title,
@@ -159,7 +162,43 @@ public sealed record TranscodeCandidate(
     int? Year = null,
     ResolutionClass Resolution = ResolutionClass.Fhd1080,
     HdrFormat Hdr = HdrFormat.Sdr,
-    bool InQueue = false);
+    bool InQueue = false,
+    string? Show = null,
+    int? Season = null);
+
+/// <summary>
+/// One row of the candidate list: a film (or a lone episode), or the listed episodes of one season of a show together — a season is
+/// queued or left out as one row instead of a dozen rows of 0.2 GB each.
+/// </summary>
+/// <param name="Key">The row's identity (library, show and season; a file's path otherwise) — keeps its tick through a refill.</param>
+/// <param name="Title">The film's or episode's title; for a season the show and the season (<c>Show S03</c>) — the title order.</param>
+/// <param name="Files">The files of the row, episodes in their order.</param>
+public sealed record CandidateGroup(string Key, string Title, IReadOnlyList<TranscodeCandidate> Files)
+{
+    /// <summary>Gets whether the row holds the episodes of a season (two or more).</summary>
+    public bool IsSeason => Files.Count > 1;
+
+    /// <summary>Gets the show of a season or an episode.</summary>
+    public string? Show => Files[0].Show;
+
+    /// <summary>Gets the season.</summary>
+    public int? Season => Files[0].Season;
+
+    /// <summary>Gets the files' size together.</summary>
+    public long SizeBytes => Files.Sum(file => file.SizeBytes);
+
+    /// <summary>Gets the expected size of the encodes together.</summary>
+    public long ExpectedBytes => Files.Sum(file => file.Estimate.ExpectedBytes);
+
+    /// <summary>Gets the expected saving together.</summary>
+    public long SavingBytes => Files.Sum(file => file.Estimate.ExpectedSavingBytes);
+
+    /// <summary>Gets the expected saving as a share of the size (%).</summary>
+    public double SavingPercent => SizeBytes > 0 ? 100.0 * SavingBytes / SizeBytes : 0;
+
+    /// <summary>Gets the year (a show's for episodes), for the order.</summary>
+    public int? Year => Files[0].Year;
+}
 
 /// <summary>
 /// Filters and orders the candidate list: the resolutions listed (SD and below count as SD), HDR / Dolby Vision files,
@@ -170,8 +209,10 @@ public static class CandidateList
     /// <summary>Applies the user's choice.</summary>
     /// <param name="candidates">Every candidate.</param>
     /// <param name="settings">The choice.</param>
+    /// <param name="requiredSavingPercent">Settings → Encode → <em>Required saving</em>: a smaller expected saving is left out unless
+    /// <see cref="CandidateListSettings.IncludeSmallSaving"/>.</param>
     /// <returns>The listed candidates in order.</returns>
-    public static IReadOnlyList<TranscodeCandidate> Apply(IEnumerable<TranscodeCandidate> candidates, CandidateListSettings settings)
+    public static IReadOnlyList<TranscodeCandidate> Apply(IEnumerable<TranscodeCandidate> candidates, CandidateListSettings settings, double requiredSavingPercent = 0)
     {
         ArgumentNullException.ThrowIfNull(candidates);
         ArgumentNullException.ThrowIfNull(settings);
@@ -179,7 +220,8 @@ public static class CandidateList
         var listed = candidates.Where(candidate =>
             resolutions.Contains(Group(candidate.Resolution)) &&
             (settings.IncludeHdr || candidate.Hdr == HdrFormat.Sdr) &&
-            (settings.IncludeEfficient || candidate.Estimate.Kind != CandidateKind.AlreadyEfficient));
+            (settings.IncludeEfficient || candidate.Estimate.Kind != CandidateKind.AlreadyEfficient) &&
+            (settings.IncludeSmallSaving || !SavesTooLittle(candidate, requiredSavingPercent)));
         var ordered = settings.Sort switch
         {
             CandidateSort.Saving => Order(listed, candidate => candidate.Estimate.ExpectedSavingBytes, settings.Descending),
@@ -190,6 +232,48 @@ public static class CandidateList
         return [.. ordered.ThenBy(candidate => candidate.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(candidate => candidate.Path, StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>
+    /// Puts the listed episodes of one season of a show into one row (two or more; a lone episode stays a row of its own) and orders
+    /// the rows as the choice says, by the rows' totals: size, expected saving, title (a season by its show and number) or year.
+    /// </summary>
+    /// <param name="listed">The listed candidates (<see cref="Apply"/>).</param>
+    /// <param name="settings">The choice.</param>
+    /// <returns>The rows in order.</returns>
+    public static IReadOnlyList<CandidateGroup> Group(IEnumerable<TranscodeCandidate> listed, CandidateListSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+        ArgumentNullException.ThrowIfNull(settings);
+        var rows = listed
+            .GroupBy(candidate => candidate.Show is { } show && candidate.Season is { } season
+                ? string.Create(CultureInfo.InvariantCulture, $"season|{candidate.LibraryName}|{show}|{season}")
+                : $"file|{candidate.Path}", StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var files = group.OrderBy(file => file.Title, StringComparer.OrdinalIgnoreCase).ThenBy(file => file.Path, StringComparer.OrdinalIgnoreCase).ToList();
+                var title = files.Count > 1 ? string.Create(CultureInfo.InvariantCulture, $"{files[0].Show} S{files[0].Season:00}") : files[0].Title;
+                return new CandidateGroup(files.Count > 1 ? group.Key : $"file|{files[0].Path}", title, files);
+            })
+            .ToList();
+        var ordered = settings.Sort switch
+        {
+            CandidateSort.Saving => OrderRows(rows, row => row.SavingBytes, settings.Descending),
+            CandidateSort.Title => OrderRows(rows, row => row.Title, settings.Descending, StringComparer.CurrentCultureIgnoreCase),
+            CandidateSort.Year => OrderRows(rows, row => row.Year ?? (settings.Descending ? int.MinValue : int.MaxValue), settings.Descending),
+            _ => OrderRows(rows, row => row.SizeBytes, settings.Descending),
+        };
+        return [.. ordered.ThenBy(row => row.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(row => row.Key, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>Whether a candidate's expected saving is below the required saving.</summary>
+    /// <param name="candidate">The candidate.</param>
+    /// <param name="requiredSavingPercent">Settings → Encode → <em>Required saving</em> (%).</param>
+    /// <returns><see langword="true"/> when it saves less.</returns>
+    public static bool SavesTooLittle(TranscodeCandidate candidate, double requiredSavingPercent)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        return candidate.Estimate.SavingPercent(candidate.SizeBytes) < requiredSavingPercent;
+    }
+
     /// <summary>SD and below are one choice.</summary>
     /// <param name="resolution">The resolution.</param>
     /// <returns>The group.</returns>
@@ -197,6 +281,9 @@ public static class CandidateList
 
     private static IOrderedEnumerable<TranscodeCandidate> Order<TKey>(IEnumerable<TranscodeCandidate> candidates, Func<TranscodeCandidate, TKey> key, bool descending, IComparer<TKey>? comparer = null) =>
         descending ? candidates.OrderByDescending(key, comparer) : candidates.OrderBy(key, comparer);
+
+    private static IOrderedEnumerable<CandidateGroup> OrderRows<TKey>(IEnumerable<CandidateGroup> rows, Func<CandidateGroup, TKey> key, bool descending, IComparer<TKey>? comparer = null) =>
+        descending ? rows.OrderByDescending(key, comparer) : rows.OrderBy(key, comparer);
 }
 
 /// <summary>
@@ -255,7 +342,7 @@ public sealed class GetTranscodeCandidatesHandler(ILibraryRepository libraries, 
                     result.Add(new TranscodeCandidate(item.Id, title, library.Name, path, file.SizeBytes,
                         profile.FormatLabel, profile.Video.Codec, string.Join(", ", profile.AudioStreams.Select(a => $"{a.Codec} {a.Channels}ch")),
                         estimate, history.Contains(item.Id), item.Episode?.ShowYear ?? item.Title.Year, profile.ResolutionClass, profile.Video.HdrFormat,
-                        queued.Contains(item.Id)));
+                        queued.Contains(item.Id), item.Episode is null ? null : item.Title.DisplayTitle, item.Episode?.SeasonNumber));
                 }
             }
         }

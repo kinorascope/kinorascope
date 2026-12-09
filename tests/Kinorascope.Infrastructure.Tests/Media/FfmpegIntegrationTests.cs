@@ -82,6 +82,58 @@ public sealed class FfmpegIntegrationTests : IDisposable
         Directory.EnumerateDirectories(_layout.TempRoot).ShouldBeEmpty("the per-call working folder is removed");
     }
 
+    [Fact]
+    public async Task A_detail_map_finds_the_detailed_part_of_a_frame_and_the_crop_is_taken_there()
+    {
+        var ffmpeg = _locator.FindFfmpeg();
+        Assert.SkipWhen(ffmpeg is null, "FFmpeg is not installed.");
+        var ct = TestContext.Current.CancellationToken;
+
+        // A 1920 × 1080 clip: the left two thirds a flat grey, the right third a fractal full of detail.
+        var clip = Path.Combine(_temp, "half.mkv");
+        await RunFfmpegAsync(ffmpeg!, ct, "-v", "error", "-f", "lavfi", "-i", "color=c=gray:s=1280x1080:r=25:d=2", "-f", "lavfi", "-i", "mandelbrot=s=640x1080:r=25",
+            "-filter_complex", "[0:v][1:v]hstack=shortest=1,format=yuv420p", "-c:v", "libx264", "-y", clip);
+        var probe = new FfprobeMediaProbe(_locator, _runner, _settings, _layout, NullLogger<FfprobeMediaProbe>.Instance);
+        var video = (await probe.ProbeAsync(clip, ct)).Value.Video;
+        var capture = new FfmpegFrameCaptureService(_locator, _runner, _fileSystem, _layout, _settings, NullLogger<FfmpegFrameCaptureService>.Instance);
+        var frame = Paths("f1");
+        (await capture.CaptureAsync(new FrameCaptureRequest(clip, TimeSpan.FromSeconds(1), FrameKind.Sampled, video, frame, 1280, 320, 1024), ct))
+            .IsSuccess.ShouldBeTrue();
+
+        var map = await capture.MeasureDetailAsync(frame.ImageAbsolutePath, 1920, 1080, ct);
+
+        map.IsSuccess.ShouldBeTrue(map.Error?.Message);
+        (map.Value.Columns, map.Value.Rows).ShouldBe((60, 33));
+        Enumerable.Range(40, 20).Sum(column => map.Value[column, 16]).ShouldBeGreaterThan(20 * 10, "the fractal has detail");
+        Enumerable.Range(0, 38).Max(column => (int)map.Value[column, 16]).ShouldBeLessThan(4, "the grey has none");
+        var at = CropPlacementPolicy.Place(map.Value, 1920, 1080, 1024, 1024);
+        at.X.ShouldBe(1920 - 1024, "as far right as the crop fits");
+
+        var crop = Paths("crop1");
+        var cropped = await capture.CaptureAsync(new FrameCaptureRequest(clip, TimeSpan.FromSeconds(1), FrameKind.NativeCrop, video, crop, 1280, 320, 1024, at), ct);
+        cropped.IsSuccess.ShouldBeTrue(cropped.Error?.Message);
+        (cropped.Value.Width, cropped.Value.Height).ShouldBe((1024, 1024));
+        cropped.Value.Metrics.Blur.ShouldBeGreaterThan(0);
+        Directory.EnumerateDirectories(_layout.TempRoot).ShouldBeEmpty("the per-call working folders are removed");
+    }
+
+    private FramePaths Paths(string name) =>
+        new($"{name}.jpg", Path.Combine(_layout.FramesRoot, $"{name}.jpg"), $"ai\\{name}.jpg", Path.Combine(_layout.FramesRoot, "ai", $"{name}.jpg"),
+            $"thumbs\\{name}.jpg", Path.Combine(_layout.FramesRoot, "thumbs", $"{name}.jpg"));
+
+    private static async Task RunFfmpegAsync(string ffmpeg, CancellationToken cancellationToken, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(ffmpeg) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
+        foreach (var argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(start)!;
+        await process.WaitForExitAsync(cancellationToken);
+        process.ExitCode.ShouldBe(0, await process.StandardError.ReadToEndAsync(cancellationToken));
+    }
+
     private static async Task CreateClipAsync(string ffmpeg, string output, CancellationToken cancellationToken)
     {
         var start = new ProcessStartInfo(ffmpeg) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };

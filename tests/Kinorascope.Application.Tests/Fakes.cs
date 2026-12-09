@@ -132,6 +132,14 @@ internal sealed class FakeStore : IUnitOfWork, ILibraryRepository, IMediaItemRep
         }
     }
 
+    void IQualityAnalysisRepository.Remove(QualityAnalysis analysis)
+    {
+        lock (_sync)
+        {
+            Analyses.Remove(analysis);
+        }
+    }
+
     void IQualityAnalysisRepository.Add(QualityAnalysis analysis)
     {
         lock (_sync)
@@ -552,6 +560,24 @@ internal sealed class FakeCapture : IFrameCaptureService
             var seekMode = SeekModes.Count > 0 ? SeekModes.Dequeue() : FrameSeekMode.Fast;
             return Result.Success(new CapturedFrame(request.Video.Width, request.Video.Height, metrics, TonemapMethod.None, false, seekMode));
         }
+    }
+
+    /// <summary>Gets or sets the detail map every frame reports (<see langword="null"/>: the measurement fails).</summary>
+    public DetailMap? Map { get; set; }
+
+    /// <summary>Gets the images whose detail was measured.</summary>
+    public List<string> MeasuredImages { get; } = [];
+
+    public Task<Result<DetailMap>> MeasureDetailAsync(string imageAbsolutePath, int width, int height, CancellationToken cancellationToken)
+    {
+        lock (Requests)
+        {
+            MeasuredImages.Add(imageAbsolutePath);
+        }
+
+        return Task.FromResult(Map is { } map
+            ? Result.Success(map)
+            : Result.Failure<DetailMap>(new Error("Media.DetailMapFailed", "no map in this test")));
     }
 }
 

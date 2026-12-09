@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Application.Catalog;
 using Kinorascope.Application.Reports;
+using Kinorascope.Application.Settings;
 using Kinorascope.Desktop.Converters;
 using Kinorascope.Desktop.Resources;
 using Kinorascope.Desktop.Services;
@@ -36,6 +37,7 @@ public sealed partial class LibrariesViewModel : PageViewModel
     private readonly MissingItemsRemoval _removal;
     private readonly DataChangeHub _changes;
     private readonly SyncFollowUps _followUps;
+    private readonly ISettingsStore _settings;
     private readonly ILogger<LibrariesViewModel> _logger;
     private CancellationTokenSource? _syncCancellation;
     private bool _lastSyncDriveWarning;
@@ -49,10 +51,12 @@ public sealed partial class LibrariesViewModel : PageViewModel
     /// <param name="removal">The confirmed removal of missing items.</param>
     /// <param name="changes">Tells the other pages when a sync, scan or rescore changed the data.</param>
     /// <param name="followUps">The checks of the new and replaced titles after a sync.</param>
+    /// <param name="settings">Settings (the default model a library may follow).</param>
     /// <param name="logger">Logger.</param>
     public LibrariesViewModel(UseCaseRunner runner, DialogService dialogs, ToastService toasts, ActivityBoard activities, AiCapability ai, MissingItemsRemoval removal,
-        DataChangeHub changes, SyncFollowUps followUps, ILogger<LibrariesViewModel> logger)
+        DataChangeHub changes, SyncFollowUps followUps, ISettingsStore settings, ILogger<LibrariesViewModel> logger)
     {
+        _settings = settings;
         _changes = changes;
         _followUps = followUps;
         _runner = runner;
@@ -69,6 +73,9 @@ public sealed partial class LibrariesViewModel : PageViewModel
 
     /// <summary>Gets whether Claude is connected (a library's AI settings are off without it).</summary>
     public AiCapability Ai => _ai;
+
+    /// <summary>Gets the default model of the settings (Settings → <em>Default model</em>) — the model of a library set to <em>Default</em>.</summary>
+    internal string DefaultModel => _settings.Current.Claude.DefaultModel;
 
     /// <summary>Gets the library cards.</summary>
     public ObservableCollection<LibraryCardViewModel> Libraries { get; } = [];
@@ -448,8 +455,9 @@ public sealed partial class LibraryCardViewModel : ObservableObject
     public IReadOnlyList<Option<AiMode>> AiModeOptions { get; } =
         Enum.GetValues<AiMode>().Select(m => new Option<AiMode>(m, DisplayFormat.Enum("AiMode", m))).ToList();
 
-    /// <summary>Gets the model options.</summary>
-    public IReadOnlyList<string> ModelOptions { get; } = ["sonnet", "opus", "haiku"];
+    /// <summary>Gets the model options: <em>Default (model)</em> — the settings' default model — and each model by name.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<Option<string?>> ModelOptions { get; set; } = [];
 
     /// <summary>Gets the frames-per-item options.</summary>
     public IReadOnlyList<int> FrameOptions { get; } = [1, 2, 3, 4, 5];
@@ -549,9 +557,9 @@ public sealed partial class LibraryCardViewModel : ObservableObject
     [ObservableProperty]
     public partial int EditFramesPerItem { get; set; }
 
-    /// <summary>Gets or sets the edited model alias.</summary>
+    /// <summary>Gets or sets the edited model (a <see langword="null"/> value follows the settings' default model).</summary>
     [ObservableProperty]
-    public partial string EditModel { get; set; } = "sonnet";
+    public partial Option<string?>? EditModel { get; set; }
 
     /// <summary>Applies new statistics.</summary>
     /// <param name="summary">The statistics.</param>
@@ -570,7 +578,8 @@ public sealed partial class LibraryCardViewModel : ObservableObject
         LastScanText = summary.LastScannedAtUtc is { } scanned
             ? string.Format(culture, Strings.Libraries_LastScan, scanned.ToLocalTime().ToString("g", culture))
             : Strings.Libraries_NeverScanned;
-        PolicyText = string.Format(culture, Strings.Libraries_Policy, DisplayFormat.Enum("AiMode", summary.AiMode), summary.FramesPerItem, summary.ModelAlias);
+        PolicyText = string.Format(culture, Strings.Libraries_Policy, DisplayFormat.Enum("AiMode", summary.AiMode), summary.FramesPerItem,
+            summary.ModelAlias ?? string.Format(culture, Strings.Libraries_ModelDefault, _owner.DefaultModel));
         var weights = summary.Weights ?? ScoringWeights.ForProfile(summary.ScoringProfile);
         WeightsText = string.Format(culture, Strings.Libraries_WeightsLine, weights.Ai, weights.Technical, weights.Metrics, weights.ProvisionalTechnical,
             weights.ProvisionalMetrics, DisplayFormat.Enum("LibraryPriority", summary.Priority));
@@ -587,7 +596,13 @@ public sealed partial class LibraryCardViewModel : ObservableObject
         EditEnabled = summary.IsEnabled;
         EditAiMode = AiModeOptions.FirstOrDefault(o => o.Value == summary.AiMode);
         EditFramesPerItem = summary.FramesPerItem;
-        EditModel = summary.ModelAlias;
+        ModelOptions =
+        [
+            new Option<string?>(null, string.Format(CultureInfo.CurrentCulture, Strings.Libraries_ModelDefault, _owner.DefaultModel)),
+            .. new[] { "sonnet", "opus", "haiku" }.Select(model => new Option<string?>(model, model)),
+        ];
+        EditModel = ModelOptions.FirstOrDefault(option => option.Value == summary.ModelAlias)
+                    ?? new Option<string?>(summary.ModelAlias, summary.ModelAlias ?? string.Empty);
         EditPriority = PriorityOptions.FirstOrDefault(o => o.Value == summary.Priority);
         EditSampling = SamplingOptions.FirstOrDefault(o => o.Value == summary.SeriesSampling);
         EditWeightAi = FormatWeight(weights.Ai);
@@ -702,7 +717,7 @@ public sealed partial class LibraryCardViewModel : ObservableObject
             EditEnabled,
             EditAiMode?.Value ?? Summary.AiMode,
             EditFramesPerItem,
-            EditModel,
+            EditModel is null ? Summary.ModelAlias : EditModel.Value,
             EditPriority?.Value ?? Summary.Priority,
             EditSampling?.Value ?? Summary.SeriesSampling,
             weightsChanged ? weights : null,

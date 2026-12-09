@@ -171,16 +171,16 @@
         </DataTemplate>
 
         <DataTemplate x:Key="CandidateDetailed" DataType="{x:Type vm:EncodeCandidateRow}">
-            <Grid AutomationProperties.Name="{Binding Candidate.Title}" Margin="0,3">
+            <Grid AutomationProperties.Name="{Binding Title}" Margin="0,3">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" MinWidth="0" Margin="0,0,6,0" />
                 <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Candidate.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <TextBlock Style="{StaticResource ItemFootnote}" TextTrimming="CharacterEllipsis">
-                        <Run Text="{Binding SizeText, Mode=OneWay}" /> · <Run Text="{Binding Candidate.FormatLabel, Mode=OneWay}" /> <Run Text="{Binding Candidate.VideoCodec, Mode=OneWay}" /> · <Run Text="{Binding Candidate.AudioSummary, Mode=OneWay}" />
+                        <Run Text="{Binding SizeText, Mode=OneWay}" /> · <Run Text="{Binding FormatText, Mode=OneWay}" /> · <Run Text="{Binding AudioText, Mode=OneWay}" />
                     </TextBlock>
                     <TextBlock Text="{Binding SavingText}" FontSize="12" />
                     <TextBlock Text="{Binding Note}" Style="{StaticResource ItemFootnote}" Foreground="{DynamicResource AppWarningTextBrush}" TextWrapping="Wrap"
@@ -190,14 +190,14 @@
         </DataTemplate>
 
         <DataTemplate x:Key="CandidateCompact" DataType="{x:Type vm:EncodeCandidateRow}">
-            <Grid AutomationProperties.Name="{Binding Candidate.Title}" Margin="0,1">
+            <Grid AutomationProperties.Name="{Binding Title}" Margin="0,1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" MinWidth="0" Margin="0,0,6,0" />
                 <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Candidate.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding CompactText}" Style="{StaticResource ItemFootnote}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" />
                 </StackPanel>
             </Grid>
@@ -421,7 +421,8 @@
                             </WrapPanel>
                             <WrapPanel Margin="0,2,0,0">
                                 <CheckBox MinWidth="0" Margin="0,0,12,0" Content="{x:Static res:Strings.Encode_ShowHdr}" ToolTip="{x:Static res:Strings.Encode_ShowHdrHint}" IsChecked="{Binding ShowHdr}" />
-                                <CheckBox MinWidth="0" Content="{x:Static res:Strings.Encode_ShowEfficient}" ToolTip="{x:Static res:Strings.Encode_ShowEfficientHint}" IsChecked="{Binding ShowEfficient}" />
+                                <CheckBox MinWidth="0" Margin="0,0,12,0" Content="{x:Static res:Strings.Encode_ShowEfficient}" ToolTip="{x:Static res:Strings.Encode_ShowEfficientHint}" IsChecked="{Binding ShowEfficient}" />
+                                <CheckBox MinWidth="0" Content="{Binding ShowSmallSavingText}" ToolTip="{Binding ShowSmallSavingHint}" IsChecked="{Binding ShowSmallSaving}" />
                             </WrapPanel>
                             <Grid Margin="0,6,0,0">
                                 <Grid.ColumnDefinitions>

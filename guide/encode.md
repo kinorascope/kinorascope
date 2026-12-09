@@ -54,7 +54,9 @@ many films were queued and why the others were not (for example *already in the 
 ### Candidates
 
 The **Candidates** tab lists the catalogue's films where re-encoding pays off: H.264, MPEG-2 or VC-1 video, lossless or DTS sound.
-Each row shows the size, the format, the video codec, the sound and *Expected saving ≈ 2.1 GB (to ≈ 1.8 GB)*. The estimate is
+The episodes of one season of a show are one row — *Show · season 3 · 13 episodes*, with their size and saving together — that is
+ticked, queued and left out as one; a single episode of a season stays its own row. Each row shows the size, the format, the video
+codec, the sound and *Expected saving ≈ 2.10 GB (54 %, to ≈ 1.80 GB)* — sizes below a gigabyte in MB. The estimate is
 rough; [Analyse & suggest](analyse-and-suggest.md) measures the real numbers.
 
 | Option | What it does |
@@ -62,15 +64,17 @@ rough; [Analyse & suggest](analyse-and-suggest.md) measures the real numbers.
 | **Resolution:** **SD**, **720p**, **1080p**, **4K** | Which resolutions are listed. 720p and 1080p are ticked at first. SD gains little and may lose quality. |
 | **HDR / Dolby Vision** | Also list HDR10, HDR10+ and Dolby Vision files. |
 | **Already HEVC / AV1** | Also list files that are already H.265 or AV1 — a re-encode loses a generation of quality for a small saving. |
+| **Saving under 20 %** | Also list films expected to save less than the **Required saving** of [Settings → Encode](settings.md#encode) (20 % by default — the number follows the setting). Off at first: [Analyse & suggest](analyse-and-suggest.md) would not make them that much smaller anyway. |
 | **Sort:** | **Size**, **Expected saving**, **Title** or **Year**; the arrow button turns the order round. |
 | Refresh button | Reads the candidates again. The list also follows a sync, the queue and finished encodes by itself. |
 | **Add ticked films to the queue** | Queues the ticked films. |
 | **Exclude ticked** | Leaves the ticked films out of encoding without analysing them — you see the list first. A ticked film waiting in the queue leaves it too. |
 
 A row also says *Already in the encode queue.* or *Already encoded before (see the history).* The summary line counts the listed
-films, their size and the expected saving; at most 2,000 films are listed at a time. A film you excluded is never listed.
+films, their size and the expected saving, and how many save too little to be listed (*· 312 saving under 20 % not listed*); at
+most 2,000 films are listed at a time. A film you excluded is never listed.
 
-<!-- screenshot: encode-candidates.png | The Candidates tab with 720p, 1080p and HDR / Dolby Vision ticked and sorted by Size: the summary line with the expected saving, the largest H264 films with their size and saving, and Add ticked films to the queue and Exclude ticked at the bottom -->
+<!-- screenshot: encode-candidates.png | The Candidates tab with 720p, 1080p and HDR / Dolby Vision ticked, Saving under 20 % not ticked, sorted by Size: the summary line 973 films and episodes in 395 rows with the expected saving, the largest H264 films with their size and saving (42 %), and Add ticked films to the queue and Exclude ticked at the bottom -->
 
 ### Excluded
 

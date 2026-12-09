@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Abstractions;
 using Kinorascope.Application.Analysis;
 using Kinorascope.Application.Catalog;
+using Kinorascope.Application.Settings;
 using Kinorascope.Application.Usage;
 using Kinorascope.Domain.Analysis;
 using Kinorascope.Domain.Catalog;
@@ -86,11 +87,19 @@ public sealed record JobPlan(
 /// Builds the queue of a job and its pre-flight summary: scope, series sampling, AI candidates by library AI
 /// mode, queue priority and estimates of disk, quota and time.
 /// </summary>
+/// <param name="libraries">Libraries.</param>
+/// <param name="items">Items.</param>
+/// <param name="quotaGuard">The quota guard (the plan's cost).</param>
+/// <param name="providers">The AI providers.</param>
+/// <param name="settings">Settings (the default model of a library that follows it).</param>
+/// <param name="unitOfWork">Unit of work.</param>
+/// <param name="clock">Clock.</param>
 public sealed class PlanJobHandler(
     ILibraryRepository libraries,
     IMediaItemRepository items,
     QuotaGuardService quotaGuard,
     AiProviders providers,
+    ISettingsStore settings,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -193,7 +202,7 @@ public sealed class PlanJobHandler(
                 else if (library.AnalysisPolicy.AiMode == AiMode.AllItems || IsLikelySuspect(item))
                 {
                     aiCandidates++;
-                    apiCost += Usage.ApiModels.EstimatedCost(request.Options.ModelOverride ?? library.AnalysisPolicy.ModelAlias,
+                    apiCost += Usage.ApiModels.EstimatedCost(request.Options.ModelOverride ?? library.AnalysisPolicy.ModelOr(settings.Current.Claude.DefaultModel),
                         item.MainFile.TechnicalProfile?.Video.Height >= 720);
                 }
             }

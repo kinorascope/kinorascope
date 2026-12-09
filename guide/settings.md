@@ -150,8 +150,9 @@ How Kinorascope picks and prepares the frames it measures and, with Claude, show
 | **Black frame only if no pixel is brighter than** | A dark frame with bright details (a night scene with lights) is kept: it counts as black only when no pixel is brighter than this (80 by default). |
 | **Retries per rejected frame** | How many other moments are tried when a frame is rejected (3 by default). |
 | **Max long edge of AI images (px)** | Frames sent to Claude are scaled down to this size (1280 by default). |
-| **Native 1:1 crop for 1080p/2160p** | Also sends an unscaled piece of an HD or 4K frame, so fine detail is judged at its real size (on by default). |
-| **Native crop size (px)** | The size of that piece (1024 by default). |
+| **Native 1:1 crop for 1080p/2160p** | Also sends unscaled pieces of an HD or 4K film's frames, so fine detail is judged at its real size (on by default). |
+| **Native crop size (px)** | The size of each piece (1024 by default). |
+| **Native crops per film** | How many pieces (3 by default, 1–5): one from each of the sharpest frames, where that frame shows the most detail. A film analysed with fewer pieces gets the missing ones the next time it is sent to Claude — its frames stay. More pieces judge the detail more surely and use more of your usage per verdict. |
 | **Thumbnail width (px)** | The width of the small pictures in the lists (320 by default). |
 
 ## Claude & quota
@@ -168,7 +169,7 @@ in, with your Claude plan's usage limits) and your agreement to send frames to C
 | **Status** *(Full edition)* | Whether Claude Code is connected, for example *Connected — Claude Code …, signed in (…)*, or why not (not found, not signed in, not turned on). **Check again** checks it after you installed or signed in. |
 | **Sending frames to Claude** | *On — you agreed on …* or *Off — nothing is sent to Claude.* **Turn on Claude…** shows the question with everything that is sent; **Turn off Claude** asks first (*Turn off Claude?*), then stops every call to Claude (verdicts already stored stay). Takes effect at once, without **Save**. In the Full edition, signing out of Claude Code turns it off too, and the next sign-in asks again. |
 | **claude.exe path** *(Full edition)* | Leave empty to find Claude Code automatically; type a path to use a particular copy. |
-| **Default model** | The model that judges the frames (*sonnet* by default). |
+| **Default model** | The model that judges the frames (*sonnet* by default) — in every library whose model is *Default* on the [Libraries](libraries.md) page; a library can choose its own model there. |
 | **Precise / second-opinion model** | The model asked for a second look (*opus* by default). With precise mode — an option of an [analysis job](analysis.md) — it re-checks every screen-recording verdict and every verdict less sure than the threshold below. |
 | **Effort** | How much effort the model spends (*low*, *medium*, *high*; *low* by default). |
 | **Parallel workers** | How many titles are sent to Claude at once (1 by default). |
@@ -193,7 +194,7 @@ this month*. The models, the effort and the other options above are the same for
 rows about Claude Code and the **Quota guard** below are shown too; which way answers first is set in
 [Settings → Online services](#online-services) (the API by default).
 
-<!-- screenshot: settings-claude-api.png | Settings → Claude & quota in the Store edition: the card Claude and its models (Sending frames to Claude on, the models, the effort, the workers, the timeout, title and year, the precise mode) and the card Anthropic API — your own key with a key stored, Limits in US dollars, Daily limit 5 and Monthly limit 20, and the line with what was used today and this month -->
+<!-- screenshot: settings-claude-api.png | Settings → Claude & quota in the Store edition: the card Claude and its models (Sending frames to Claude on, the default model with its hint — the model of every library set to Default —, the precise model, the effort, the workers, the timeout, title and year, the precise mode) and the card Anthropic API — your own key with a key stored, Limits in US dollars, Daily limit 5 and Monthly limit 20, and the line with what was used today and this month -->
 
 **Quota guard** (Claude Code, Full edition) — the usage limits are shared with your own Claude use; these ceilings keep room for it.
 
@@ -254,7 +255,7 @@ the downloaded tools stay where they are. Remove the folder yourself when you no
 [Uninstalling](getting-started.md#uninstalling).
 
 The table lists per library the size of its **Frames**, the number of **Superseded analyses** (older analyses replaced by a new one,
-for example after a re-roll or a changed file) and of **Missing items** (catalogue entries whose files are gone). Below it, the
+for example when an analysis job captured new frames or a file changed — a re-roll deletes the earlier ones instead) and of **Missing items** (catalogue entries whose files are gone). Below it, the
 totals and the line *Temporary files: … · … can be removed*.
 
 | Button | What it does |

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Kinorascope.Application.Settings;
+using Kinorascope.Domain.Analysis;
 using Kinorascope.Domain.Transcoding;
 using Kinorascope.Infrastructure.FileSystem;
 
@@ -82,6 +83,8 @@ public sealed class JsonSettingsStore : ISettingsStore
         Require(capture.ThumbnailWidth is >= 64 and <= 1024, "The thumbnail width must be between 64 and 1024 pixels.");
         Require(capture.AiMaxImageEdge is >= 256 and <= 2576, "The AI image edge must be between 256 and 2576 pixels.");
         Require(capture.NativeCropSize is >= 256 and <= 2048, "The native crop size must be between 256 and 2048 pixels.");
+        Require(capture.NativeCropCount is >= CropPlacementPolicy.MinimumCropCount and <= CropPlacementPolicy.MaximumCropCount,
+            "The number of native crops must be between 1 and 5.");
         var claude = settings.Claude;
         Require(IsModelAlias(claude.DefaultModel) && IsModelAlias(claude.PreciseModel), "Models must be sonnet, opus or haiku.");
         Require(claude.Effort is "low" or "medium" or "high", "The effort must be low, medium or high.");

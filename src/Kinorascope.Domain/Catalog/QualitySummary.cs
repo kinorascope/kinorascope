@@ -55,7 +55,7 @@ public sealed record QualitySummary(
             tier,
             analysis.IsProvisional,
             analysis.MetricsScore,
-            verdict?.Score,
+            analysis.EffectiveAiScore,
             verdict?.SourceType,
             verdict?.Confidence,
             verdict?.Flags ?? QualityFlags.None,

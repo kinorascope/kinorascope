@@ -22,7 +22,7 @@ public enum AiSelectionReason
     /// <summary>Suspects-only library and the item looks fine.</summary>
     NotSuspect = 4,
 
-    /// <summary>Already assessed with the current prompt version.</summary>
+    /// <summary>Already has an AI verdict (of any prompt version: a new rubric never assesses an item again by itself).</summary>
     AlreadyAssessed = 5,
 
     /// <summary>No captured frames to send.</summary>
@@ -31,8 +31,9 @@ public enum AiSelectionReason
 
 /// <summary>
 /// Decides after the capture stage whether an item needs an AI verdict: the library's AI mode,
-/// "suspects only" (technical score below 7.0, metrics signals, provisional CAM suspect), already-assessed items with the
-/// same prompt version and forced re-analysis. Pure.
+/// "suspects only" (technical score below 7.0, metrics signals, provisional CAM suspect), already-assessed items and forced
+/// re-analysis. A verdict of an older prompt version still counts as assessed: a new rubric applies to new items and to the ones
+/// the user sends again — it never re-assesses a whole catalogue on its own. Pure.
 /// </summary>
 public static class AiSelectionPolicy
 {
@@ -43,12 +44,11 @@ public static class AiSelectionPolicy
     /// <param name="mode">The library's AI mode.</param>
     /// <param name="technicalScore">The item's technical score.</param>
     /// <param name="analysis">The current analysis (with frames), if any.</param>
-    /// <param name="promptVersion">The current prompt version.</param>
-    /// <param name="skipAlreadyAssessed">Skip items assessed with the current prompt version.</param>
+    /// <param name="skipAlreadyAssessed">Skip items that already have an AI verdict.</param>
     /// <param name="force">Force a new assessment.</param>
     /// <returns>Whether the AI is needed and why.</returns>
     public static (bool NeedsAi, AiSelectionReason Reason) Decide(
-        AiMode mode, QualityScore? technicalScore, QualityAnalysis? analysis, string promptVersion, bool skipAlreadyAssessed, bool force)
+        AiMode mode, QualityScore? technicalScore, QualityAnalysis? analysis, bool skipAlreadyAssessed, bool force)
     {
         if (analysis is null || !analysis.SampledFrames.Any())
         {
@@ -61,7 +61,7 @@ public static class AiSelectionPolicy
         }
 
         // Force re-analysis only overrides "already assessed" — the library's AI mode still decides which items go.
-        var assessed = analysis.AiVerdicts.Any(v => v.PromptVersion == promptVersion);
+        var assessed = analysis.AiVerdicts.Count > 0;
         if (assessed && skipAlreadyAssessed && !force)
         {
             return (false, AiSelectionReason.AlreadyAssessed);

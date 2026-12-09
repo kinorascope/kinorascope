@@ -60,7 +60,7 @@ are not touched.
 | **Enabled** | A disabled library is left out of **Sync libraries** and is not offered as the scope of a new analysis job. |
 | **AI mode** | Which titles get an AI verdict: **All items**, **Suspects only** (a technical score below 7.0, warning signs in the measurements or a picture that looks like a screen recording) or **Off**. Needs Claude. |
 | **Frames per item** | How many frames an analysis captures per title, 1 to 5. |
-| **Model** | The Claude model for this library's verdicts (*sonnet*, *opus* or *haiku*). Needs Claude. |
+| **Model** | The Claude model for this library's verdicts: **Default (…)** — the default model of [Settings → Claude & quota](settings.md#claude--quota), named in brackets — or *sonnet*, *opus* or *haiku* for this library alone. Needs Claude. |
 | **Priority** | **High**, **Normal** or **Low** — the order in which an analysis job takes the libraries, and the order of a sync. |
 | **Series sampling** | Series libraries only: **Every episode**, **1 episode per season** or **1 episode per encode group per season** (episodes of a season with the same resolution, codec and a similar bitrate — usually one release). |
 | **Score weights** | How the final score is put together: **AI**, **Technical** and **Metrics** for titles with an AI verdict, and **Technical** and **Metrics** for titles *without AI verdict*. Each group must add up to 1.0; you can type `0.7` or `0,7`. |
@@ -72,7 +72,7 @@ HD-oriented one; without an AI verdict both use technical 0.85 · metrics 0.15. 
 **Rescore now** recomputes the final scores of this library from what is already stored — no file is read, no AI call is made.
 When you save changed weights, Kinorascope offers to do it at once.
 
-<!-- screenshot: libraries-edit.png | The settings editor of the demo library "Movies" open: Enabled on, AI mode Suspects only, 5 frames, model sonnet, priority High, the weight fields and the buttons Save library settings and Rescore now -->
+<!-- screenshot: libraries-edit.png | The card of the demo library "Movies" with its settings editor open: Name, Enabled on, AI mode All items, 5 frames per item, Model Default (sonnet), Priority High and the score weights 0.7 / 0.2 / 0.1 -->
 
 ## Sync libraries in detail
 

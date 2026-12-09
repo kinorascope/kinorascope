@@ -20,6 +20,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<FfmpegToolLocator>();
         services.AddSingleton<IMediaProbe, FfprobeMediaProbe>();
+        services.AddSingleton<IMediaFileInspector, FfprobeFileInspector>();
         services.AddSingleton<IFrameCaptureService, FfmpegFrameCaptureService>();
 
         // Re-encoding to H.265

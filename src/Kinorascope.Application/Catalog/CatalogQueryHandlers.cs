@@ -56,10 +56,12 @@ public sealed record FrameView(
 /// <param name="AssessedAtUtc">Time.</param>
 /// <param name="UsageRecordId">Usage record.</param>
 /// <param name="FrameNotes">Per-frame notes of the model.</param>
+/// <param name="EffectiveOf">For the verdict used for scoring: how many verdicts of its model and prompt version it is the middle of; 0 otherwise.</param>
+/// <param name="EffectiveAiScore">For the verdict used for scoring: the AI score that counts (the median — with two in the middle their mean); 0 otherwise.</param>
 public sealed record VerdictView(
     QualityScore Score, SourceType SourceType, double Confidence, QualityFlags Flags, string Reason, string ModelId,
     string PromptVersion, bool IsSecondOpinion, bool IsEffective, DateTime AssessedAtUtc, AiUsageRecordId? UsageRecordId,
-    IReadOnlyList<FrameNote> FrameNotes);
+    IReadOnlyList<FrameNote> FrameNotes, int EffectiveOf = 0, double EffectiveAiScore = 0);
 
 /// <summary>One analysis in the history tab.</summary>
 /// <param name="Id">Analysis id.</param>
@@ -137,6 +139,8 @@ public sealed class GetMediaItemDetailHandler(
         var history = await analyses.GetHistoryAsync(id, cancellationToken).ConfigureAwait(false);
         var current = history.FirstOrDefault(a => a.Status != AnalysisStatus.Superseded);
         var effective = current?.EffectiveVerdict;
+        var effectiveOf = current?.EffectiveVerdictGroup.Count ?? 0;
+        var effectiveScore = current?.EffectiveAiScore?.Value ?? 0;
         var notes = effective?.FrameNotes.GroupBy(n => n.Index).ToDictionary(g => g.Key, g => g.First().Note) ?? [];
 
         var frames = current?.Frames
@@ -149,7 +153,8 @@ public sealed class GetMediaItemDetailHandler(
         var verdicts = current?.AiVerdicts
             .OrderByDescending(v => v.AssessedAtUtc)
             .Select(v => new VerdictView(v.Score, v.SourceType, v.Confidence, v.Flags, v.Reason, v.ModelId, v.PromptVersion,
-                v.IsSecondOpinion, ReferenceEquals(v, effective), v.AssessedAtUtc, v.UsageRecordId, v.FrameNotes))
+                v.IsSecondOpinion, ReferenceEquals(v, effective), v.AssessedAtUtc, v.UsageRecordId, v.FrameNotes,
+                ReferenceEquals(v, effective) ? effectiveOf : 0, ReferenceEquals(v, effective) ? effectiveScore : 0))
             .ToList() ?? [];
 
         return new MediaItemDetail(

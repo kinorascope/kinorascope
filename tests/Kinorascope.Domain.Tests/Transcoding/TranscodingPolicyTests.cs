@@ -252,6 +252,26 @@ public sealed class TranscodingPolicyTests
         CandidatePolicy.Evaluate(sd, 700_000_000).Kind.ShouldBe(CandidateKind.StandardDefinition);
     }
 
+    [Fact]
+    public void A_video_bitrate_larger_than_the_file_is_not_believed_and_the_saving_shows_as_a_share_of_the_file()
+    {
+        // 1.5 GB for 100 minutes is 2.0 Mbit/s for the whole file, while its video stream says 6.5 Mbit/s (a tag of an earlier file).
+        var length = TimeSpan.FromMinutes(100);
+        var size = 1_507_202_684L;
+        var stale = new TechnicalProfile("matroska,webm", length, 2_011_470, Video() with { Bitrate = 6_571_408 }, [new AudioStreamInfo("ac3", 6, "eng")], 2);
+        var unknown = stale with { Video = Video() };
+
+        var estimate = CandidatePolicy.Evaluate(stale, size);
+        estimate.ExpectedSavingBytes.ShouldBeGreaterThan(0, "the video was believed to be larger than the file and the saving was 0");
+        estimate.ShouldBe(CandidatePolicy.Evaluate(unknown, size), "a bitrate the file cannot hold counts like none");
+        estimate.SavingPercent(size).ShouldBe(100.0 * estimate.ExpectedSavingBytes / size, 1e-9);
+        estimate.SavingPercent(0).ShouldBe(0);
+
+        var believable = stale with { Video = Video() with { Bitrate = 1_200_000 } };
+        CandidatePolicy.Evaluate(believable, size).ExpectedSavingBytes.ShouldBeGreaterThan(estimate.ExpectedSavingBytes,
+            "a video bitrate the file can hold is still used");
+    }
+
     [Theory]
     [InlineData(null, true)]
     [InlineData("psy-rdoq=2:no-sao:deblock=-2,-2", true)]

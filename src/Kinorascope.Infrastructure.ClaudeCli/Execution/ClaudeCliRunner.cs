@@ -66,11 +66,16 @@ public sealed record ClaudeCliRunResult(
             return null;
         }
 
+        // The model that wrote the answer is the assistant messages' one: the CLI's own helper calls (haiku) appear in modelUsage
+        // too and wrote more tokens than a short verdict now and then — two of four sonnet verdicts were stored as haiku's.
+        var answered = Transcript.AssistantModel;
+        var model = answered ?? result?.ResolvedModel ?? Transcript.Init?.Model ?? RequestedModel;
+        var contextWindow = answered is not null && result?.ContextWindows.TryGetValue(answered, out var window) == true ? window : result?.ContextWindow;
         return new AiCallReport(
             StartedAtUtc,
-            result?.ResolvedModel ?? Transcript.AssistantModel ?? Transcript.Init?.Model ?? RequestedModel,
+            model,
             result?.Tokens ?? TokenUsage.None,
-            result?.ContextWindow,
+            contextWindow,
             result?.TotalCostUsd,
             result?.DurationMs ?? (long)(Process?.Duration.TotalMilliseconds ?? 0),
             result?.Turns ?? 0,

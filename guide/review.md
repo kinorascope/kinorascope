@@ -51,7 +51,8 @@ When you decide about the last title of the queue, a message says *End of the qu
 
 ### Get a better look
 
-- `F` captures new frames at new random positions — useful when the frames show only credits or dark scenes.
+- `F` captures new frames at new random positions — useful when the frames show only credits or dark scenes. The earlier frames
+  are deleted with their AI verdicts; when verdicts would be lost it asks first.
 - `S` asks Claude's precise model for a second opinion (only while Claude is connected); its verdict replaces the default model's in
   the score.
 - The play button opens the title in your default video player; the folder button shows it in Explorer.

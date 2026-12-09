@@ -20,7 +20,13 @@ public enum CandidateKind
 /// <param name="ExpectedBytes">Expected output size.</param>
 /// <param name="ExpectedSavingBytes">Expected saving (size − expected output), never negative.</param>
 /// <param name="Warning">Warning shown when the user adds a hidden file by hand, or <see langword="null"/>.</param>
-public sealed record CandidateEstimate(CandidateKind Kind, long ExpectedBytes, long ExpectedSavingBytes, string? Warning);
+public sealed record CandidateEstimate(CandidateKind Kind, long ExpectedBytes, long ExpectedSavingBytes, string? Warning)
+{
+    /// <summary>Gets the expected saving as a percentage of the file (0 when the file size is unknown).</summary>
+    /// <param name="sizeBytes">The file size.</param>
+    /// <returns>The percentage.</returns>
+    public double SavingPercent(long sizeBytes) => sizeBytes > 0 ? 100.0 * ExpectedSavingBytes / sizeBytes : 0;
+}
 
 /// <summary>
 /// Which catalogue files are worth re-encoding and a rough expected saving for sorting. The estimate is deliberately
@@ -47,9 +53,12 @@ public static class CandidatePolicy
         var duration = profile.Duration;
         var audioBefore = profile.AudioStreams.Sum(stream => TargetSizePolicy.BytesFor(TypicalKbps(stream), duration));
         var audioAfter = profile.AudioStreams.Sum(stream => TargetSizePolicy.BytesFor(AfterKbps(stream), duration));
+        // A stream's bitrate can be a tag left over from an earlier file (a 1.5 GB film whose video says 6.5 Mbit/s for 100 minutes):
+        // the video is never more than the file less its sound.
+        var videoInFile = Math.Max(sizeBytes - audioBefore, sizeBytes / 2);
         var videoBefore = profile.Video.Bitrate is { } videoBitrate and > 0
-            ? TargetSizePolicy.BytesFor(videoBitrate / 1000.0, duration)
-            : Math.Max(sizeBytes - audioBefore, sizeBytes / 2);
+            ? Math.Min(TargetSizePolicy.BytesFor(videoBitrate / 1000.0, duration), videoInFile)
+            : videoInFile;
 
         var codec = profile.Video.Codec.ToLowerInvariant();
         var efficient = codec is "hevc" or "av1" or "vp9";

@@ -101,7 +101,7 @@ Right-click a row for:
 | **Analyse selection as job…** | Opens the [Analysis](analysis.md) page with a new job for exactly the selected titles. |
 | **Add to encode queue** | Adds the selected titles to the queue on the [Encode](encode.md) page and opens it. With no row selected, it adds every title of the filter. |
 | **Capture frames** | As the toolbar button. |
-| **Re-roll frames** | Captures new frames at new random positions — useful when the first frames were unlucky (credits, dark scenes). |
+| **Re-roll frames** | Captures new frames at new random positions — useful when the first frames were unlucky (credits, dark scenes). The earlier analyses of the selected titles are deleted with their frames and AI verdicts; when titles with a verdict are selected, it asks first. |
 | **Assess with Claude** | As the toolbar button. |
 | **Open folder** | Opens the title's folder in Explorer. |
 | **Copy path** | Copies the title's folder path to the clipboard. |

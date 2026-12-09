@@ -176,6 +176,28 @@ public sealed class ClaudeCliRunnerTests
     }
 
     [Fact]
+    public void The_answering_model_is_the_assistant_messages_one_even_when_a_helper_wrote_more_tokens()
+    {
+        // A sonnet verdict whose run also used the CLI's haiku helper for more output tokens than the short answer.
+        string[] lines =
+        [
+            """{"type":"assistant","message":{"model":"claude-sonnet-5-5","content":[{"type":"text","text":"{}"}]}}""",
+            """{"type":"result","subtype":"success","is_error":false,"duration_ms":9000,"num_turns":1,"result":"{}","usage":{"input_tokens":2,"output_tokens":360},"modelUsage":{"claude-haiku-5-5":{"outputTokens":524,"contextWindow":200000},"claude-sonnet-5-5":{"outputTokens":360,"contextWindow":1000000}}}""",
+        ];
+        var transcript = new StreamJsonTranscript();
+        foreach (var line in lines)
+        {
+            StreamJsonParser.ParseLine(line, transcript, NowUtc);
+        }
+
+        var report = new ClaudeCliRunResult(NowUtc, "sonnet", "claude.exe", transcript, Process(0), null, null, null).ToReport().ShouldNotBeNull();
+
+        transcript.Result!.ResolvedModel.ShouldBe("claude-haiku-5-5", "the most output tokens");
+        report.Model.ShouldBe("claude-sonnet-5-5");
+        report.ContextWindow.ShouldBe(1_000_000);
+    }
+
+    [Fact]
     public async Task Nesting_markers_and_api_keys_are_removed_from_the_child_environment()
     {
         Environment.SetEnvironmentVariable("CLAUDECODE", "1");

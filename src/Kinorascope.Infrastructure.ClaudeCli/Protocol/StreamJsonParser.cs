@@ -17,7 +17,7 @@ public sealed record InitEvent(string? Model, string? ApiKeySource, int ToolCoun
 /// <param name="ResultText">Final text (JSON text with <c>--json-schema</c>, or the error text).</param>
 /// <param name="StructuredOutput">Raw structured output, when present.</param>
 /// <param name="Tokens">Token usage.</param>
-/// <param name="ContextWindow">Context window of the main model.</param>
+/// <param name="ContextWindow">Context window of the model with the most output tokens.</param>
 /// <param name="ResolvedModel">Model id reported in <c>modelUsage</c>.</param>
 /// <param name="TotalCostUsd">List-price equivalent.</param>
 /// <param name="DurationMs">Duration.</param>
@@ -34,7 +34,11 @@ public sealed record ResultEvent(
     double? TotalCostUsd,
     long DurationMs,
     int Turns,
-    int? ApiErrorStatus);
+    int? ApiErrorStatus)
+{
+    /// <summary>Gets the context window of every model in <c>modelUsage</c> (the answering model's and the CLI's helpers').</summary>
+    public IReadOnlyDictionary<string, long> ContextWindows { get; init; } = new Dictionary<string, long>();
+}
 
 /// <summary>Everything collected from one CLI run.</summary>
 public sealed class StreamJsonTranscript
@@ -187,8 +191,17 @@ public static class StreamJsonParser
 
         long? contextWindow = null;
         string? model = null;
+        var windows = new Dictionary<string, long>(StringComparer.Ordinal);
         if (root.TryGetProperty("modelUsage", out var modelUsage) && modelUsage.ValueKind == JsonValueKind.Object)
         {
+            foreach (var entry in modelUsage.EnumerateObject())
+            {
+                if (entry.Value.ValueKind == JsonValueKind.Object && GetLong(entry.Value, "contextWindow") is { } window)
+                {
+                    windows[entry.Name] = window;
+                }
+            }
+
             // The main model is the one with the most output tokens (helper calls may appear as well).
             var main = modelUsage.EnumerateObject()
                 .OrderByDescending(p => GetLong(p.Value, "outputTokens") ?? 0)
@@ -217,7 +230,10 @@ public static class StreamJsonParser
             GetDouble(root, "total_cost_usd"),
             GetLong(root, "duration_ms") ?? 0,
             (int)(GetLong(root, "num_turns") ?? 0),
-            (int?)GetLong(root, "api_error_status"));
+            (int?)GetLong(root, "api_error_status"))
+        {
+            ContextWindows = windows,
+        };
     }
 
     private static DateTime? FromEpoch(double? seconds) =>

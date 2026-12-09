@@ -1399,7 +1399,6 @@ namespace Kinorascope.Infrastructure.Persistence.Migrations
                                 .HasColumnName("frames_per_item");
 
                             b1.Property<string>("ModelAlias")
-                                .IsRequired()
                                 .HasMaxLength(100)
                                 .HasColumnType("TEXT")
                                 .HasColumnName("model_alias");

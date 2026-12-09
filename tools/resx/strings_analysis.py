@@ -54,7 +54,7 @@ STRINGS = {
     "Analysis_StageCaptureOption": "Capture frames & metrics (probing is part of it)",
     "Analysis_StageAiOption": "AI assessment (library AI mode decides which items)",
     "Analysis_Options": "Options",
-    "Analysis_SkipAssessed": "Skip items that already have an AI verdict (same prompt version)",
+    "Analysis_SkipAssessed": "Skip items that already have an AI verdict",
     "Analysis_Force": "Force re-analysis (new frames, even when frames exist)",
     "Analysis_Precise": "Precise mode — re-check screen-recording and low-confidence verdicts with the precise model (Settings → Claude & quota)",
     "Analysis_Model": "Model",

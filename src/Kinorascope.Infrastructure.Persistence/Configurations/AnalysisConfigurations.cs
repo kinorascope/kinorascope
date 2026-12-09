@@ -21,6 +21,9 @@ internal sealed class QualityAnalysisConfiguration : IEntityTypeConfiguration<Qu
         builder.Ignore(a => a.DomainEvents);
         builder.Ignore(a => a.SampledFrames);
         builder.Ignore(a => a.EffectiveVerdict);
+        builder.Ignore(a => a.EffectiveVerdictGroup);
+        builder.Ignore(a => a.EffectiveAiScore);
+        builder.Ignore(a => a.NativeCrops);
         builder.HasOne<MediaItem>().WithMany().HasForeignKey(a => a.MediaItemId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(a => new { a.MediaItemId, a.CreatedAtUtc });
         builder.Property(a => a.FailureReason).HasMaxLength(2000);

@@ -220,7 +220,7 @@ public sealed record CatalogRow
 /// <param name="ScoringProfile">Scoring profile.</param>
 /// <param name="IsEnabled">Enabled flag.</param>
 /// <param name="AiMode">AI mode.</param>
-/// <param name="ModelAlias">Model alias.</param>
+/// <param name="ModelAlias">Model alias chosen for the library, or <see langword="null"/> when it follows the default model of the settings.</param>
 /// <param name="FramesPerItem">Frames per item.</param>
 /// <param name="ItemCount">Number of present items.</param>
 /// <param name="MissingCount">Number of missing items.</param>
@@ -240,7 +240,7 @@ public sealed record LibrarySummary(
     ScoringProfile ScoringProfile,
     bool IsEnabled,
     AiMode AiMode,
-    string ModelAlias,
+    string? ModelAlias,
     int FramesPerItem,
     int ItemCount,
     int MissingCount,

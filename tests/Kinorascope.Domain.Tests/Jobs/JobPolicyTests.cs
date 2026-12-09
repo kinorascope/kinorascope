@@ -10,29 +10,28 @@ namespace Kinorascope.Domain.Tests.Jobs;
 public sealed class JobPolicyTests
 {
     [Fact]
-    public void Ai_selection_follows_frames_mode_force_prompt_version_and_suspicion()
+    public void Ai_selection_follows_frames_mode_force_and_suspicion_and_keeps_verdicts_of_older_prompts()
     {
         var empty = QualityAnalysis.Start(MediaItemId.New(), 0, QualityScore.From(8.0), TestData.Now);
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), empty, "v1", true, false).Reason.ShouldBe(AiSelectionReason.NoFrames);
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), null, "v1", true, false).NeedsAi.ShouldBeFalse();
+        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), empty, true, false).Reason.ShouldBe(AiSelectionReason.NoFrames);
+        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), null, true, false).NeedsAi.ShouldBeFalse();
 
         var clean = Captured(QualityScore.From(8.0), TestData.Metrics(8.0));
-        AiSelectionPolicy.Decide(AiMode.Off, QualityScore.From(8.0), clean, "v1", true, true).ShouldBe((false, AiSelectionReason.AiOff));
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, "v1", true, false).ShouldBe((true, AiSelectionReason.AllItems));
-        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(8.0), clean, "v1", true, false).ShouldBe((false, AiSelectionReason.NotSuspect));
-        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(5.0), clean, "v1", true, false).ShouldBe((true, AiSelectionReason.Suspect));
+        AiSelectionPolicy.Decide(AiMode.Off, QualityScore.From(8.0), clean, true, true).ShouldBe((false, AiSelectionReason.AiOff));
+        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, true, false).ShouldBe((true, AiSelectionReason.AllItems));
+        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(8.0), clean, true, false).ShouldBe((false, AiSelectionReason.NotSuspect));
+        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(5.0), clean, true, false).ShouldBe((true, AiSelectionReason.Suspect));
 
         // Lifted blacks in every frame are a CAM signal even with a good technical score.
         var lifted = Captured(QualityScore.From(8.0), TestData.Metrics(6.5, lowestLuma: 40, range: 120));
-        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(8.0), lifted, "v1", true, false).ShouldBe((true, AiSelectionReason.Suspect));
+        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(8.0), lifted, true, false).ShouldBe((true, AiSelectionReason.Suspect));
 
         clean.RecordAiVerdict(TestData.Verdict(6.0, SourceType.DvdRip), TestData.Now);
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, "v1", true, false).ShouldBe((false, AiSelectionReason.AlreadyAssessed));
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, "v2", true, false).ShouldBe((true, AiSelectionReason.AllItems),
-            "a new prompt version makes the old verdict stale");
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, "v1", false, false).NeedsAi.ShouldBeTrue();
-        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, "v1", true, true).ShouldBe((true, AiSelectionReason.Forced));
-        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(8.0), clean, "v1", true, true).ShouldBe((false, AiSelectionReason.NotSuspect),
+        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, true, false).ShouldBe((false, AiSelectionReason.AlreadyAssessed),
+            "a verdict of any prompt version counts — a new rubric never re-assesses the catalogue by itself");
+        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, false, false).NeedsAi.ShouldBeTrue();
+        AiSelectionPolicy.Decide(AiMode.AllItems, QualityScore.From(8.0), clean, true, true).ShouldBe((true, AiSelectionReason.Forced));
+        AiSelectionPolicy.Decide(AiMode.SuspectsOnly, QualityScore.From(8.0), clean, true, true).ShouldBe((false, AiSelectionReason.NotSuspect),
             "force re-analysis does not override the library's AI mode");
     }
 

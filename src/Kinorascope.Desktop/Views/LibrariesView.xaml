@@ -229,7 +229,7 @@
                                                   ItemsSource="{Binding FrameOptions}" SelectedItem="{Binding EditFramesPerItem}" />
                                         <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Model}" />
                                         <ComboBox Grid.Row="4" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0,0,0,8"
-                                                  ItemsSource="{Binding ModelOptions}" SelectedItem="{Binding EditModel}"
+                                                  ItemsSource="{Binding ModelOptions}" SelectedItem="{Binding EditModel}" DisplayMemberPath="Text"
                                                   IsEnabled="{Binding DataContext.Ai.IsAvailable, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                   ToolTipService.ShowOnDisabled="True" ToolTip="{x:Static res:Strings.Claude_NeededHint}" />
                                         <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="{x:Static res:Strings.Libraries_Priority}" />

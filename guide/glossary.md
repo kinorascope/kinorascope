@@ -134,7 +134,8 @@ Kinorascope rates the picture quality of each title from 0.0 to 10.0 and puts th
 | **Good (HD)** | 7.0 – 8.4 |
 | **Excellent** | 8.5 – 10.0 |
 
-How the score is put together is explained on the [film page](film-page.md).
+A 10 is a reference copy: a better release of the film would add nothing. How the score is put together is explained on the
+[film page](film-page.md#how-the-score-is-built).
 
 ### Source type
 
@@ -142,7 +143,8 @@ Where a copy most likely came from, as judged from its frames: **Screen recordin
 **Screen recording, direct sound** (the same, with the sound taken directly), **Preview copy** (an early copy, often with a watermark),
 **VHS** (a tape capture), **TV recording** (a broadcast recording), **From DVD**, **Web (re-encoded)** (a re-encoded stream),
 **Web (original)** (an untouched download from a streaming service), **Blu-ray** (an encode from a disc), **Remux** (an untouched
-disc copy) and **Upscale** (blown up from a lower resolution). Screen recordings, preview copies and VHS copies are the ones most
+disc copy) and **Upscale** (made from a source of lower resolution than the copy claims — not a film whose own master was finished at
+a lower resolution, as many 4K releases are). Screen recordings, preview copies and VHS copies are the ones most
 worth replacing.
 
 ### Telemetry

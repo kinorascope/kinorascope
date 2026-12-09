@@ -30,6 +30,7 @@ public sealed partial class ItemDetailViewModel : PageViewModel
     private Action<MediaItemId>? _back;
     private int _loading;
     private MediaItemId? _bitrateItem;
+    private MediaItemId? _inspectedItem;
 
     /// <summary>Initializes a new instance of the <see cref="ItemDetailViewModel"/> class.</summary>
     /// <param name="runner">Use-case runner.</param>
@@ -56,6 +57,17 @@ public sealed partial class ItemDetailViewModel : PageViewModel
 
     /// <summary>Gets the technical property lines.</summary>
     public ObservableCollection<PropertyLine> TechnicalLines { get; } = [];
+
+    /// <summary>Gets everything the files say about themselves (read when the Technical tab is shown).</summary>
+    public ObservableCollection<PropertyLine> FileDetailLines { get; } = [];
+
+    /// <summary>Gets or sets a value indicating whether the Technical tab is shown (its file details are read then).</summary>
+    [ObservableProperty]
+    public partial bool IsTechnicalTab { get; set; }
+
+    /// <summary>Gets or sets the state of the file details (reading … / why they could not be read), or <see langword="null"/>.</summary>
+    [ObservableProperty]
+    public partial string? FileDetailsStatus { get; set; }
 
     /// <summary>Gets the AI verdicts.</summary>
     public ObservableCollection<VerdictView> Verdicts { get; } = [];
@@ -232,6 +244,13 @@ public sealed partial class ItemDetailViewModel : PageViewModel
             {
                 await LoadBitrateAsync().ConfigureAwait(true);
             }
+
+            _inspectedItem = null;
+            FileDetailLines.Clear();
+            if (IsTechnicalTab)
+            {
+                await LoadFileDetailsAsync().ConfigureAwait(true);
+            }
         }
         catch (Exception ex)
         {
@@ -241,6 +260,73 @@ public sealed partial class ItemDetailViewModel : PageViewModel
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    partial void OnIsTechnicalTabChanged(bool value)
+    {
+        if (value)
+        {
+            _ = LoadFileDetailsAsync();
+        }
+    }
+
+    /// <summary>Reads everything the item's files say about themselves — once per item while it is shown; nothing is stored.</summary>
+    private async Task LoadFileDetailsAsync()
+    {
+        if (_inspectedItem == _itemId || _itemId == default)
+        {
+            return;
+        }
+
+        var itemId = _itemId;
+        _inspectedItem = itemId;
+        FileDetailLines.Clear();
+        FileDetailsStatus = Strings.FileDetails_Reading;
+        try
+        {
+            var results = await _runner.RunAsync<InspectMediaItemHandler, IReadOnlyList<Result<FileInspection>>>(
+                h => Task.Run(() => h.HandleAsync(itemId, CancellationToken.None))).ConfigureAwait(true);
+            if (_itemId != itemId)
+            {
+                return;
+            }
+
+            var culture = CultureInfo.CurrentCulture;
+            var errors = new List<string>();
+            for (var part = 0; part < results.Count; part++)
+            {
+                if (results[part].IsFailure)
+                {
+                    errors.Add(results[part].Error!.Message);
+                    continue;
+                }
+
+                var inspection = results[part].Value;
+                if (results.Count > 1)
+                {
+                    FileDetailLines.Add(new PropertyLine(string.Format(culture, Strings.Detail_Part, part + 1), Path.GetFileName(inspection.Path), true));
+                }
+
+                foreach (var section in inspection.Sections)
+                {
+                    var header = section.Number > 0
+                        ? string.Format(culture, DisplayFormat.Enum("FileSection", section.Kind), section.Number)
+                        : DisplayFormat.Enum("FileSection", section.Kind);
+                    FileDetailLines.Add(new PropertyLine(header, string.Empty, true));
+                    foreach (var line in section.Lines)
+                    {
+                        FileDetailLines.Add(new PropertyLine(line.Fact == FileFact.Tag ? line.Name ?? string.Empty : DisplayFormat.Enum("FileFact", line.Fact), line.Value, false));
+                    }
+                }
+            }
+
+            FileDetailsStatus = errors.Count == 0 ? null : string.Join(Environment.NewLine, errors);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "The file details of {ItemId} could not be read", itemId);
+            FileDetailsStatus = ex.Message;
         }
     }
 
@@ -382,7 +468,18 @@ public sealed partial class ItemDetailViewModel : PageViewModel
     private Task CaptureAsync() => RunCaptureAsync(reRoll: false);
 
     [RelayCommand]
-    private Task ReRollAsync() => RunCaptureAsync(reRoll: true);
+    private async Task ReRollAsync()
+    {
+        // New frames delete the earlier analyses with their AI verdicts — asked when verdicts (usage spent) would go.
+        if (Verdicts.Count > 0 && !await _dialogs.ConfirmAsync(Strings.ReRoll_Title,
+                string.Format(CultureInfo.CurrentCulture, Strings.ReRoll_FilmQuestion, Verdicts.Count, Math.Max(0, History.Count - 1)),
+                Strings.ReRoll_Yes, Strings.Common_Cancel).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        await RunCaptureAsync(reRoll: true).ConfigureAwait(true);
+    }
 
     [RelayCommand]
     private Task AssessAsync() => RunAssessAsync(secondOpinion: false);
@@ -473,7 +570,7 @@ public sealed partial class ItemDetailViewModel : PageViewModel
         try
         {
             var result = await _runner.RunAsync<CaptureFramesHandler, Result<CaptureReport>>(
-                h => Task.Run(() => h.HandleAsync(new CaptureFramesCommand(_itemId, reRoll), CancellationToken.None))).ConfigureAwait(true);
+                h => Task.Run(() => h.HandleAsync(new CaptureFramesCommand(_itemId, reRoll, DeleteEarlier: reRoll), CancellationToken.None))).ConfigureAwait(true);
             if (result.IsFailure)
             {
                 _toasts.Show(ToastKind.Error, Title, result.Error!.Message);

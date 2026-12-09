@@ -89,6 +89,9 @@ internal sealed class QualityAnalysisRepository(KinorascopeDbContext db) : IQual
 
     /// <inheritdoc />
     public void Add(QualityAnalysis analysis) => db.QualityAnalyses.Add(analysis);
+
+    /// <inheritdoc />
+    public void Remove(QualityAnalysis analysis) => db.QualityAnalyses.Remove(analysis);
 }
 
 /// <summary>EF Core implementation of <see cref="IUsageRepository"/>.</summary>

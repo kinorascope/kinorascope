@@ -121,8 +121,11 @@ public sealed class AssessmentMessageTests
     [Fact]
     public void Prompt_library_embeds_rubric_and_a_compact_schema()
     {
-        PromptLibrary.CurrentVersion.ShouldBe("v1");
+        PromptLibrary.CurrentVersion.ShouldBe("v3");
         PromptLibrary.CurrentRubric.ShouldContain("Return ONLY the structured output");
+        PromptLibrary.CurrentRubric.ShouldContain("Never lower the score for a low or modest bitrate by itself");
+        PromptLibrary.CurrentRubric.ShouldContain("A 10 is a reference copy: nothing would be gained by getting another release of this film.");
+        PromptLibrary.CurrentRubric.ShouldContain("also of a film mastered in 2K");
         PromptLibrary.CurrentSchema.ShouldNotContain("\n");
         using var schema = JsonDocument.Parse(PromptLibrary.CurrentSchema);
         schema.RootElement.GetProperty("required").EnumerateArray().Select(e => e.GetString()).ShouldContain("score");

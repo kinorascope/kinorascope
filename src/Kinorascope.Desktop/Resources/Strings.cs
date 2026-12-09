@@ -352,7 +352,7 @@ public static class Strings
     /// <summary>Gets the text: Selection of {0:N0} items</summary>
     public static string Analysis_SelectionJobName => Get("Analysis_SelectionJobName");
 
-    /// <summary>Gets the text: Skip items that already have an AI verdict (same prompt version)</summary>
+    /// <summary>Gets the text: Skip items that already have an AI verdict</summary>
     public static string Analysis_SkipAssessed => Get("Analysis_SkipAssessed");
 
     /// <summary>Gets the text: AI assessment</summary>
@@ -2302,6 +2302,9 @@ public static class Strings
     /// <summary>Gets the text: Clear</summary>
     public static string Detail_VerdictClear => Get("Detail_VerdictClear");
 
+    /// <summary>Gets the text: Counts for the score — the middle of this model's verdicts with this question ({0}); AI score {1:0.0}</summary>
+    public static string Detail_VerdictCounts => Get("Detail_VerdictCounts");
+
     /// <summary>Gets the text: Your verdict</summary>
     public static string Detail_VerdictHeader => Get("Detail_VerdictHeader");
 
@@ -2563,14 +2566,17 @@ public static class Strings
     /// <summary>Gets the text: Cancel the encode</summary>
     public static string Encode_CancelYes => Get("Encode_CancelYes");
 
-    /// <summary>Gets the text: {0} · {1} {2} · saves ≈ {3:0.0} GB</summary>
+    /// <summary>Gets the text: {0} · {1} · saves ≈ {2} ({3:0} %)</summary>
     public static string Encode_CandidateCompact => Get("Encode_CandidateCompact");
 
     /// <summary>Gets the text:  · in the queue</summary>
     public static string Encode_CandidateInQueue => Get("Encode_CandidateInQueue");
 
-    /// <summary>Gets the text: Expected saving ≈ {0:0.0} GB (to ≈ {1:0.0} GB)</summary>
+    /// <summary>Gets the text: Expected saving ≈ {0} ({2:0} %, to ≈ {1})</summary>
     public static string Encode_CandidateSaving => Get("Encode_CandidateSaving");
+
+    /// <summary>Gets the text: {0} · season {1} · {2} episodes</summary>
+    public static string Encode_CandidateSeason => Get("Encode_CandidateSeason");
 
     /// <summary>Gets the text:  — the first {0:N0} are listed</summary>
     public static string Encode_CandidatesFirst => Get("Encode_CandidatesFirst");
@@ -2581,7 +2587,10 @@ public static class Strings
     /// <summary>Gets the text: Read the candidates again (the list also follows a sync, the queue and finished encodes by itself)</summary>
     public static string Encode_CandidatesRefresh => Get("Encode_CandidatesRefresh");
 
-    /// <summary>Gets the text: {0:N0} films · {1:N0} GB · expected saving ≈ {2:N0} GB</summary>
+    /// <summary>Gets the text:  · {0:N0} saving under {1:0} % not listed</summary>
+    public static string Encode_CandidatesSmallSavingHidden => Get("Encode_CandidatesSmallSavingHidden");
+
+    /// <summary>Gets the text: {0:N0} films and episodes in {1:N0} rows · {2:N0} GB · expected saving ≈ {3:N0} GB</summary>
     public static string Encode_CandidatesSummary => Get("Encode_CandidatesSummary");
 
     /// <summary>Gets the text: Change…</summary>
@@ -3262,6 +3271,12 @@ public static class Strings
     /// <summary>Gets the text: Save keeps this film's settings — only this film. Ticked tracks and languages are saved at once; Accept and Use save at once too. Films added later start with the defaults in Settings → Encode.</summary>
     public static string Encode_SaveScopeNote => Get("Encode_SaveScopeNote");
 
+    /// <summary>Gets the text: {0} of these episodes were encoded before (see the history).</summary>
+    public static string Encode_SeasonEncodedBefore => Get("Encode_SeasonEncodedBefore");
+
+    /// <summary>Gets the text: {0} of these episodes are in the encode queue already.</summary>
+    public static string Encode_SeasonInQueue => Get("Encode_SeasonInQueue");
+
     /// <summary>Gets the text: Test segment</summary>
     public static string Encode_Segment => Get("Encode_Segment");
 
@@ -3306,6 +3321,12 @@ public static class Strings
 
     /// <summary>Gets the text: HDR10, HDR10+ and Dolby Vision files</summary>
     public static string Encode_ShowHdrHint => Get("Encode_ShowHdrHint");
+
+    /// <summary>Gets the text: Saving under {0:0} %</summary>
+    public static string Encode_ShowSmallSaving => Get("Encode_ShowSmallSaving");
+
+    /// <summary>Gets the text: Also list films expected to save less than {0:0} % of their size (Settings → Encode → Required saving): Analyse &amp; suggest would not make them that much smaller. The estimate is rough — the analysis measures it.</summary>
+    public static string Encode_ShowSmallSavingHint => Get("Encode_ShowSmallSavingHint");
 
     /// <summary>Gets the text: Largest / newest / Z first, or the other way round</summary>
     public static string Encode_SortDirectionHint => Get("Encode_SortDirectionHint");
@@ -3792,6 +3813,147 @@ public static class Strings
 
     /// <summary>Gets the text: Missing episodes (Completeness)</summary>
     public static string Feature_SeriesCompleteness => Get("Feature_SeriesCompleteness");
+
+    /// <summary>Gets the text: Read from the file now, when this tab is shown — nothing is stored. Tags are listed as the file names them.</summary>
+    public static string FileDetails_Hint => Get("FileDetails_Hint");
+
+    /// <summary>Gets the text: Reading the file…</summary>
+    public static string FileDetails_Reading => Get("FileDetails_Reading");
+
+    /// <summary>Gets the text: Everything the file says</summary>
+    public static string FileDetails_Title => Get("FileDetails_Title");
+
+    /// <summary>Gets the text: All settings</summary>
+    public static string FileFact_AllSettings => Get("FileFact_AllSettings");
+
+    /// <summary>Gets the text: Aspect ratio</summary>
+    public static string FileFact_AspectRatio => Get("FileFact_AspectRatio");
+
+    /// <summary>Gets the text: Bit depth</summary>
+    public static string FileFact_BitDepth => Get("FileFact_BitDepth");
+
+    /// <summary>Gets the text: Bitrate</summary>
+    public static string FileFact_Bitrate => Get("FileFact_Bitrate");
+
+    /// <summary>Gets the text: Channels</summary>
+    public static string FileFact_Channels => Get("FileFact_Channels");
+
+    /// <summary>Gets the text: Chapter</summary>
+    public static string FileFact_Chapter => Get("FileFact_Chapter");
+
+    /// <summary>Gets the text: Chroma location</summary>
+    public static string FileFact_ChromaLocation => Get("FileFact_ChromaLocation");
+
+    /// <summary>Gets the text: Codec</summary>
+    public static string FileFact_Codec => Get("FileFact_Codec");
+
+    /// <summary>Gets the text: Colour</summary>
+    public static string FileFact_Colour => Get("FileFact_Colour");
+
+    /// <summary>Gets the text: HDR light level</summary>
+    public static string FileFact_ContentLightLevel => Get("FileFact_ContentLightLevel");
+
+    /// <summary>Gets the text: Delay</summary>
+    public static string FileFact_Delay => Get("FileFact_Delay");
+
+    /// <summary>Gets the text: Dolby Vision</summary>
+    public static string FileFact_DolbyVision => Get("FileFact_DolbyVision");
+
+    /// <summary>Gets the text: Duration</summary>
+    public static string FileFact_Duration => Get("FileFact_Duration");
+
+    /// <summary>Gets the text: Encoder</summary>
+    public static string FileFact_Encoder => Get("FileFact_Encoder");
+
+    /// <summary>Gets the text: Field order</summary>
+    public static string FileFact_FieldOrder => Get("FileFact_FieldOrder");
+
+    /// <summary>Gets the text: File name</summary>
+    public static string FileFact_FileName => Get("FileFact_FileName");
+
+    /// <summary>Gets the text: Flags</summary>
+    public static string FileFact_Flags => Get("FileFact_Flags");
+
+    /// <summary>Gets the text: Format</summary>
+    public static string FileFact_Format => Get("FileFact_Format");
+
+    /// <summary>Gets the text: Frames</summary>
+    public static string FileFact_FrameCount => Get("FileFact_FrameCount");
+
+    /// <summary>Gets the text: Frame rate</summary>
+    public static string FileFact_FrameRate => Get("FileFact_FrameRate");
+
+    /// <summary>Gets the text: HDR10+</summary>
+    public static string FileFact_Hdr10Plus => Get("FileFact_Hdr10Plus");
+
+    /// <summary>Gets the text: Settings that shape the picture</summary>
+    public static string FileFact_KeySettings => Get("FileFact_KeySettings");
+
+    /// <summary>Gets the text: Language</summary>
+    public static string FileFact_Language => Get("FileFact_Language");
+
+    /// <summary>Gets the text: Level</summary>
+    public static string FileFact_Level => Get("FileFact_Level");
+
+    /// <summary>Gets the text: HDR mastering display</summary>
+    public static string FileFact_MasteringDisplay => Get("FileFact_MasteringDisplay");
+
+    /// <summary>Gets the text: Maximum bitrate</summary>
+    public static string FileFact_MaximumBitrate => Get("FileFact_MaximumBitrate");
+
+    /// <summary>Gets the text: Type</summary>
+    public static string FileFact_MimeType => Get("FileFact_MimeType");
+
+    /// <summary>Gets the text: Pixel format</summary>
+    public static string FileFact_PixelFormat => Get("FileFact_PixelFormat");
+
+    /// <summary>Gets the text: Profile</summary>
+    public static string FileFact_Profile => Get("FileFact_Profile");
+
+    /// <summary>Gets the text: Rate control</summary>
+    public static string FileFact_RateControl => Get("FileFact_RateControl");
+
+    /// <summary>Gets the text: Resolution</summary>
+    public static string FileFact_Resolution => Get("FileFact_Resolution");
+
+    /// <summary>Gets the text: Sample rate</summary>
+    public static string FileFact_SampleRate => Get("FileFact_SampleRate");
+
+    /// <summary>Gets the text: Size</summary>
+    public static string FileFact_Size => Get("FileFact_Size");
+
+    /// <summary>Gets the text: Stream size</summary>
+    public static string FileFact_StreamSize => Get("FileFact_StreamSize");
+
+    /// <summary>Gets the text: Title</summary>
+    public static string FileFact_Title => Get("FileFact_Title");
+
+    /// <summary>Gets the text: Writing library</summary>
+    public static string FileFact_WritingLibrary => Get("FileFact_WritingLibrary");
+
+    /// <summary>Gets the text: Attachment {0}</summary>
+    public static string FileSection_Attachment => Get("FileSection_Attachment");
+
+    /// <summary>Gets the text: Audio {0}</summary>
+    public static string FileSection_Audio => Get("FileSection_Audio");
+
+    /// <summary>Gets the text: Chapters</summary>
+    public static string FileSection_Chapters => Get("FileSection_Chapters");
+
+    /// <summary>Gets the text: Other stream {0}</summary>
+    public static string FileSection_Data => Get("FileSection_Data");
+
+    /// <summary>Gets the text: Video encoder (as written into the video)</summary>
+    public static string FileSection_Encoder => Get("FileSection_Encoder");
+
+    /// <summary>Gets the text: File</summary>
+    public static string FileSection_General => Get("FileSection_General");
+
+    /// <summary>Gets the text: Subtitles {0}</summary>
+    public static string FileSection_Subtitle => Get("FileSection_Subtitle");
+
+    /// <summary>Gets the text: Video {0}</summary>
+    public static string FileSection_Video => Get("FileSection_Video");
 
     /// <summary>Gets the text: Cancel</summary>
     public static string FilmSeries_Cancel => Get("FilmSeries_Cancel");
@@ -4489,6 +4651,9 @@ public static class Strings
     /// <summary>Gets the text: Model</summary>
     public static string Libraries_Model => Get("Libraries_Model");
 
+    /// <summary>Gets the text: Default ({0})</summary>
+    public static string Libraries_ModelDefault => Get("Libraries_ModelDefault");
+
     /// <summary>Gets the text: Name</summary>
     public static string Libraries_Name => Get("Libraries_Name");
 
@@ -5044,6 +5209,18 @@ public static class Strings
     /// <summary>Gets the text: Week</summary>
     public static string Quota_Weekly => Get("Quota_Weekly");
 
+    /// <summary>Gets the text: New frames replace the current ones of the selected titles ({0}). Their earlier frames and AI verdicts are deleted — titles with a verdict: {1}. This cannot be undone.</summary>
+    public static string ReRoll_CatalogQuestion => Get("ReRoll_CatalogQuestion");
+
+    /// <summary>Gets the text: New frames replace the current ones. The current frames and their AI verdicts ({0}) are deleted, together with the earlier frame sets ({1}) and their verdicts. This cannot be undone — the new frames need a new verdict.</summary>
+    public static string ReRoll_FilmQuestion => Get("ReRoll_FilmQuestion");
+
+    /// <summary>Gets the text: Re-roll frames?</summary>
+    public static string ReRoll_Title => Get("ReRoll_Title");
+
+    /// <summary>Gets the text: Re-roll and delete</summary>
+    public static string ReRoll_Yes => Get("ReRoll_Yes");
+
     /// <summary>Gets the text: Open a GitHub issue</summary>
     public static string Report_ByIssue => Get("Report_ByIssue");
 
@@ -5296,6 +5473,9 @@ public static class Strings
     /// <summary>Gets the text: Default model</summary>
     public static string Settings_DefaultModel => Get("Settings_DefaultModel");
 
+    /// <summary>Gets the text: The model of every library set to Default on the Libraries page — a library can choose its own model there. Second opinions use the precise model below.</summary>
+    public static string Settings_DefaultModelHint => Get("Settings_DefaultModelHint");
+
     /// <summary>Gets the text: dovi_tool.exe</summary>
     public static string Settings_DoviToolPath => Get("Settings_DoviToolPath");
 
@@ -5544,6 +5724,12 @@ public static class Strings
 
     /// <summary>Gets the text: Native 1:1 crop for 1080p/2160p</summary>
     public static string Settings_NativeCrop => Get("Settings_NativeCrop");
+
+    /// <summary>Gets the text: Native crops per film</summary>
+    public static string Settings_NativeCropCount => Get("Settings_NativeCropCount");
+
+    /// <summary>Gets the text: 1–5 (3 by default): one from each of the sharpest frames, where the frame shows the most detail. More crops judge the detail of a 1080p or 2160p film more surely and cost more usage per verdict.</summary>
+    public static string Settings_NativeCropCountHint => Get("Settings_NativeCropCountHint");
 
     /// <summary>Gets the text: Native crop size (px)</summary>
     public static string Settings_NativeCropSize => Get("Settings_NativeCropSize");

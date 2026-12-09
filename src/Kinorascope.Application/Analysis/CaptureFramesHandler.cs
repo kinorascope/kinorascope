@@ -12,7 +12,12 @@ namespace Kinorascope.Application.Analysis;
 /// <summary>Captures frames for one item and computes the provisional score.</summary>
 /// <param name="ItemId">The item.</param>
 /// <param name="ReRoll">Capture new random positions even when frames exist.</param>
-public sealed record CaptureFramesCommand(MediaItemId ItemId, bool ReRoll);
+/// <param name="DeleteEarlier">
+/// With <paramref name="ReRoll"/>: once the new frames are stored, delete every earlier analysis of the item with its frames and AI
+/// verdicts (the user's <em>Re-roll frames</em>, confirmed when verdicts are lost); otherwise they stay as superseded history (a job's
+/// <em>Force re-analysis</em>).
+/// </param>
+public sealed record CaptureFramesCommand(MediaItemId ItemId, bool ReRoll, bool DeleteEarlier = false);
 
 /// <summary>Result of a capture.</summary>
 /// <param name="AnalysisId">The analysis holding the frames.</param>
@@ -21,8 +26,11 @@ public sealed record CaptureFramesCommand(MediaItemId ItemId, bool ReRoll);
 /// <param name="Score">Provisional score.</param>
 /// <param name="ReusedExisting"><see langword="true"/> when existing frames were kept.</param>
 /// <param name="Duration">Wall-clock duration.</param>
+/// <param name="DeletedAnalyses">Earlier analyses deleted by a re-roll.</param>
+/// <param name="DeletedVerdicts">AI verdicts deleted with them.</param>
 public sealed record CaptureReport(
-    QualityAnalysisId AnalysisId, int FramesCaptured, int FramesRejected, ScoringResult? Score, bool ReusedExisting, TimeSpan Duration);
+    QualityAnalysisId AnalysisId, int FramesCaptured, int FramesRejected, ScoringResult? Score, bool ReusedExisting, TimeSpan Duration,
+    int DeletedAnalyses = 0, int DeletedVerdicts = 0);
 
 /// <summary>Handles <see cref="CaptureFramesCommand"/>. Reads the media file only; images go to the frame store.</summary>
 public sealed class CaptureFramesHandler(
@@ -75,7 +83,10 @@ public sealed class CaptureFramesHandler(
         }
 
         var captureSettings = settings.Current.Capture;
-        var roll = await analyses.CountAsync(item.Id, cancellationToken).ConfigureAwait(false);
+
+        // The next roll follows the highest one used (earlier analyses may have been deleted by a re-roll — a count would repeat positions).
+        var history = await analyses.GetHistoryAsync(item.Id, cancellationToken).ConfigureAwait(false);
+        var roll = history.Count == 0 ? 0 : history.Max(a => a.FrameRoll) + 1;
         var now = clock.UtcNow;
         var analysis = QualityAnalysis.Start(item.Id, roll, item.TechnicalScore, now);
         var placementPolicy = captureSettings.ToPlacementPolicy();
@@ -93,9 +104,9 @@ public sealed class CaptureFramesHandler(
                 rejected += await CaptureSampledFrameAsync(item, library, analysis, placement, placementPolicy, captureSettings, cancellationToken).ConfigureAwait(false);
             }
 
-            if (analysis.SampledFrames.Any() && captureSettings.NativeCropEnabled && item.ResolutionClass is >= ResolutionClass.Fhd1080)
+            if (analysis.SampledFrames.Any())
             {
-                await CaptureNativeCropAsync(item, library, analysis, captureSettings, cancellationToken).ConfigureAwait(false);
+                await CaptureMissingCropsAsync(item, library, analysis, cancellationToken).ConfigureAwait(false);
             }
         }
         catch
@@ -119,7 +130,19 @@ public sealed class CaptureFramesHandler(
         analysis.MarkFramesCaptured(metrics, now);
         var score = analysis.Score(settings.Current.Scoring.ToPolicy(), library.ScoringWeights, now);
 
-        current?.Supersede(now);
+        var earlier = command.ReRoll && command.DeleteEarlier ? history.Where(a => a.Id != analysis.Id).ToList() : [];
+        if (earlier.Count > 0)
+        {
+            foreach (var old in earlier)
+            {
+                analyses.Remove(old);
+            }
+        }
+        else
+        {
+            current?.Supersede(now);
+        }
+
         analyses.Add(analysis);
         if (score is not null)
         {
@@ -127,10 +150,24 @@ public sealed class CaptureFramesHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var deletedVerdicts = earlier.Sum(a => a.AiVerdicts.Count);
+        foreach (var old in earlier)
+        {
+            // Only after the database no longer points to them.
+            frameStore.DeleteAnalysis(library.Id, item.Id, old.Id);
+        }
+
+        if (earlier.Count > 0)
+        {
+            logger.LogInformation("Re-roll of {Title} by the user: {Analyses} earlier analyses deleted with their frames and {Verdicts} AI verdicts",
+                item.Title.DisplayTitle, earlier.Count, deletedVerdicts);
+        }
+
         logger.LogInformation(
             "Captured {FrameCount} frames of {Title} in {Duration} ({Rejected} rejected); provisional score {Score}",
             analysis.SampledFrames.Count(), item.Title.DisplayTitle, stopwatch.Elapsed, rejected, score?.FinalScore);
-        return Result.Success(new CaptureReport(analysis.Id, analysis.SampledFrames.Count(), rejected, score, false, stopwatch.Elapsed));
+        return Result.Success(new CaptureReport(analysis.Id, analysis.SampledFrames.Count(), rejected, score, false, stopwatch.Elapsed,
+            earlier.Count, deletedVerdicts));
     }
 
     private async Task EnsureProbedAsync(MediaItem item, Library library, CancellationToken cancellationToken)
@@ -230,37 +267,88 @@ public sealed class CaptureFramesHandler(
         : result.Value.Metrics.LumaAverage > captureSettings.WhiteFrameLumaThreshold ? FrameRejectionReason.White
         : FrameRejectionReason.DecodeArtefact;
 
-    private async Task CaptureNativeCropAsync(
-        MediaItem item, Library library, QualityAnalysis analysis, CaptureSettings captureSettings, CancellationToken cancellationToken)
+    /// <summary>
+    /// Captures the native crops an FHD / UHD analysis is still missing (Settings → Capture: on, how many): one from each of the sharpest
+    /// sampled frames without a crop, placed where that frame shows the most detail (the middle when its detail cannot be measured).
+    /// An analysis captured with fewer crops gets the rest before it is assessed again; its sampled frames stay.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="library">Its library.</param>
+    /// <param name="analysis">The analysis (frames captured, or being captured).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>How many crops were added (the caller saves).</returns>
+    public async Task<int> CaptureMissingCropsAsync(MediaItem item, Library library, QualityAnalysis analysis, CancellationToken cancellationToken)
     {
-        // The sharpest sampled frame (lowest blur) shows real detail best.
-        var sharpest = analysis.SampledFrames.OrderBy(f => f.Metrics.Blur).First();
-        var file = item.Files.First(f => f.Id == sharpest.MediaFileId);
-        var source = library.ToAbsolutePath(file.RelativePath);
-        var paths = frameStore.Plan(library.Id, item.Id, analysis.Id, FrameKind.NativeCrop, 1, sharpest.PartNumber, sharpest.Timestamp);
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(library);
+        ArgumentNullException.ThrowIfNull(analysis);
+        var captureSettings = settings.Current.Capture;
+        if (!captureSettings.NativeCropEnabled || item.ResolutionClass is not >= ResolutionClass.Fhd1080 ||
+            analysis.Status is not (AnalysisStatus.Pending or AnalysisStatus.FramesCaptured or AnalysisStatus.Completed))
+        {
+            return 0;
+        }
 
+        var frames = CropPlacementPolicy.FramesForMissingCrops(analysis.SampledFrames, analysis.NativeCrops, captureSettings.NativeCropCount);
+        var index = analysis.NativeCrops.Select(crop => crop.Index).DefaultIfEmpty(0).Max() + 1;
+        var added = 0;
+        foreach (var frame in frames)
+        {
+            if (await CaptureCropAsync(item, library, analysis, frame, index, captureSettings, cancellationToken).ConfigureAwait(false))
+            {
+                index++;
+                added++;
+            }
+        }
+
+        return added;
+    }
+
+    private async Task<bool> CaptureCropAsync(
+        MediaItem item, Library library, QualityAnalysis analysis, FrameSample frame, int index, CaptureSettings captureSettings, CancellationToken cancellationToken)
+    {
+        var file = item.Files.First(f => f.Id == frame.MediaFileId);
+        var source = library.ToAbsolutePath(file.RelativePath);
+        var cropWidth = Math.Min(captureSettings.NativeCropSize, frame.Width) / 2 * 2;
+        var cropHeight = Math.Min(captureSettings.NativeCropSize, frame.Height) / 2 * 2;
+        var map = await capture.MeasureDetailAsync(frameStore.ToAbsolutePath(frame.ImagePath), frame.Width, frame.Height, cancellationToken).ConfigureAwait(false);
+        if (map.IsFailure)
+        {
+            logger.LogWarning("Detail of frame {Index} of {Title} not measured — its crop lies in the middle: {Error}",
+                frame.Index, item.Title.DisplayTitle, map.Error!.Message);
+        }
+
+        var at = CropPlacementPolicy.Place(map.IsSuccess ? map.Value : null, frame.Width, frame.Height, cropWidth, cropHeight);
+        var paths = frameStore.Plan(library.Id, item.Id, analysis.Id, FrameKind.NativeCrop, index, frame.PartNumber, frame.Timestamp);
         Result<CapturedFrame> result;
         using (await diskLimiter.AcquireAsync(source, cancellationToken).ConfigureAwait(false))
         {
             result = await capture.CaptureAsync(
-                new FrameCaptureRequest(source, sharpest.Timestamp, FrameKind.NativeCrop, file.TechnicalProfile!.Video, paths,
-                    captureSettings.AiMaxImageEdge, captureSettings.ThumbnailWidth, captureSettings.NativeCropSize),
+                new FrameCaptureRequest(source, frame.Timestamp, FrameKind.NativeCrop, file.TechnicalProfile!.Video, paths,
+                    captureSettings.AiMaxImageEdge, captureSettings.ThumbnailWidth, captureSettings.NativeCropSize, at),
                 cancellationToken).ConfigureAwait(false);
         }
 
         if (result.IsFailure)
         {
-            logger.LogWarning("Native crop of {Title} failed: {Error}", item.Title.DisplayTitle, result.Error!.Message);
-            analysis.RecordRejection(new FrameRejection(
-                FrameKind.NativeCrop, 1, sharpest.PartNumber, sharpest.Timestamp.TotalSeconds, FrameRejectionReason.CaptureFailed, null, null,
-                result.Error!.Message));
+            logger.LogWarning("Native crop {Index} of {Title} failed: {Error}", index, item.Title.DisplayTitle, result.Error!.Message);
+            if (analysis.Status == AnalysisStatus.Pending)
+            {
+                analysis.RecordRejection(new FrameRejection(
+                    FrameKind.NativeCrop, index, frame.PartNumber, frame.Timestamp.TotalSeconds, FrameRejectionReason.CaptureFailed, null, null,
+                    result.Error!.Message));
+            }
+
             frameStore.Delete(paths);
-            return;
+            return false;
         }
 
-        analysis.AddFrame(FrameSample.Create(
-            FrameKind.NativeCrop, 1, file.Id, sharpest.PartNumber, sharpest.Timestamp, paths.ImageRelativePath, null,
+        analysis.AddNativeCrop(FrameSample.Create(
+            FrameKind.NativeCrop, index, file.Id, frame.PartNumber, frame.Timestamp, paths.ImageRelativePath, null,
             paths.ThumbnailRelativePath, result.Value.Width, result.Value.Height, result.Value.Metrics, result.Value.TonemapMethod, clock.UtcNow,
-            result.Value.SeekMode));
+            result.Value.SeekMode), clock.UtcNow);
+        logger.LogInformation("Native crop {Index} of {Title} at {Time} from {X},{Y} of {Width}×{Height} ({How})", index, item.Title.DisplayTitle,
+            frame.Timestamp, at.X, at.Y, frame.Width, frame.Height, map.IsSuccess ? "the most detail" : "the middle");
+        return true;
     }
 }

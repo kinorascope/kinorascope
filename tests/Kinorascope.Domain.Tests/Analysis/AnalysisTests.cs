@@ -1,4 +1,5 @@
 using Kinorascope.Domain.Analysis;
+using Kinorascope.Domain.Catalog;
 using Kinorascope.Domain.Common;
 using Shouldly;
 using Xunit;
@@ -101,6 +102,72 @@ public sealed class AnalysisTests
         analysis.RecordAiVerdict(TestData.Verdict(6.0, SourceType.DvdRip, model: "claude-sonnet-5-5", at: TestData.Now.AddMinutes(5)), TestData.Now);
 
         analysis.EffectiveVerdict!.SourceType.ShouldBe(SourceType.Cam);
+    }
+
+    [Fact]
+    public void The_verdict_in_the_middle_of_the_strongest_models_verdicts_with_its_newest_question_counts()
+    {
+        var analysis = QualityAnalysis.Start(MediaItemId.New(), 0, null, TestData.Now);
+        analysis.AddFrame(TestData.Frame(1, FileA));
+        analysis.MarkFramesCaptured(null, TestData.Now);
+        const string Opus = "claude-opus-5-5";
+
+        // The same model, the same frames, the same question, six times in a row (a 2160p film, 2026-12-09).
+        double[] answers = [7.5, 8.4, 8.5, 8.6, 8.5, 8.5];
+        for (var i = 0; i < answers.Length; i++)
+        {
+            analysis.RecordAiVerdict(TestData.Verdict(answers[i], SourceType.BluRay, model: Opus, at: TestData.Now.AddMinutes(i), prompt: "v3"), TestData.Now);
+            if (i == 0)
+            {
+                analysis.EffectiveVerdict!.Score.Value.ShouldBe(7.5, "one verdict counts alone");
+            }
+        }
+
+        analysis.EffectiveVerdictGroup.Count.ShouldBe(6);
+        analysis.EffectiveVerdict!.Score.Value.ShouldBe(8.5, "the middle, not the newest or a stray 7.5");
+        analysis.EffectiveAiScore!.Value.Value.ShouldBe(8.5);
+        analysis.EffectiveVerdict.AssessedAtUtc.ShouldBe(TestData.Now.AddMinutes(4), "of the two in the middle (8.5, 8.5) the newer");
+
+        // An older question and a weaker model do not join the group; a newer question of the strongest model starts a new one.
+        analysis.RecordAiVerdict(TestData.Verdict(9.9, SourceType.Remux, model: Opus, at: TestData.Now.AddMinutes(-10), prompt: "v2"), TestData.Now);
+        analysis.RecordAiVerdict(TestData.Verdict(3.0, SourceType.Cam, model: "claude-sonnet-5-5", at: TestData.Now.AddMinutes(30), prompt: "v3"), TestData.Now);
+        analysis.EffectiveVerdict!.Score.Value.ShouldBe(8.5);
+        analysis.EffectiveVerdictGroup.Count.ShouldBe(6);
+        analysis.RecordAiVerdict(TestData.Verdict(9.1, SourceType.BluRay, model: Opus, at: TestData.Now.AddMinutes(40), prompt: "v4"), TestData.Now);
+        analysis.EffectiveVerdict!.Score.Value.ShouldBe(9.1);
+        analysis.EffectiveVerdictGroup.ShouldHaveSingleItem();
+
+        // Two verdicts: the newer of the two counts, as before.
+        var two = QualityAnalysis.Start(MediaItemId.New(), 0, null, TestData.Now);
+        two.AddFrame(TestData.Frame(1, FileA));
+        two.MarkFramesCaptured(null, TestData.Now);
+        two.RecordAiVerdict(TestData.Verdict(8.3, SourceType.BluRay, at: TestData.Now), TestData.Now);
+        two.RecordAiVerdict(TestData.Verdict(8.8, SourceType.WebDl, at: TestData.Now.AddMinutes(1)), TestData.Now);
+        two.EffectiveVerdict!.SourceType.ShouldBe(SourceType.WebDl, "the newer of the two in the middle gives the source");
+        two.EffectiveAiScore!.Value.Value.ShouldBe(8.6, "the mean of the two in the middle (8.55, halves up) — the second answer does not replace the first");
+        two.Score(ScoringPolicy.Default, ScoringWeights.HighDefinition, TestData.Now)!.Breakdown.AiScore.ShouldBe(8.6);
+        QualitySummary.From(two).AiScore!.Value.Value.ShouldBe(8.6);
+        two.FinalScore.ShouldBe(QualityScore.FromTenths(86), "only the AI score here: no technical or metrics score");
+        QualityAnalysis.Start(MediaItemId.New(), 0, null, TestData.Now).EffectiveVerdictGroup.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_native_crop_can_be_added_after_the_capture_but_not_to_a_replaced_analysis()
+    {
+        var analysis = QualityAnalysis.Start(MediaItemId.New(), 0, null, TestData.Now);
+        analysis.AddFrame(TestData.Frame(1, FileA));
+        analysis.MarkFramesCaptured(null, TestData.Now);
+        analysis.Score(ScoringPolicy.Default, ScoringWeights.HighDefinition, TestData.Now);
+        var crop = FrameSample.Create(FrameKind.NativeCrop, 2, FileA, 1, TimeSpan.FromMinutes(10), @"frames\crop2.jpg", null, @"frames\thumbs\crop2.jpg",
+            1024, 1024, new FrameMetrics(90, 8, 240, 10, 4, 1.2), TonemapMethod.None, TestData.Now);
+
+        analysis.AddNativeCrop(crop, TestData.Now);
+        analysis.NativeCrops.ShouldHaveSingleItem().Index.ShouldBe(2);
+        analysis.SampledFrames.ShouldHaveSingleItem("the sampled frames stay as they are");
+        Should.Throw<DomainException>(() => analysis.AddNativeCrop(crop, TestData.Now), "the same crop twice");
+        Should.Throw<DomainException>(() => analysis.AddNativeCrop(TestData.Frame(2, FileA), TestData.Now), "only a crop");
+        analysis.Supersede(TestData.Now);
+        Should.Throw<DomainException>(() => analysis.AddNativeCrop(crop, TestData.Now));
     }
 
     [Fact]

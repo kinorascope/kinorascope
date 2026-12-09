@@ -34,6 +34,10 @@ public interface IQualityAnalysisRepository
     /// <summary>Adds a new analysis.</summary>
     /// <param name="analysis">The analysis.</param>
     void Add(QualityAnalysis analysis);
+
+    /// <summary>Removes an analysis with its frames' records and AI verdicts (the user's re-roll; the images go through the frame store).</summary>
+    /// <param name="analysis">The analysis.</param>
+    void Remove(QualityAnalysis analysis);
 }
 
 /// <summary>Paths of one image set in the frame store.</summary>
@@ -116,6 +120,7 @@ public interface IFrameStore
 /// <param name="AiMaxImageEdge">Maximum long edge of the AI image.</param>
 /// <param name="ThumbnailWidth">Thumbnail width.</param>
 /// <param name="NativeCropSize">Crop size for native crops.</param>
+/// <param name="CropAt">Where a native crop starts in the frame (as displayed), or <see langword="null"/> for the middle.</param>
 public sealed record FrameCaptureRequest(
     string SourcePath,
     TimeSpan Timestamp,
@@ -124,7 +129,8 @@ public sealed record FrameCaptureRequest(
     FramePaths Paths,
     int AiMaxImageEdge,
     int ThumbnailWidth,
-    int NativeCropSize);
+    int NativeCropSize,
+    CropOffset? CropAt = null);
 
 /// <summary>Result of one capture.</summary>
 /// <param name="Width">Width of the stored native image.</param>
@@ -144,4 +150,12 @@ public interface IFrameCaptureService
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The captured frame, or an error.</returns>
     Task<Result<CapturedFrame>> CaptureAsync(FrameCaptureRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Measures where a captured frame shows detail: its gradient strength per cell of about 32 × 32 pixels.</summary>
+    /// <param name="imageAbsolutePath">The captured frame's full-size image in the frame store.</param>
+    /// <param name="width">The image's width.</param>
+    /// <param name="height">The image's height.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The map, or an error.</returns>
+    Task<Result<DetailMap>> MeasureDetailAsync(string imageAbsolutePath, int width, int height, CancellationToken cancellationToken);
 }

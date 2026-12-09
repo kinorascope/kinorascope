@@ -23,6 +23,7 @@ namespace Kinorascope.Application.Analysis;
 /// opinion from the precise model.
 /// </param>
 /// <param name="SecondOpinion">Assess as a second opinion (precise model unless overridden), also for assessed items.</param>
+/// <param name="DeleteEarlier">With <paramref name="ReRoll"/>: delete each item's earlier analyses and AI verdicts once its new frames are stored.</param>
 public sealed record AnalyzeItemsCommand(
     IReadOnlyList<MediaItemId> ItemIds,
     bool Capture,
@@ -31,7 +32,8 @@ public sealed record AnalyzeItemsCommand(
     bool SkipAssessed = true,
     string? ModelOverride = null,
     bool PreciseMode = false,
-    bool SecondOpinion = false);
+    bool SecondOpinion = false,
+    bool DeleteEarlier = false);
 
 /// <summary>Progress of a batch.</summary>
 /// <param name="Processed">Items processed.</param>
@@ -94,7 +96,7 @@ public sealed class AnalyzeItemsHandler(
                 {
                     if (command.Capture)
                     {
-                        var capture = await captureHandler.HandleAsync(new CaptureFramesCommand(itemId, command.ReRoll), cancellationToken).ConfigureAwait(false);
+                        var capture = await captureHandler.HandleAsync(new CaptureFramesCommand(itemId, command.ReRoll, command.ReRoll && command.DeleteEarlier), cancellationToken).ConfigureAwait(false);
                         if (capture.IsFailure)
                         {
                             failed++;

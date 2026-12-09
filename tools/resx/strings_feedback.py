@@ -12,7 +12,7 @@ STRINGS = {
     "Settings_SectionClaude": "Claude and its models",
     "Encode_RowSuggestionShort": "✦ Suggested {0} → VMAF {1:0.0} · {2:0.00} GB ({3:+0;-0} %)",
     "Encode_RowAcceptedShort": "✔ {0} from the analysis · VMAF {1:0.0} · {2:0.00} GB ({3:+0;-0} %)",
-    "Encode_CandidateCompact": "{0} · {1} {2} · saves ≈ {3:0.0} GB",
+    "Encode_CandidateCompact": "{0} · {1} · saves ≈ {2} ({3:0} %)",
     "Encode_ViewCompact": "Compact",
     "Encode_ViewCompactHint": "One line per film; the selected film is shown in full. Off: every film in full.",
     "Encode_FinishedToggleHint": "Show or hide the finished encodes",
